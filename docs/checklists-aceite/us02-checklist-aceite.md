@@ -11,7 +11,7 @@
 
 | Critério de Qualidade | Status | Evidência |
 | :--- | :---: | :--- |
-| **Verificação (Código)** | ☑ Testes passando | 94/94 em 28/11/2026 (39 da US02: 36 do serviço e 3 das rotas) |
+| **Verificação (Código)** | ☑ Testes passando | 98/98 em 28/11/2026 (43 da US02: 40 do serviço e 3 das rotas) |
 | **Validação (Negócio)** | ☐ Pendente | Pré-verificada no navegador; falta a demonstração ao cliente/PO |
 | **Status da US02** | ☐ DONE (pendente do aceite do PO) | — |
 
@@ -22,6 +22,8 @@
 | 🔴 RED | `test(us02): RED ...` | 36 testes falhando com o serviço vazio | `us02-1-red.txt` |
 | 🟢 GREEN | `feat(us02): GREEN ...` | 91/91 | `us02-2-green.txt` |
 | 🔵 REFACTOR | `refactor(us02): ...` | 91/91 | `us02-3-refactor.txt` |
+| 🔴 RED (correções) | `test(us02): RED - reproduz ...` | 4 testes falhando | `us02-4-red-correcoes.txt` |
+| 🟢 GREEN (correções) | `fix(us02): ...` | 98/98 | `us02-5-green-correcoes.txt` |
 
 > Os 3 testes das rotas (`ControladorPontoColetaTest`) foram escritos **depois** do controlador, então **não passaram por RED**.
 > A tela (HTML/JavaScript) não tem testes automatizados.
@@ -40,6 +42,8 @@
 | 8 | Origem e atualização dos dados | ✅ | ☑ | ☐ |
 
 ## Pendências
+n- ☐ Grupo confirmar o acordo em `docs/acordo-sprint6.md`.
+- ☐ Conferir a tela no celular e a execução pelo `docker compose`.
 
 - ☐ Confirmar com o grupo o **raio de 10 km** e a validade de **90 dias** (o backlog não define).
 - ☐ Alinhar com a **Pessoa 3** a estrutura `ponto_coleta` e o que fica para a US08.

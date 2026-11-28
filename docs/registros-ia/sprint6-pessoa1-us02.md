@@ -31,7 +31,8 @@
 
 - `src/main/java/com/mandabaa/pontos/` (entidade, repositório, DTO, serviço, controlador)
 - `src/main/java/com/mandabaa/configuracao/ConfiguracaoRelogio.java`
-- `src/test/java/com/mandabaa/pontos/` (36 testes do serviço e 3 das rotas)
+- `src/test/java/com/mandabaa/pontos/` (40 testes do serviço e 3 das rotas)
+- `docs/acordo-sprint6.md` (proposta de estrutura compartilhada)
 - `src/main/resources/static/pontos.js` e `pontos.css`; pequenas mudanças em `index.html` e `script.js`
 - 4 pontos fictícios em `data.sql`
 - Roteiro e checklist da US02
@@ -44,6 +45,8 @@
 | `mvn test` após implementação mínima (GREEN) | 91/91 |
 | `mvn test` após refatoração | 91/91 |
 | `mvn test` com os testes das rotas | 94/94 |
+| Reavaliação: 4 testes reproduzindo 2 defeitos (RED) | 4 falhando de 98 |
+| Correção dos 2 defeitos (GREEN) | 98/98 |
 | Aplicação + PostgreSQL 16 em Docker (porta 5499) | Rotas e tela conferidas; erros devolvem HTTP 400 |
 
 Ambiente: JDK 21.0.9. O `docker-compose.yml` define PostgreSQL 15; a verificação usou a versão 16.
@@ -64,3 +67,8 @@ Ambiente: JDK 21.0.9. O `docker-compose.yml` define PostgreSQL 15; a verificaç�
 ## Observado fora do escopo (avisar a Pessoa 4)
 
 - `script.js` envia `bonusRecebido`, mas `SolicitacaoColetaDTO` espera `bonus` (já listado na divisão da Sprint 6).
+
+## Defeitos encontrados na reavaliação (corrigidos)
+
+1. `latitude=NaN` era aceita e devolvia lista vazia. Agora devolve HTTP 400.
+2. Um dia da semana inválido em um ponto derrubava a busca inteira e expunha mensagem técnica. Agora o horário daquele ponto aparece como "Indisponível".
