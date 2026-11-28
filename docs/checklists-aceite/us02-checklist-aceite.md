@@ -42,7 +42,7 @@
 | 8 | Origem e atualização dos dados | ✅ | ☑ | ☐ |
 
 ## Pendências
-n- ☐ Grupo confirmar o acordo em `docs/acordo-sprint6.md`.
+- ☐ Grupo confirmar o acordo em `docs/acordo-sprint6.md`.
 - ☐ Conferir a tela no celular e a execução pelo `docker compose`.
 
 - ☐ Confirmar com o grupo o **raio de 10 km** e a validade de **90 dias** (o backlog não define).
