@@ -1,0 +1,95 @@
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.940 s -- in com.mandabaa.carteira.servico.ServicoCarteiraComplementarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.mandabaa.carteira.servico.ServicoCarteiraTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.647 s -- in com.mandabaa.carteira.servico.ServicoResgateComplementarTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.mandabaa.carteira.servico.ServicoResgateTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.262 s -- in com.mandabaa.coletas.servico.ServicoColetaComplementarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.mandabaa.coletas.servico.ServicoColetaTest
+[ERROR] Tests run: 36, Failures: 10, Errors: 26, Skipped: 0, Time elapsed: 0.462 s <<< FAILURE! -- in com.mandabaa.pontos.servico.ServicoBuscaPontosTest
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveDevolverListaVaziaQuandoLocalidadeNaoTemPontos -- Time elapsed: 0.156 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveConsiderarAtualizadoComExatamenteNoventaDias -- Time elapsed: 0.007 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveTratarDadosDesatualizadosComoIndisponiveis -- Time elapsed: 0.006 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveMarcarInformacaoAusenteComoIndisponivel -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas(Double, Double)[1] -- Time elapsed: 0.014 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas(Double, Double)[2] -- Time elapsed: 0.006 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas(Double, Double)[3] -- Time elapsed: 0.003 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas(Double, Double)[4] -- Time elapsed: 0.005 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas(Double, Double)[5] -- Time elapsed: 0.005 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas(Double, Double)[6] -- Time elapsed: 0.005 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveTratarSemDataDeAtualizacaoComoDesatualizado -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveIndicarAbertoDentroDoHorario -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveGerarLinkDeRota -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep(String)[1] -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep(String)[2] -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep(String)[3] -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep(String)[4] -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep(String)[5] -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep(String)[6] -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep(String)[7] -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveIndicarFechadoForaDoHorario(String, LocalTime, LocalTime)[1] -- Time elapsed: 0.009 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveIndicarFechadoForaDoHorario(String, LocalTime, LocalTime)[2] -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveIndicarFechadoForaDoHorario(String, LocalTime, LocalTime)[3] -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveIdentificarPontoVerificado -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveDevolverListaVaziaQuandoNaoHaPontoNoRaio -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveListarPontosProximosOrdenadosPorDistancia -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveIgnorarPontoSemCoordenadasNaProximidade -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveInformarOrigemEAtualizacao -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.naoDeveApresentarComoVerificadoSemRegistro -- Time elapsed: 0.003 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveApresentarDadosCompletosDoPonto -- Time elapsed: 0.004 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto(String)[1] -- Time elapsed: 0.006 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto(String)[2] -- Time elapsed: 0.006 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto(String)[3] -- Time elapsed: 0.005 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto(String)[4] -- Time elapsed: 0.005 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveGerarRotaPeloEnderecoQuandoNaoHaCoordenadas -- Time elapsed: 0.005 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveIgnorarAcentosNaBuscaManual -- Time elapsed: 0.005 s <<< ERROR!
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.mandabaa.usuarios.servico.ServicoAutenticacaoTest
+[ERROR] Failures: 
+[ERROR]   ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas:117 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas:117 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas:117 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas:117 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas:117 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarCoordenadasInvalidas:117 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto:159 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto:159 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto:159 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.deveRecusarTermoVazioOuCurto:159 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Errors: 
+[ERROR]   ServicoBuscaPontosTest.deveApresentarDadosCompletosDoPonto:168->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveConsiderarAtualizadoComExatamenteNoventaDias:207->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveDevolverListaVaziaQuandoLocalidadeNaoTemPontos:151 NullPointer Cannot invoke "java.util.List.isEmpty()" because the return value of "com.mandabaa.pontos.servico.Se
+[ERROR]   ServicoBuscaPontosTest.deveDevolverListaVaziaQuandoNaoHaPontoNoRaio:102 NullPointer Cannot invoke "java.util.List.isEmpty()" because the return value of "com.mandabaa.pontos.servico.ServicoB
+[ERROR]   ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep:134 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep:134 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep:134 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep:134 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep:134 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep:134 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveEncontrarPorBairroCidadeOuCep:134 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveGerarLinkDeRota:228->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveGerarRotaPeloEnderecoQuandoNaoHaCoordenadas:238 NullPointer Cannot invoke "java.util.List.get(int)" because the return value of "com.mandabaa.pontos.servico.Servic
+[ERROR]   ServicoBuscaPontosTest.deveIdentificarPontoVerificado:248->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveIgnorarAcentosNaBuscaManual:143 NullPointer Cannot invoke "java.util.List.size()" because the return value of "com.mandabaa.pontos.servico.ServicoBuscaPontos.busca
+[ERROR]   ServicoBuscaPontosTest.deveIgnorarPontoSemCoordenadasNaProximidade:110 NullPointer Cannot invoke "java.util.List.isEmpty()" because the return value of "com.mandabaa.pontos.servico.ServicoBu
+[ERROR]   ServicoBuscaPontosTest.deveIndicarAbertoDentroDoHorario:267->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveIndicarFechadoForaDoHorario:278->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveIndicarFechadoForaDoHorario:278->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveIndicarFechadoForaDoHorario:278->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveInformarOrigemEAtualizacao:289->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveListarPontosProximosOrdenadosPorDistancia:90 NullPointer Cannot invoke "java.util.List.stream()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveMarcarInformacaoAusenteComoIndisponivel:181->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveTratarDadosDesatualizadosComoIndisponiveis:194->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.deveTratarSemDataDeAtualizacaoComoDesatualizado:217->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR]   ServicoBuscaPontosTest.naoDeveApresentarComoVerificadoSemRegistro:257->unicoResultado:71 NullPointer Cannot invoke "java.util.List.size()" because "resultado" is null
+[ERROR] Tests run: 91, Failures: 10, Errors: 26, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project projeto-mandabaa: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\cybel\IdeaProjects\Projeto-Mandabaa\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

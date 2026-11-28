@@ -1,0 +1,11 @@
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.699 s -- in com.mandabaa.carteira.servico.ServicoCarteiraComplementarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.mandabaa.carteira.servico.ServicoCarteiraTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.592 s -- in com.mandabaa.carteira.servico.ServicoResgateComplementarTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.mandabaa.carteira.servico.ServicoResgateTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.252 s -- in com.mandabaa.coletas.servico.ServicoColetaComplementarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.mandabaa.coletas.servico.ServicoColetaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.254 s -- in com.mandabaa.pontos.controlador.ControladorPontoColetaTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.482 s -- in com.mandabaa.pontos.servico.ServicoBuscaPontosTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.mandabaa.usuarios.servico.ServicoAutenticacaoTest
+[INFO] Tests run: 98, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

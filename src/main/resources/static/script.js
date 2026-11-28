@@ -78,6 +78,7 @@ function aplicarEstadoSessao() {
 }
 
 function mostrarVisaoVisitante(visao) {
+    if (typeof fecharPontos === 'function') fecharPontos();
     document.querySelectorAll('.visao-visitante').forEach(v => v.classList.add('oculto'));
     const alvo = document.getElementById(`visao-${visao}`);
     if (alvo) alvo.classList.remove('oculto');
@@ -175,6 +176,7 @@ function fazerLogout() {
    NAVEGAÇÃO ENTRE ABAS DA ÁREA LOGADA
    ================================================================ */
 function mostrarAba(nomeAba) {
+    if (typeof fecharPontos === 'function') fecharPontos();
     document.querySelectorAll('.aba-conteudo').forEach(a => a.classList.remove('ativa'));
     document.querySelectorAll('.botao-aba').forEach(b => b.classList.remove('ativa'));
 

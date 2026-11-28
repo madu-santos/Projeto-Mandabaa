@@ -35,3 +35,16 @@ ON CONFLICT (id) DO NOTHING;
 SELECT setval(pg_get_serial_sequence('usuario', 'id'), COALESCE((SELECT MAX(id) FROM usuario), 1));
 SELECT setval(pg_get_serial_sequence('coleta', 'id'), COALESCE((SELECT MAX(id) FROM coleta), 1));
 SELECT setval(pg_get_serial_sequence('oferta', 'id'), COALESCE((SELECT MAX(id) FROM oferta), 1));
+
+
+-- Pontos de coleta (US02). Dados FICTICIOS para demonstracao.
+-- As datas sao relativas a hoje para que a demonstracao continue valida.
+INSERT INTO ponto_coleta (id, nome, endereco, bairro, cidade, cep, latitude, longitude, dias_funcionamento, horario_abertura, horario_fechamento, condicoes_recebimento, limite_entrega_kg, verificado, data_verificacao, origem_dados, data_atualizacao)
+VALUES
+(1, 'Cooperativa Verde', 'Rua das Garrafas, 100', 'Centro', 'Rio Tinto', '58297-000', -6.8045, -35.0790, 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY', '08:00', '17:00', 'Garrafas PET limpas, sem tampa e amassadas', 20, true, CURRENT_DATE - 15, 'Cadastro feito pela cooperativa', CURRENT_DATE - 10),
+(2, 'Ecoponto Central', 'Praça do Mercado, 25', 'Vila Regina', 'Rio Tinto', '58297-000', -6.8105, -35.0720, 'MONDAY,WEDNESDAY,FRIDAY', '09:00', '15:00', 'Garrafas PET vazias', 10, false, NULL, 'Levantamento da equipe', CURRENT_DATE - 120),
+(3, 'Ponto Praça da Matriz', 'Rua do Imperador, 40', 'Centro', 'Mamanguape', '58280-000', -6.8386, -35.1261, NULL, NULL, NULL, NULL, NULL, false, NULL, NULL, CURRENT_DATE - 5),
+(4, 'Recicla Capital', 'Avenida das Águas, 500', 'Mangabeira', 'João Pessoa', '58000-000', -7.1195, -34.8450, 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY', '07:00', '19:00', 'Aceita PET e tampas separadas', NULL, true, CURRENT_DATE - 30, 'Cadastro feito pela empresa', CURRENT_DATE - 3)
+ON CONFLICT (id) DO UPDATE SET data_atualizacao = EXCLUDED.data_atualizacao, data_verificacao = EXCLUDED.data_verificacao;
+
+SELECT setval(pg_get_serial_sequence('ponto_coleta', 'id'), COALESCE((SELECT MAX(id) FROM ponto_coleta), 1));
