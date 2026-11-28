@@ -5,137 +5,100 @@ import com.mandabaa.pontos.entidade.PontoColeta;
 import com.mandabaa.pontos.repositorio.RepositorioPontoColeta;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.Clock;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
-/** Busca de pontos de coleta (US02). */
+/** Busca de pontos de coleta por proximidade ou por bairro, cidade ou CEP (US02). */
 @Service
 @RequiredArgsConstructor
 public class ServicoBuscaPontos {
 
+    public static final double RAIO_DE_BUSCA_KM = 10.0;
+    private static final int TAMANHO_MINIMO_DO_TERMO = 2;
+    private static final int DIGITOS_MINIMOS_DO_CEP = 5;
+
     private final RepositorioPontoColeta repositorioPontoColeta;
     private final Clock relogio;
 
+    /** Pontos num raio de 10 km, do mais próximo para o mais distante. */
+    @Transactional(readOnly = true)
     public List<PontoColetaDTO> buscarProximos(Double latitude, Double longitude) {
-        if (latitude == null || longitude == null || latitude < -90 || latitude > 90
-                || longitude < -180 || longitude > 180) {
+        validarCoordenadas(latitude, longitude);
+        LocalDateTime agora = LocalDateTime.now(relogio);
+
+        return repositorioPontoColeta.findAll().stream()
+                .filter(ponto -> ponto.getLatitude() != null && ponto.getLongitude() != null)
+                .map(ponto -> new PontoComDistancia(ponto, CalculadoraDistancia.emQuilometros(
+                        latitude, longitude, ponto.getLatitude(), ponto.getLongitude())))
+                .filter(item -> item.quilometros() <= RAIO_DE_BUSCA_KM)
+                .sorted(Comparator.comparingDouble(PontoComDistancia::quilometros))
+                .map(item -> converterComDistancia(item, agora))
+                .toList();
+    }
+
+    /** Busca manual, usada quando a localização está desativada ou foi negada. */
+    @Transactional(readOnly = true)
+    public List<PontoColetaDTO> buscarPorLocalidade(String termo) {
+        String termoLimpo = validarTermo(termo);
+        LocalDateTime agora = LocalDateTime.now(relogio);
+
+        return repositorioPontoColeta.findAll().stream()
+                .filter(ponto -> correspondeAoTermo(ponto, termoLimpo))
+                .sorted(Comparator.comparing(PontoColeta::getNome))
+                .map(ponto -> ConversorPontoColeta.converter(ponto, agora))
+                .toList();
+    }
+
+    private void validarCoordenadas(Double latitude, Double longitude) {
+        if (latitude == null || longitude == null
+                || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
             throw new IllegalArgumentException("Localização inválida.");
         }
-        List<PontoColetaDTO> resultado = new ArrayList<>();
-        for (PontoColeta p : repositorioPontoColeta.findAll()) {
-            if (p.getLatitude() == null || p.getLongitude() == null) {
-                continue;
-            }
-            double dLat = Math.toRadians(p.getLatitude() - latitude);
-            double dLon = Math.toRadians(p.getLongitude() - longitude);
-            double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                    + Math.cos(Math.toRadians(latitude)) * Math.cos(Math.toRadians(p.getLatitude()))
-                    * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            double km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            if (km <= 10) {
-                PontoColetaDTO dto = converter(p);
-                dto.setDistanciaKm(Math.round(km * 10) / 10.0);
-                resultado.add(dto);
-            }
-        }
-        resultado.sort((x, y) -> Double.compare(x.getDistanciaKm(), y.getDistanciaKm()));
-        return resultado;
     }
 
-    public List<PontoColetaDTO> buscarPorLocalidade(String termo) {
-        if (termo == null || termo.trim().length() < 2) {
+    private String validarTermo(String termo) {
+        if (termo == null || termo.trim().length() < TAMANHO_MINIMO_DO_TERMO) {
             throw new IllegalArgumentException("Informe um bairro, cidade ou CEP com pelo menos 2 caracteres.");
         }
-        String busca = semAcento(termo.trim());
-        String digitos = termo.replaceAll("[^0-9]", "");
-        boolean ehCep = termo.trim().matches("[0-9\\- .]+") && digitos.length() >= 5;
-        List<PontoColetaDTO> resultado = new ArrayList<>();
-        for (PontoColeta p : repositorioPontoColeta.findAll()) {
-            boolean confere = ehCep
-                    ? p.getCep() != null && p.getCep().replaceAll("[^0-9]", "").startsWith(digitos)
-                    : semAcento(p.getBairro()).contains(busca) || semAcento(p.getCidade()).contains(busca);
-            if (confere) {
-                resultado.add(converter(p));
-            }
-        }
-        return resultado;
+        return termo.trim();
     }
 
-    private String semAcento(String texto) {
+    private boolean correspondeAoTermo(PontoColeta ponto, String termo) {
+        if (pareceCep(termo)) {
+            return somenteDigitos(ponto.getCep()).startsWith(somenteDigitos(termo));
+        }
+        String procurado = normalizar(termo);
+        return normalizar(ponto.getBairro()).contains(procurado) || normalizar(ponto.getCidade()).contains(procurado);
+    }
+
+    private boolean pareceCep(String termo) {
+        return termo.matches("[0-9\\- .]+") && somenteDigitos(termo).length() >= DIGITOS_MINIMOS_DO_CEP;
+    }
+
+    private String somenteDigitos(String texto) {
+        return texto == null ? "" : texto.replaceAll("[^0-9]", "");
+    }
+
+    /** Remove acentos e ignora maiúsculas. */
+    private String normalizar(String texto) {
         if (texto == null) {
             return "";
         }
-        return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
+        return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
-    private PontoColetaDTO converter(PontoColeta p) {
-        LocalDate hoje = LocalDate.now(relogio);
-        boolean desatualizado = p.getDataAtualizacao() == null || p.getDataAtualizacao().isBefore(hoje.minusDays(90));
-        boolean temHorario = !desatualizado && p.getDiasFuncionamento() != null && !p.getDiasFuncionamento().isBlank()
-                && p.getHorarioAbertura() != null && p.getHorarioFechamento() != null;
+    private PontoColetaDTO converterComDistancia(PontoComDistancia item, LocalDateTime agora) {
+        PontoColetaDTO dto = ConversorPontoColeta.converter(item.ponto(), agora);
+        dto.setDistanciaKm(Math.round(item.quilometros() * 10) / 10.0);
+        return dto;
+    }
 
-        String horario = "Indisponível";
-        String status = "INDISPONIVEL";
-        if (temHorario) {
-            List<String> dias = new ArrayList<>();
-            for (String d : p.getDiasFuncionamento().split(",")) {
-                dias.add(switch (DayOfWeek.valueOf(d.trim())) {
-                    case MONDAY -> "Seg";
-                    case TUESDAY -> "Ter";
-                    case WEDNESDAY -> "Qua";
-                    case THURSDAY -> "Qui";
-                    case FRIDAY -> "Sex";
-                    case SATURDAY -> "Sáb";
-                    case SUNDAY -> "Dom";
-                });
-            }
-            horario = String.join(", ", dias) + " • " + p.getHorarioAbertura() + " às " + p.getHorarioFechamento();
-
-            LocalDateTime agora = LocalDateTime.now(relogio);
-            LocalTime hora = agora.toLocalTime();
-            boolean aberto = p.getDiasFuncionamento().contains(agora.getDayOfWeek().name())
-                    && !hora.isBefore(p.getHorarioAbertura()) && hora.isBefore(p.getHorarioFechamento());
-            status = aberto ? "ABERTO" : "FECHADO";
-        }
-
-        String condicoes = desatualizado || p.getCondicoesRecebimento() == null || p.getCondicoesRecebimento().isBlank()
-                ? "Indisponível" : p.getCondicoesRecebimento();
-
-        String limite = desatualizado || p.getLimiteEntregaKg() == null
-                ? "Indisponível"
-                : "Até " + p.getLimiteEntregaKg().toString().replace(".0", "").replace('.', ',') + " kg por entrega";
-
-        String destino = p.getLatitude() != null && p.getLongitude() != null
-                ? p.getLatitude() + "," + p.getLongitude()
-                : URLEncoder.encode(p.getEndereco() + ", " + p.getCidade(), StandardCharsets.UTF_8);
-
-        return PontoColetaDTO.builder()
-                .id(p.getId())
-                .nome(p.getNome())
-                .endereco(p.getEndereco())
-                .bairro(p.getBairro())
-                .cidade(p.getCidade())
-                .cep(p.getCep())
-                .horarioFuncionamento(horario)
-                .condicoesRecebimento(condicoes)
-                .limiteEntrega(limite)
-                .statusFuncionamento(status)
-                .verificado(Boolean.TRUE.equals(p.getVerificado()) && p.getDataVerificacao() != null)
-                .dataVerificacao(p.getDataVerificacao())
-                .origemDados(p.getOrigemDados() == null || p.getOrigemDados().isBlank()
-                        ? "Indisponível" : p.getOrigemDados())
-                .dataAtualizacao(p.getDataAtualizacao())
-                .dadosDesatualizados(desatualizado)
-                .linkRota("https://www.google.com/maps/dir/?api=1&destination=" + destino)
-                .build();
+    private record PontoComDistancia(PontoColeta ponto, double quilometros) {
     }
 }
