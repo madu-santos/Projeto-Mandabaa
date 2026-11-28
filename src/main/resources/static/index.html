@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mandabaa — Plataforma de Reciclagem de PET</title>
     <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="pontos.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -37,6 +38,7 @@
 
         <!-- Área de Perfil / Ações de Sessão -->
         <div class="area-usuario-header">
+            <button type="button" class="botao-link-header" onclick="mostrarPontos()">📍 Pontos de Coleta</button>
             <!-- Quando DESLOGADO -->
             <div id="acoes-deslogado" class="acoes-auth-header">
                 <button class="botao-link-header" onclick="mostrarVisaoVisitante('login')">Entrar</button>
@@ -251,6 +253,31 @@
                 </div>
             </section>
         </div>
+        <!-- ============================================================== -->
+        <!-- US02: BUSCA DE PONTOS DE COLETA (com ou sem login) -->
+        <!-- ============================================================== -->
+        <section id="secao-pontos" class="oculto">
+            <div class="cabecalho-secao">
+                <h2>📍 Pontos de Coleta</h2>
+                <p>Encontre onde entregar suas garrafas PET. Dados de demonstração fictícios.</p>
+            </div>
+            <div class="painel-busca">
+                <div class="acoes-localizacao">
+                    <button type="button" class="botao-primario" onclick="usarMinhaLocalizacao()">📡 Usar minha localização</button>
+                    <button type="button" class="link-acao-auth" onclick="usarLocalizacaoDeExemplo()">Usar localização de exemplo (Rio Tinto)</button>
+                </div>
+                <form class="form-busca-pontos" onsubmit="pesquisarPorLocalidade(event)">
+                    <div class="campo-formulario">
+                        <label for="input-termo-pontos">Ou pesquise por bairro, cidade ou CEP</label>
+                        <input id="input-termo-pontos" type="text" placeholder="Ex.: Centro, Mamanguape ou 58297-000">
+                    </div>
+                    <button type="submit" class="botao-primario">Pesquisar</button>
+                </form>
+            </div>
+            <div id="mensagem-pontos" class="mensagem-pontos" role="status"></div>
+            <div id="lista-pontos" class="lista-registros"></div>
+        </section>
+
     </main>
 
     <!-- ===== MODAL: REGISTRAR COLETA (US01) ===== -->
@@ -311,5 +338,6 @@
     <div id="aviso-flutuante" class="aviso-flutuante oculto"></div>
 
     <script src="script.js"></script>
+    <script src="pontos.js"></script>
 </body>
 </html>

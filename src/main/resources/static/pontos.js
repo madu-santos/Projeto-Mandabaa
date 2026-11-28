@@ -1,0 +1,181 @@
+/*
+ * US02 — Busca de Pontos de Coleta Próximos
+ * Usa ENDERECO_API e obterUsuarioLogado() definidos em script.js.
+ * Não há dados de exemplo: se o servidor falhar, a tela informa o erro.
+ */
+
+/* Centro de Rio Tinto (Campus IV), usado apenas pelo botão de demonstração. */
+const LOCALIZACAO_DE_EXEMPLO = { latitude: -6.8028, longitude: -35.0778 };
+
+/* Evita que a resposta de uma busca antiga sobrescreva a mais recente. */
+let buscaAtual = 0;
+
+function mostrarPontos() {
+    document.getElementById('secao-visitante').classList.add('oculto');
+    document.getElementById('secao-logado').classList.add('oculto');
+    document.getElementById('secao-pontos').classList.remove('oculto');
+    document.querySelectorAll('.botao-aba').forEach(b => b.classList.remove('ativa'));
+}
+
+/* Chamada por script.js quando o usuário navega para outra tela. */
+function fecharPontos() {
+    const secao = document.getElementById('secao-pontos');
+    if (secao.classList.contains('oculto')) return;
+    secao.classList.add('oculto');
+    const destino = obterUsuarioLogado() ? 'secao-logado' : 'secao-visitante';
+    document.getElementById(destino).classList.remove('oculto');
+}
+
+function usarMinhaLocalizacao() {
+    if (!navigator.geolocation) {
+        orientarBuscaManual('Seu navegador não oferece localização. Pesquise por bairro, cidade ou CEP.');
+        return;
+    }
+
+    const pedido = ++buscaAtual;
+    mostrarMensagemPontos('Obtendo sua localização...', 'info');
+    limparResultados();
+
+    navigator.geolocation.getCurrentPosition(
+        posicao => {
+            if (pedido !== buscaAtual) return;
+            buscarProximos(posicao.coords.latitude, posicao.coords.longitude);
+        },
+        erro => {
+            if (pedido !== buscaAtual) return;
+            const motivo = erro.code === erro.PERMISSION_DENIED
+                ? 'Permissão de localização negada.'
+                : 'Localização indisponível no momento.';
+            orientarBuscaManual(`${motivo} Pesquise por bairro, cidade ou CEP.`);
+        },
+        { timeout: 10000 }
+    );
+}
+
+function usarLocalizacaoDeExemplo() {
+    buscarProximos(LOCALIZACAO_DE_EXEMPLO.latitude, LOCALIZACAO_DE_EXEMPLO.longitude);
+}
+
+function orientarBuscaManual(mensagem) {
+    limparResultados();
+    mostrarMensagemPontos(mensagem, 'erro');
+    document.getElementById('input-termo-pontos').focus();
+}
+
+function buscarProximos(latitude, longitude) {
+    const parametros = new URLSearchParams({ latitude, longitude });
+    consultarPontos(
+        `${ENDERECO_API}/pontos/proximos?${parametros}`,
+        'Nenhum ponto de coleta num raio de 10 km. Tente pesquisar por bairro, cidade ou CEP.'
+    );
+}
+
+function pesquisarPorLocalidade(evento) {
+    evento.preventDefault();
+    const termo = document.getElementById('input-termo-pontos').value.trim();
+    if (termo.length < 2) {
+        orientarBuscaManual('Informe um bairro, cidade ou CEP com pelo menos 2 caracteres.');
+        return;
+    }
+    consultarPontos(
+        `${ENDERECO_API}/pontos/busca?${new URLSearchParams({ termo })}`,
+        `Nenhum ponto de coleta encontrado para "${termo}".`
+    );
+}
+
+async function consultarPontos(url, mensagemSemResultado) {
+    const pedido = ++buscaAtual;
+    limparResultados();
+    mostrarMensagemPontos('Buscando pontos de coleta...', 'info');
+
+    try {
+        const resposta = await fetch(url);
+        const dados = await resposta.json();
+        if (pedido !== buscaAtual) return;
+
+        if (!resposta.ok) {
+            mostrarMensagemPontos(dados.mensagem || 'Não foi possível buscar os pontos.', 'erro');
+        } else if (dados.length === 0) {
+            mostrarMensagemPontos(mensagemSemResultado, 'info');
+        } else {
+            mostrarMensagemPontos(`${dados.length} ponto(s) encontrado(s).`, 'info');
+            const lista = document.getElementById('lista-pontos');
+            dados.forEach(ponto => lista.appendChild(criarCartaoDoPonto(ponto)));
+        }
+    } catch (_) {
+        if (pedido !== buscaAtual) return;
+        mostrarMensagemPontos('Não foi possível conectar ao servidor. Tente novamente.', 'erro');
+    }
+}
+
+function mostrarMensagemPontos(texto, tipo) {
+    const caixa = document.getElementById('mensagem-pontos');
+    caixa.textContent = texto;
+    caixa.className = `mensagem-pontos ${tipo}`;
+}
+
+function limparResultados() {
+    document.getElementById('lista-pontos').replaceChildren();
+}
+
+/* Monta o cartão usando textContent, para que os dados nunca sejam interpretados como HTML. */
+function criarCartaoDoPonto(ponto) {
+    const cartao = elemento('article', 'cartao-ponto');
+
+    const topo = elemento('div', 'ponto-topo');
+    topo.appendChild(elemento('h3', '', ponto.nome));
+    if (ponto.distanciaKm !== null) {
+        topo.appendChild(elemento('span', 'ponto-distancia', `${String(ponto.distanciaKm).replace('.', ',')} km`));
+    }
+    cartao.appendChild(topo);
+
+    const selos = elemento('div', 'ponto-selos');
+    const status = {
+        ABERTO: ['Aberto agora', 'selo-disponivel'],
+        FECHADO: ['Fechado agora', 'selo-esgotada'],
+        INDISPONIVEL: ['Funcionamento indisponível', 'selo-expirado']
+    }[ponto.statusFuncionamento];
+    selos.appendChild(elemento('span', `selo ${status[1]}`, status[0]));
+    selos.appendChild(ponto.verificado
+        ? elemento('span', 'selo selo-cashback', `✔ Verificado em ${formatarData(ponto.dataVerificacao)}`)
+        : elemento('span', 'selo selo-expirado', 'Não verificado'));
+    if (ponto.dadosDesatualizados) {
+        selos.appendChild(elemento('span', 'selo selo-pendente', 'Dados desatualizados'));
+    }
+    cartao.appendChild(selos);
+
+    const local = [ponto.endereco, ponto.bairro, ponto.cidade, ponto.cep].filter(Boolean).join(' • ');
+    cartao.appendChild(linhaDeDado('Endereço', local));
+    cartao.appendChild(linhaDeDado('Horário', ponto.horarioFuncionamento));
+    cartao.appendChild(linhaDeDado('Recebimento', ponto.condicoesRecebimento));
+    cartao.appendChild(linhaDeDado('Limite', ponto.limiteEntrega));
+    cartao.appendChild(linhaDeDado('Origem dos dados', ponto.origemDados));
+    cartao.appendChild(linhaDeDado('Atualizado em',
+        ponto.dataAtualizacao ? formatarData(ponto.dataAtualizacao) : 'Indisponível'));
+
+    const rota = elemento('a', 'botao-rota', '🧭 Como chegar');
+    rota.href = ponto.linkRota;
+    rota.target = '_blank';
+    rota.rel = 'noopener noreferrer';
+    cartao.appendChild(rota);
+
+    return cartao;
+}
+
+function elemento(tag, classe, texto) {
+    const novo = document.createElement(tag);
+    if (classe) novo.className = classe;
+    if (texto !== undefined) novo.textContent = texto;
+    return novo;
+}
+
+function linhaDeDado(rotulo, valor) {
+    const linha = elemento('p', 'ponto-dado');
+    linha.appendChild(elemento('strong', '', `${rotulo}: `));
+    linha.appendChild(document.createTextNode(valor));
+    return linha;
+}
+
+function formatarData(dataIso) {
+    return new Date(`${dataIso}T00:00:00`).toLocaleDateString('pt-BR');
+}

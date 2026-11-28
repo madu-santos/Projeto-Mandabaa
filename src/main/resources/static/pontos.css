@@ -1,0 +1,99 @@
+/* US02 — Busca de Pontos de Coleta. Usa as variáveis de cor de estilo.css. */
+
+.painel-busca {
+    background: var(--superficie);
+    border: 1.5px solid var(--cinza-borda);
+    border-radius: var(--raio-grande);
+    padding: 1.25rem;
+    box-shadow: var(--sombra-suave);
+    margin-bottom: 1.25rem;
+}
+
+.acoes-localizacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.acoes-localizacao .botao-primario,
+.form-busca-pontos .botao-primario {
+    width: auto;
+}
+
+.form-busca-pontos {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.form-busca-pontos .campo-formulario {
+    flex: 1;
+    min-width: 200px;
+    margin-bottom: 0;
+}
+
+.mensagem-pontos {
+    margin-bottom: 1rem;
+    padding: 0.7rem 1rem;
+    border-radius: var(--raio-medio);
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.mensagem-pontos:empty {
+    display: none;
+}
+
+.mensagem-pontos.info {
+    background: var(--verde-pastel);
+    color: var(--verde-escuro);
+}
+
+.mensagem-pontos.erro {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.cartao-ponto {
+    background: var(--superficie);
+    border: 1.5px solid var(--cinza-borda);
+    border-radius: var(--raio-grande);
+    padding: 1.25rem;
+    box-shadow: var(--sombra-suave);
+}
+
+.ponto-topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: baseline;
+}
+
+.ponto-distancia {
+    color: var(--verde-primario);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.ponto-selos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.4rem 0 0.7rem;
+}
+
+.ponto-dado {
+    font-size: 0.88rem;
+    color: var(--texto-medio);
+    margin-bottom: 0.2rem;
+}
+
+.botao-rota {
+    display: inline-block;
+    margin-top: 0.6rem;
+    color: var(--verde-primario);
+    font-weight: 700;
+}
