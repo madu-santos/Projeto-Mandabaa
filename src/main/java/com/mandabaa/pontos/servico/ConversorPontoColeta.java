@@ -62,14 +62,25 @@ final class ConversorPontoColeta {
     }
 
     private static boolean temHorario(PontoColeta ponto) {
-        return ponto.getDiasFuncionamento() != null && !ponto.getDiasFuncionamento().isBlank()
+        return !diasDeFuncionamento(ponto).isEmpty()
                 && ponto.getHorarioAbertura() != null && ponto.getHorarioFechamento() != null;
     }
 
+    /**
+     * Dias cadastrados no ponto. Se estiverem vazios ou com algum valor inválido, devolve lista vazia:
+     * o horário vira "Indisponível" e o erro de um cadastro não derruba a busca inteira.
+     */
     private static List<DayOfWeek> diasDeFuncionamento(PontoColeta ponto) {
-        return Arrays.stream(ponto.getDiasFuncionamento().split(","))
-                .map(dia -> DayOfWeek.valueOf(dia.trim()))
-                .toList();
+        if (ponto.getDiasFuncionamento() == null || ponto.getDiasFuncionamento().isBlank()) {
+            return List.of();
+        }
+        try {
+            return Arrays.stream(ponto.getDiasFuncionamento().split(","))
+                    .map(dia -> DayOfWeek.valueOf(dia.trim()))
+                    .toList();
+        } catch (IllegalArgumentException cadastroInvalido) {
+            return List.of();
+        }
     }
 
     private static String descreverHorario(PontoColeta ponto) {

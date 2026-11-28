@@ -56,7 +56,9 @@ public class ServicoBuscaPontos {
     }
 
     private void validarCoordenadas(Double latitude, Double longitude) {
+        // Double.isFinite recusa NaN e Infinito: comparações com NaN são sempre falsas.
         if (latitude == null || longitude == null
+                || !Double.isFinite(latitude) || !Double.isFinite(longitude)
                 || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
             throw new IllegalArgumentException("Localização inválida.");
         }
