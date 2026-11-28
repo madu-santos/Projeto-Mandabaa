@@ -281,6 +281,26 @@ class ServicoBuscaPontosTest {
         assertEquals("FECHADO", dto.getStatusFuncionamento());
     }
 
+    // ---------- Defeitos encontrados na reavaliação ----------
+
+    @Test
+    @DisplayName("Coordenada que não é um número (NaN) é recusada")
+    void deveRecusarCoordenadaNaN() {
+        assertThrows(IllegalArgumentException.class, () -> servico.buscarProximos(Double.NaN, Double.NaN));
+        verifyNoInteractions(repositorioPontoColeta);
+    }
+
+    @ParameterizedTest(name = "dias={0}")
+    @ValueSource(strings = {"SEGUNDA", "MONDAY,XYZ", ","})
+    @DisplayName("Dias cadastrados errado não derrubam a busca: o horário aparece como Indisponível")
+    void naoDeveFalharQuandoDiasEstaoCadastradosErrado(String dias) {
+        PontoColetaDTO dto = unicoResultado(pontoCompleto(1, "Cadastro errado", LAT, LON)
+                .diasFuncionamento(dias).build());
+
+        assertEquals("Indisponível", dto.getHorarioFuncionamento());
+        assertEquals("INDISPONIVEL", dto.getStatusFuncionamento());
+    }
+
     // ---------- CA8: origem e atualização ----------
 
     @Test

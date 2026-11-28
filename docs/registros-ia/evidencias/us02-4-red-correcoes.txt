@@ -1,0 +1,32 @@
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.454 s -- in com.mandabaa.carteira.servico.ServicoCarteiraComplementarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.mandabaa.carteira.servico.ServicoCarteiraTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.313 s -- in com.mandabaa.carteira.servico.ServicoResgateComplementarTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.mandabaa.carteira.servico.ServicoResgateTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in com.mandabaa.coletas.servico.ServicoColetaComplementarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.mandabaa.coletas.servico.ServicoColetaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.626 s -- in com.mandabaa.pontos.controlador.ControladorPontoColetaTest
+[ERROR] Tests run: 40, Failures: 2, Errors: 2, Skipped: 0, Time elapsed: 0.278 s <<< FAILURE! -- in com.mandabaa.pontos.servico.ServicoBuscaPontosTest
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.naoDeveFalharQuandoDiasEstaoCadastradosErrado(String)[1] -- Time elapsed: 0.009 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.naoDeveFalharQuandoDiasEstaoCadastradosErrado(String)[2] -- Time elapsed: 0.003 s <<< ERROR!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.naoDeveFalharQuandoDiasEstaoCadastradosErrado(String)[3] -- Time elapsed: 0.008 s <<< FAILURE!
+[ERROR] com.mandabaa.pontos.servico.ServicoBuscaPontosTest.deveRecusarCoordenadaNaN -- Time elapsed: 0.002 s <<< FAILURE!
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.mandabaa.usuarios.servico.ServicoAutenticacaoTest
+[ERROR] Failures: 
+[ERROR]   ServicoBuscaPontosTest.deveRecusarCoordenadaNaN:289 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ServicoBuscaPontosTest.naoDeveFalharQuandoDiasEstaoCadastradosErrado:300 expected: <Indisponível> but was: < • 08:00 às 17:00>
+[ERROR] Errors: 
+[ERROR]   ServicoBuscaPontosTest.naoDeveFalharQuandoDiasEstaoCadastradosErrado:297->unicoResultado:70 » IllegalArgument No enum constant java.time.DayOfWeek.SEGUNDA
+[ERROR]   ServicoBuscaPontosTest.naoDeveFalharQuandoDiasEstaoCadastradosErrado:297->unicoResultado:70 » IllegalArgument No enum constant java.time.DayOfWeek.XYZ
+[ERROR] Tests run: 98, Failures: 2, Errors: 2, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project projeto-mandabaa: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\cybel\IdeaProjects\Projeto-Mandabaa\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
