@@ -2,9 +2,12 @@ package com.mandabaa.parceiros.entidade;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,6 +36,10 @@ public class Oferta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "empresa_id")
+    private EmpresaParceira empresa;
+
     @Column(nullable = false)
     private String parceiro;
 
@@ -52,6 +59,9 @@ public class Oferta {
     @Column(name = "valor_cashback")
     private BigDecimal valorCashback;
 
+    @Column(name = "percentual_cashback")
+    private BigDecimal percentualCashback;
+
     @Column(name = "custo_pontos", nullable = false)
     private Integer custoPontos;
 
@@ -61,6 +71,12 @@ public class Oferta {
 
     /** Data limite para resgatar esta oferta (US03 - CA04). */
     private LocalDate validade;
+
+    @Column(name = "inicio_validade")
+    private LocalDate inicioValidade;
+
+    @Column(name = "promocional")
+    private Boolean promocional;
 
     @Column(nullable = false)
     private Boolean ativa;
