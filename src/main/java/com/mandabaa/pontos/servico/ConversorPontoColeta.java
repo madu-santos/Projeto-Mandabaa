@@ -29,6 +29,13 @@ final class ConversorPontoColeta {
             DayOfWeek.THURSDAY, "Qui", DayOfWeek.FRIDAY, "Sex", DayOfWeek.SATURDAY, "Sáb",
             DayOfWeek.SUNDAY, "Dom");
 
+    private static final String SIGNIFICADO_VERIFICADO_ATIVO =
+            "Ponto com vistoria presencial ativa. Horários, pesagem e materiais aceitos foram confirmados pela equipe.";
+    private static final String SIGNIFICADO_VERIFICADO_DESATUALIZADO =
+            "Ponto com vistoria presencial realizada anteriormente, porém com dados cadastrais sem atualização há mais de 90 dias.";
+    private static final String SIGNIFICADO_NAO_VERIFICADO =
+            "Ponto cadastrado pela comunidade ou parceiro, sem auditoria presencial confirmada pela equipe.";
+
     private ConversorPontoColeta() {
     }
 
@@ -62,12 +69,12 @@ final class ConversorPontoColeta {
 
     private static String descreverSignificadoVerificacao(boolean verificado, boolean desatualizado) {
         if (!verificado) {
-            return "Ponto cadastrado pela comunidade ou parceiro, sem auditoria presencial confirmada pela equipe.";
+            return SIGNIFICADO_NAO_VERIFICADO;
         }
         if (desatualizado) {
-            return "Ponto com vistoria presencial realizada anteriormente, porém com dados cadastrais sem atualização há mais de 90 dias.";
+            return SIGNIFICADO_VERIFICADO_DESATUALIZADO;
         }
-        return "Ponto com vistoria presencial ativa. Horários, pesagem e materiais aceitos foram confirmados pela equipe.";
+        return SIGNIFICADO_VERIFICADO_ATIVO;
     }
 
     private static boolean estaDesatualizado(PontoColeta ponto, LocalDate hoje) {

@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -13,6 +14,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import java.io.IOException;
 
 /**
  * Configuração de segurança central do Mandabaa (Spring Boot 3 + Spring Security + JWT).
@@ -24,6 +27,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @EnableMethodSecurity
 public class ConfiguracaoSeguranca {
+
+    private static final String MENSAGEM_NAO_AUTORIZADO = "Acesso não autorizado. Token JWT ausente ou inválido.";
+    private static final String MENSAGEM_ACESSO_NEGADO = "Acesso negado. Seu perfil não tem permissão para acessar este recurso.";
+    private static final String TEMPLATE_RESPOSTA_ERRO_JSON = "{\"status\":\"ERRO\",\"mensagem\":\"%s\"}";
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -78,19 +85,19 @@ public class ConfiguracaoSeguranca {
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(excecoes -> excecoes
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                            response.setContentType("application/json;charset=UTF-8");
-                            response.getWriter().write("{\"status\":\"ERRO\",\"mensagem\":\"Acesso não autorizado. Token JWT ausente ou inválido.\"}");
-                        })
-                        .accessDeniedHandler((request, response, accessDeniedException) -> {
-                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                            response.setContentType("application/json;charset=UTF-8");
-                            response.getWriter().write("{\"status\":\"ERRO\",\"mensagem\":\"Acesso negado. Seu perfil não tem permissão para acessar este recurso.\"}");
-                        })
+                        .authenticationEntryPoint((request, response, authException) ->
+                                responderErroJson(response, HttpServletResponse.SC_UNAUTHORIZED, MENSAGEM_NAO_AUTORIZADO))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                responderErroJson(response, HttpServletResponse.SC_FORBIDDEN, MENSAGEM_ACESSO_NEGADO))
                 )
                 .addFilterBefore(filtroAutenticacaoJwt, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    private static void responderErroJson(HttpServletResponse response, int statusHttp, String mensagem) throws IOException {
+        response.setStatus(statusHttp);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE + ";charset=UTF-8");
+        response.getWriter().write(String.format(TEMPLATE_RESPOSTA_ERRO_JSON, mensagem));
     }
 }

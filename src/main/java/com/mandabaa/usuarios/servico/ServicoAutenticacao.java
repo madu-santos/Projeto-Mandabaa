@@ -13,9 +13,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Serviço responsável pelos fluxos de autenticação, registro e gestão de credenciais seguras.
+ */
 @Service
 @RequiredArgsConstructor
 public class ServicoAutenticacao {
+
+    private static final String TIPO_TOKEN_PADRAO = "Bearer";
+    private static final String MENSAGEM_LOGIN_SUCESSO = "Autenticação realizada com sucesso!";
+    private static final String MENSAGEM_CADASTRO_SUCESSO = "Cadastro realizado com sucesso! Bem-vindo(a) ao Mandabaa.";
 
     private final RepositorioUsuario repositorioUsuario;
     private final PasswordEncoder passwordEncoder;
@@ -23,55 +30,74 @@ public class ServicoAutenticacao {
 
     @Transactional
     public RespostaAuthDTO autenticar(SolicitacaoLoginDTO solicitacao) {
+        validarDadosLogin(solicitacao);
+
+        Usuario usuario = buscarUsuarioPorIdentificador(solicitacao.getLogin().trim());
+        validarESincronizarSenha(usuario, solicitacao.getSenha().trim());
+
+        return montarRespostaAutenticada(usuario, MENSAGEM_LOGIN_SUCESSO);
+    }
+
+    @Transactional
+    public RespostaAuthDTO cadastrar(SolicitacaoCadastroDTO solicitacao) {
+        validarDadosCadastro(solicitacao);
+
+        String emailLimpo = solicitacao.getEmail().trim().toLowerCase();
+        String cpfLimpo = formatarCpf(solicitacao.getCpf());
+
+        Usuario novoUsuario = Usuario.builder()
+                .nome(solicitacao.getNome().trim())
+                .email(emailLimpo)
+                .cpf(cpfLimpo)
+                .senha(passwordEncoder.encode(solicitacao.getSenha().trim()))
+                .saldoPontos(0)
+                .perfil(Perfil.USUARIO)
+                .build();
+
+        novoUsuario = repositorioUsuario.save(novoUsuario);
+
+        return montarRespostaAutenticada(novoUsuario, MENSAGEM_CADASTRO_SUCESSO);
+    }
+
+    private void validarDadosLogin(SolicitacaoLoginDTO solicitacao) {
         if (solicitacao == null || solicitacao.getLogin() == null || solicitacao.getLogin().isBlank()) {
             throw new IllegalArgumentException("E-mail ou CPF é obrigatório para login.");
         }
         if (solicitacao.getSenha() == null || solicitacao.getSenha().isBlank()) {
             throw new IllegalArgumentException("Senha é obrigatória.");
         }
+    }
 
-        String loginLimpo = solicitacao.getLogin().trim().toLowerCase();
-        Usuario usuario = repositorioUsuario.findByEmail(loginLimpo)
-                .or(() -> repositorioUsuario.findByEmailOrCpf(loginLimpo, solicitacao.getLogin().trim()))
+    private Usuario buscarUsuarioPorIdentificador(String login) {
+        String loginLimpo = login.toLowerCase();
+        return repositorioUsuario.findByEmail(loginLimpo)
+                .or(() -> repositorioUsuario.findByEmailOrCpf(loginLimpo, login))
                 .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Usuário não encontrado com as credenciais fornecidas."));
+    }
 
-        String senhaInformada = solicitacao.getSenha().trim();
-        boolean senhaValida = false;
+    private void validarESincronizarSenha(Usuario usuario, String senhaInformada) {
+        if (usuario.getSenha() == null) {
+            throw new IllegalArgumentException("Senha incorreta.");
+        }
 
-        if (usuario.getSenha() != null) {
-            if (isHashBcrypt(usuario.getSenha())) {
-                senhaValida = passwordEncoder.matches(senhaInformada, usuario.getSenha());
-            } else {
-                // Compatibilidade com senhas legadas em texto plano: valida e re-encripta com BCrypt
-                senhaValida = usuario.getSenha().equals(senhaInformada);
-                if (senhaValida) {
-                    usuario.setSenha(passwordEncoder.encode(senhaInformada));
-                    repositorioUsuario.save(usuario);
-                }
+        boolean senhaValida;
+        if (isHashBcrypt(usuario.getSenha())) {
+            senhaValida = passwordEncoder.matches(senhaInformada, usuario.getSenha());
+        } else {
+            // Migração de senhas legadas em texto plano para BCrypt
+            senhaValida = usuario.getSenha().equals(senhaInformada);
+            if (senhaValida) {
+                usuario.setSenha(passwordEncoder.encode(senhaInformada));
+                repositorioUsuario.save(usuario);
             }
         }
 
         if (!senhaValida) {
             throw new IllegalArgumentException("Senha incorreta.");
         }
-
-        String token = provedorTokenJwt.gerarToken(usuario);
-
-        return RespostaAuthDTO.builder()
-                .usuarioId(usuario.getId())
-                .nome(usuario.getNome())
-                .email(usuario.getEmail())
-                .cpf(usuario.getCpf())
-                .saldoPontos(usuario.getSaldoPontos())
-                .perfil(usuario.getPerfil() != null ? usuario.getPerfil() : Perfil.USUARIO)
-                .token(token)
-                .tipo("Bearer")
-                .mensagem("Autenticação realizada com sucesso!")
-                .build();
     }
 
-    @Transactional
-    public RespostaAuthDTO cadastrar(SolicitacaoCadastroDTO solicitacao) {
+    private void validarDadosCadastro(SolicitacaoCadastroDTO solicitacao) {
         if (solicitacao == null) {
             throw new IllegalArgumentException("Dados de cadastro não informados.");
         }
@@ -90,34 +116,30 @@ public class ServicoAutenticacao {
             throw new IllegalArgumentException("Já existe um usuário cadastrado com este e-mail.");
         }
 
-        String cpfLimpo = solicitacao.getCpf() != null ? solicitacao.getCpf().replaceAll("[^0-9]", "") : null;
+        String cpfLimpo = formatarCpf(solicitacao.getCpf());
         if (cpfLimpo != null && !cpfLimpo.isBlank() && repositorioUsuario.existsByCpf(cpfLimpo)) {
             throw new IllegalArgumentException("Já existe um usuário cadastrado com este CPF.");
         }
+    }
 
-        Usuario novoUsuario = Usuario.builder()
-                .nome(solicitacao.getNome().trim())
-                .email(emailLimpo)
-                .cpf(cpfLimpo)
-                .senha(passwordEncoder.encode(solicitacao.getSenha().trim()))
-                .saldoPontos(0)
-                .perfil(Perfil.USUARIO)
-                .build();
-
-        novoUsuario = repositorioUsuario.save(novoUsuario);
-        String token = provedorTokenJwt.gerarToken(novoUsuario);
+    private RespostaAuthDTO montarRespostaAutenticada(Usuario usuario, String mensagem) {
+        String token = provedorTokenJwt.gerarToken(usuario);
 
         return RespostaAuthDTO.builder()
-                .usuarioId(novoUsuario.getId())
-                .nome(novoUsuario.getNome())
-                .email(novoUsuario.getEmail())
-                .cpf(novoUsuario.getCpf())
-                .saldoPontos(novoUsuario.getSaldoPontos())
-                .perfil(novoUsuario.getPerfil())
+                .usuarioId(usuario.getId())
+                .nome(usuario.getNome())
+                .email(usuario.getEmail())
+                .cpf(usuario.getCpf())
+                .saldoPontos(usuario.getSaldoPontos())
+                .perfil(usuario.getPerfil() != null ? usuario.getPerfil() : Perfil.USUARIO)
                 .token(token)
-                .tipo("Bearer")
-                .mensagem("Cadastro realizado com sucesso! Bem-vindo(a) ao Mandabaa.")
+                .tipo(TIPO_TOKEN_PADRAO)
+                .mensagem(mensagem)
                 .build();
+    }
+
+    private String formatarCpf(String cpf) {
+        return cpf != null ? cpf.replaceAll("[^0-9]", "") : null;
     }
 
     private boolean isHashBcrypt(String senha) {

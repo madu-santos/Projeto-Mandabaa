@@ -21,6 +21,11 @@ import java.util.Date;
 @Component
 public class ProvedorTokenJwt {
 
+    public static final String CLAIM_ID = "id";
+    public static final String CLAIM_NOME = "nome";
+    public static final String CLAIM_CPF = "cpf";
+    public static final String CLAIM_PERFIL = "perfil";
+
     private final SecretKey chaveAssinatura;
     private final long duracaoHoras;
 
@@ -40,10 +45,10 @@ public class ProvedorTokenJwt {
 
         return Jwts.builder()
                 .subject(usuario.getEmail())
-                .claim("id", usuario.getId())
-                .claim("nome", usuario.getNome())
-                .claim("cpf", usuario.getCpf())
-                .claim("perfil", usuario.getPerfil().name())
+                .claim(CLAIM_ID, usuario.getId())
+                .claim(CLAIM_NOME, usuario.getNome())
+                .claim(CLAIM_CPF, usuario.getCpf())
+                .claim(CLAIM_PERFIL, usuario.getPerfil().name())
                 .issuedAt(Date.from(agora))
                 .expiration(Date.from(expiracao))
                 .signWith(chaveAssinatura)
@@ -70,15 +75,10 @@ public class ProvedorTokenJwt {
     public UsuarioAutenticado extrairUsuario(String token) {
         Claims claims = extrairClaims(token);
 
-        Long id = claims.get("id", Long.class);
-        if (id == null) {
-            Number num = claims.get("id", Number.class);
-            id = num != null ? num.longValue() : null;
-        }
-
+        Long id = extrairId(claims);
         String email = claims.getSubject();
-        String nome = claims.get("nome", String.class);
-        String perfilStr = claims.get("perfil", String.class);
+        String nome = claims.get(CLAIM_NOME, String.class);
+        String perfilStr = claims.get(CLAIM_PERFIL, String.class);
         Perfil perfil = perfilStr != null ? Perfil.valueOf(perfilStr) : Perfil.USUARIO;
 
         return UsuarioAutenticado.builder()
@@ -87,6 +87,15 @@ public class ProvedorTokenJwt {
                 .nome(nome)
                 .perfil(perfil)
                 .build();
+    }
+
+    private Long extrairId(Claims claims) {
+        Long id = claims.get(CLAIM_ID, Long.class);
+        if (id == null) {
+            Number num = claims.get(CLAIM_ID, Number.class);
+            return num != null ? num.longValue() : null;
+        }
+        return id;
     }
 
     private Claims extrairClaims(String token) {

@@ -21,6 +21,7 @@ public class FiltroAutenticacaoJwt extends OncePerRequestFilter {
 
     private static final String PREFIXO_BEARER = "Bearer ";
     private static final String CABECALHO_AUTHORIZATION = "Authorization";
+    private static final String PREFIXO_ROLE = "ROLE_";
 
     private final ProvedorTokenJwt provedorTokenJwt;
 
@@ -33,22 +34,26 @@ public class FiltroAutenticacaoJwt extends OncePerRequestFilter {
         String token = extrairToken(request);
 
         if (token != null && provedorTokenJwt.validarToken(token)) {
-            UsuarioAutenticado usuario = provedorTokenJwt.extrairUsuario(token);
-
-            List<SimpleGrantedAuthority> autoridades = List.of(
-                    new SimpleGrantedAuthority("ROLE_" + usuario.getPerfil().name())
-            );
-
-            UsernamePasswordAuthenticationToken autenticacao = new UsernamePasswordAuthenticationToken(
-                    usuario,
-                    null,
-                    autoridades
-            );
-
-            SecurityContextHolder.getContext().setAuthentication(autenticacao);
+            autenticarUsuarioNoContexto(token);
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void autenticarUsuarioNoContexto(String token) {
+        UsuarioAutenticado usuario = provedorTokenJwt.extrairUsuario(token);
+
+        List<SimpleGrantedAuthority> autoridades = List.of(
+                new SimpleGrantedAuthority(PREFIXO_ROLE + usuario.getPerfil().name())
+        );
+
+        UsernamePasswordAuthenticationToken autenticacao = new UsernamePasswordAuthenticationToken(
+                usuario,
+                null,
+                autoridades
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(autenticacao);
     }
 
     private String extrairToken(HttpServletRequest request) {

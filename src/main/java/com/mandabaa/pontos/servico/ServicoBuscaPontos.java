@@ -23,6 +23,8 @@ public class ServicoBuscaPontos {
     public static final double RAIO_DE_BUSCA_KM = 10.0;
     private static final int TAMANHO_MINIMO_DO_TERMO = 2;
     private static final int DIGITOS_MINIMOS_DO_CEP = 5;
+    private static final String MENSAGEM_ID_OBRIGATORIO = "Identificador do ponto é obrigatório.";
+    private static final String MENSAGEM_PONTO_NAO_ENCONTRADO = "Ponto de coleta não encontrado com o ID informado: ";
 
     private final RepositorioPontoColeta repositorioPontoColeta;
     private final Clock relogio;
@@ -59,13 +61,17 @@ public class ServicoBuscaPontos {
     /** Consulta os detalhes e a situação de verificação de um ponto específico (US08). */
     @Transactional(readOnly = true)
     public PontoColetaDTO buscarPorId(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Identificador do ponto é obrigatório.");
-        }
+        validarId(id);
         LocalDateTime agora = LocalDateTime.now(relogio);
         return repositorioPontoColeta.findById(id)
                 .map(ponto -> ConversorPontoColeta.converter(ponto, agora))
-                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Ponto de coleta não encontrado com o ID informado: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao(MENSAGEM_PONTO_NAO_ENCONTRADO + id));
+    }
+
+    private void validarId(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException(MENSAGEM_ID_OBRIGATORIO);
+        }
     }
 
     private void validarCoordenadas(Double latitude, Double longitude) {
