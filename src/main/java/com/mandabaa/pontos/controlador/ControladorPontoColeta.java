@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,6 +35,12 @@ public class ControladorPontoColeta {
     @GetMapping("/busca")
     public List<PontoColetaDTO> buscarPorLocalidade(@RequestParam(required = false) String termo) {
         return servicoBuscaPontos.buscarPorLocalidade(termo);
+    }
+
+    /** Consulta detalhes e situação de verificação de um ponto (US08). */
+    @GetMapping("/{id}")
+    public PontoColetaDTO buscarPorId(@PathVariable Long id) {
+        return servicoBuscaPontos.buscarPorId(id);
     }
 
     /** Ex.: latitude=abc deve ser erro de quem chamou (400), e não erro interno (500). */

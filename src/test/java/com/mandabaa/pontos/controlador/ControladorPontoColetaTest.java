@@ -5,6 +5,7 @@ import com.mandabaa.pontos.servico.ServicoBuscaPontos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Testes das rotas da US02 (o serviço é simulado). */
 @WebMvcTest(ControladorPontoColeta.class)
+@AutoConfigureMockMvc(addFilters = false)
 class ControladorPontoColetaTest {
 
     @Autowired

@@ -97,3 +97,35 @@
     color: var(--verde-primario);
     font-weight: 700;
 }
+
+/* US08 — Detalhes da verificação do ponto */
+.bloco-verificacao {
+    margin-top: 0.8rem;
+    padding: 0.75rem 0.9rem;
+    background: #f0fdf4;
+    border-left: 4px solid var(--verde-primario);
+    border-radius: var(--raio-medio);
+    font-size: 0.86rem;
+}
+
+.bloco-verificacao.alerta {
+    border-left-color: #f59e0b;
+    background: #fffbeb;
+}
+
+.bloco-verificacao h4 {
+    margin: 0 0 0.35rem 0;
+    font-size: 0.92rem;
+    color: var(--verde-escuro);
+}
+
+.bloco-verificacao.alerta h4 {
+    color: #b45309;
+}
+
+.link-denuncia {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--texto-medio);
+    font-style: italic;
+}

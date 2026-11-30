@@ -39,6 +39,20 @@ function obterUsuarioId() {
     return usuario ? usuario.usuarioId : 1;
 }
 
+function obterTokenJwt() {
+    const usuario = obterUsuarioLogado();
+    return usuario && usuario.token ? usuario.token : null;
+}
+
+function cabecalhosAutenticados(extras = {}) {
+    const cabecalhos = { ...extras };
+    const token = obterTokenJwt();
+    if (token) {
+        cabecalhos['Authorization'] = `Bearer ${token}`;
+    }
+    return cabecalhos;
+}
+
 /* ================================================================
    CONTROLE DE TELAS (VISITANTE vs. LOGADO)
    ================================================================ */
@@ -60,8 +74,10 @@ function aplicarEstadoSessao() {
         acoesLogado.classList.remove('oculto');
 
         // Atualiza elementos visuais com dados do usuário
-        document.getElementById('header-nome-usuario').textContent = usuario.nome || 'Reciclador';
-        document.getElementById('carteira-usuario-chip').textContent = `👤 ${usuario.nome || 'Reciclador'}`;
+        const iconePerfil = usuario.perfil === 'EMPRESA' ? '🏢' : '👤';
+        const rotuloPerfil = usuario.perfil === 'EMPRESA' ? ' (Empresa)' : '';
+        document.getElementById('header-nome-usuario').textContent = `${usuario.nome || 'Reciclador'}${rotuloPerfil}`;
+        document.getElementById('carteira-usuario-chip').textContent = `${iconePerfil} ${usuario.nome || 'Reciclador'}`;
 
         // Carrega dados da conta
         mostrarAba('carteira');
@@ -206,7 +222,9 @@ async function carregarCarteira() {
     };
 
     try {
-        const resposta = await fetch(`${ENDERECO_API}/carteira/${usuarioId}`);
+        const resposta = await fetch(`${ENDERECO_API}/carteira/${usuarioId}`, {
+            headers: cabecalhosAutenticados()
+        });
         if (resposta.ok) {
             const texto = await resposta.text();
             if (texto) dados = JSON.parse(texto);
@@ -242,7 +260,9 @@ async function carregarHistoricoColetas() {
     };
 
     try {
-        const resposta = await fetch(`${ENDERECO_API}/coletas/usuario/${usuarioId}`);
+        const resposta = await fetch(`${ENDERECO_API}/coletas/usuario/${usuarioId}`, {
+            headers: cabecalhosAutenticados()
+        });
         if (resposta.ok) {
             const texto = await resposta.text();
             if (texto) historico = JSON.parse(texto);
@@ -321,7 +341,7 @@ async function confirmarColeta() {
     try {
         const resposta = await fetch(`${ENDERECO_API}/coletas`, {
             method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: cabecalhosAutenticados({ 'Content-Type': 'application/json' }),
             body:    JSON.stringify({ usuarioId, pontoColeta, pesoKg, bonusRecebido: bonus })
         });
 
@@ -448,7 +468,7 @@ async function confirmarResgate() {
     try {
         const resposta = await fetch(`${ENDERECO_API}/resgates`, {
             method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: cabecalhosAutenticados({ 'Content-Type': 'application/json' }),
             body:    JSON.stringify({
                 usuarioId,
                 ofertaId:  ofertaAtual.id,
@@ -497,7 +517,9 @@ async function carregarMeusResgates() {
     let resgates = [];
 
     try {
-        const resposta = await fetch(`${ENDERECO_API}/resgates/usuario/${usuarioId}`);
+        const resposta = await fetch(`${ENDERECO_API}/resgates/usuario/${usuarioId}`, {
+            headers: cabecalhosAutenticados()
+        });
         if (resposta.ok) {
             const texto = await resposta.text();
             if (texto) resgates = JSON.parse(texto);

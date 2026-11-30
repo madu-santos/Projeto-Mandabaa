@@ -1,0 +1,99 @@
+package com.mandabaa.seguranca;
+
+import com.mandabaa.usuarios.entidade.Perfil;
+import com.mandabaa.usuarios.entidade.Usuario;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+
+/**
+ * Provedor de geração, validação e extração de dados de tokens JWT (Sprint 6 - Pessoa 3).
+ */
+@Component
+public class ProvedorTokenJwt {
+
+    private final SecretKey chaveAssinatura;
+    private final long duracaoHoras;
+
+    public ProvedorTokenJwt(
+            @Value("${mandabaa.jwt.segredo:ChaveSuperSeguraMandabaaParaAssinaturaDeTokenJwtComMaisDe256Bits2026!}") String segredo,
+            @Value("${mandabaa.jwt.duracao-horas:24}") long duracaoHoras) {
+        // Garante que o segredo tenha pelo menos 256 bits (32 bytes)
+        byte[] segredoBytes = segredo.getBytes(StandardCharsets.UTF_8);
+        this.chaveAssinatura = Keys.hmacShaKeyFor(segredoBytes);
+        this.duracaoHoras = duracaoHoras;
+    }
+
+    /** Gera um token JWT assinado contendo os dados e permissões do usuário. */
+    public String gerarToken(Usuario usuario) {
+        Instant agora = Instant.now();
+        Instant expiracao = agora.plus(duracaoHoras, ChronoUnit.HOURS);
+
+        return Jwts.builder()
+                .subject(usuario.getEmail())
+                .claim("id", usuario.getId())
+                .claim("nome", usuario.getNome())
+                .claim("cpf", usuario.getCpf())
+                .claim("perfil", usuario.getPerfil().name())
+                .issuedAt(Date.from(agora))
+                .expiration(Date.from(expiracao))
+                .signWith(chaveAssinatura)
+                .compact();
+    }
+
+    /** Valida se o token é autêntico, não adulterado e ainda não expirou. */
+    public boolean validarToken(String token) {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
+        try {
+            Jwts.parser()
+                    .verifyWith(chaveAssinatura)
+                    .build()
+                    .parseSignedClaims(token.trim());
+            return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /** Extrai os dados do usuário autenticado a partir dos claims do token. */
+    public UsuarioAutenticado extrairUsuario(String token) {
+        Claims claims = extrairClaims(token);
+
+        Long id = claims.get("id", Long.class);
+        if (id == null) {
+            Number num = claims.get("id", Number.class);
+            id = num != null ? num.longValue() : null;
+        }
+
+        String email = claims.getSubject();
+        String nome = claims.get("nome", String.class);
+        String perfilStr = claims.get("perfil", String.class);
+        Perfil perfil = perfilStr != null ? Perfil.valueOf(perfilStr) : Perfil.USUARIO;
+
+        return UsuarioAutenticado.builder()
+                .id(id)
+                .email(email)
+                .nome(nome)
+                .perfil(perfil)
+                .build();
+    }
+
+    private Claims extrairClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(chaveAssinatura)
+                .build()
+                .parseSignedClaims(token.trim())
+                .getPayload();
+    }
+}

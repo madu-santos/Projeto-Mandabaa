@@ -159,6 +159,25 @@ function criarCartaoDoPonto(ponto) {
     rota.rel = 'noopener noreferrer';
     cartao.appendChild(rota);
 
+    // US08: Informações detalhadas de verificação do ponto
+    const blocoVerif = elemento('div', `bloco-verificacao ${ponto.verificado && !ponto.dadosDesatualizados ? '' : 'alerta'}`);
+    const tituloVerif = elemento('h4', '', ponto.verificado ? '🛡️ Auditoria e Verificação Técnica (US08)' : 'ℹ️ Situação Cadastral (US08)');
+    blocoVerif.appendChild(tituloVerif);
+
+    if (ponto.significadoVerificacao) {
+        blocoVerif.appendChild(linhaDeDado('Situação', ponto.significadoVerificacao));
+    }
+    if (ponto.itensVerificados && ponto.itensVerificados !== 'Indisponível') {
+        blocoVerif.appendChild(linhaDeDado('Itens auditados', ponto.itensVerificados));
+    }
+    if (ponto.responsavelVerificacao && ponto.responsavelVerificacao !== 'Indisponível') {
+        blocoVerif.appendChild(linhaDeDado('Responsável', ponto.responsavelVerificacao));
+    }
+    if (ponto.canalContato && ponto.canalContato !== 'Indisponível') {
+        blocoVerif.appendChild(elemento('p', 'link-denuncia', `Sinalizar erro ou divergência: ${ponto.canalContato}`));
+    }
+    cartao.appendChild(blocoVerif);
+
     return cartao;
 }
 

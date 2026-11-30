@@ -1,5 +1,6 @@
 package com.mandabaa.usuarios.dto;
 
+import com.mandabaa.usuarios.entidade.Perfil;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,5 +18,9 @@ public class RespostaAuthDTO {
     private String email;
     private String cpf;
     private Integer saldoPontos;
+    private Perfil perfil;
+    private String token;
+    @Builder.Default
+    private String tipo = "Bearer";
     private String mensagem;
 }

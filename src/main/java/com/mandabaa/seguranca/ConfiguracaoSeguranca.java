@@ -1,0 +1,96 @@
+package com.mandabaa.seguranca;
+
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+/**
+ * Configuração de segurança central do Mandabaa (Spring Boot 3 + Spring Security + JWT).
+ * - Criptografia de senhas com BCrypt.
+ * - Stateless via JWT.
+ * - Proteção por perfis (USUARIO vs EMPRESA).
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class ConfiguracaoSeguranca {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public FiltroAutenticacaoJwt filtroAutenticacaoJwt(ProvedorTokenJwt provedorTokenJwt) {
+        return new FiltroAutenticacaoJwt(provedorTokenJwt);
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            FiltroAutenticacaoJwt filtroAutenticacaoJwt) throws Exception {
+
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        // 1. Rotas públicas de autenticação
+                        .requestMatchers("/api/auth/**").permitAll()
+
+                        // 2. Rotas públicas da US02 e US08 (Pontos de Coleta não exigem login) e Catálogo de Ofertas
+                        .requestMatchers(HttpMethod.GET, "/api/pontos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/ofertas/**").permitAll()
+
+                        // 3. Cadastro público de empresas parceiras
+                        .requestMatchers(HttpMethod.POST, "/api/empresas").permitAll()
+
+                        // 4. Recursos estáticos da aplicação (frontend)
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/*.css",
+                                "/*.js",
+                                "/favicon.ico",
+                                "/error"
+                        ).permitAll()
+
+                        // 5. Rotas administrativas / gestão de ofertas (Perfil EMPRESA)
+                        .requestMatchers("/api/empresas/**").hasRole("EMPRESA")
+
+                        // 6. Demais rotas de coletas, carteira e resgate exigem autenticação
+                        .requestMatchers(
+                                "/api/carteira/**",
+                                "/api/coletas/**",
+                                "/api/resgates/**"
+                        ).authenticated()
+
+                        // 7. Qualquer outra rota deve estar autenticada
+                        .anyRequest().authenticated()
+                )
+                .exceptionHandling(excecoes -> excecoes
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"status\":\"ERRO\",\"mensagem\":\"Acesso não autorizado. Token JWT ausente ou inválido.\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"status\":\"ERRO\",\"mensagem\":\"Acesso negado. Seu perfil não tem permissão para acessar este recurso.\"}");
+                        })
+                )
+                .addFilterBefore(filtroAutenticacaoJwt, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+}

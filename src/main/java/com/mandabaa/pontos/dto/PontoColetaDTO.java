@@ -37,6 +37,18 @@ public class PontoColetaDTO {
     private LocalDate dataAtualizacao;
     private Boolean dadosDesatualizados;
 
+    /** Itens auditados e confirmados (US08). */
+    private String itensVerificados;
+
+    /** Órgão ou entidade que realizou a auditoria (US08). */
+    private String responsavelVerificacao;
+
+    /** Canal oficial para suporte ou relato de divergências (US08). */
+    private String canalContato;
+
+    /** Significado e contexto da situação da verificação (US08). */
+    private String significadoVerificacao;
+
     /** Link para um aplicativo de navegação. */
     private String linkRota;
 }

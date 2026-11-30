@@ -2,6 +2,8 @@ package com.mandabaa.usuarios.entidade;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -43,4 +45,10 @@ public class Usuario {
     /** Pontos acumulados disponíveis na carteira (US01, US05 e US03). */
     @Column(name = "saldo_pontos", nullable = false)
     private Integer saldoPontos;
+
+    /** Perfil de acesso: USUARIO ou EMPRESA. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private Perfil perfil = Perfil.USUARIO;
 }

@@ -1,13 +1,18 @@
 -- Carga inicial de demonstração
 
--- Usuários de demonstração
-INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos)
-VALUES (1, 'Alex Silva', 'alex@mandabaa.com', '123456', '12345678900', 1250)
-ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha;
+-- Usuários de demonstração com senha criptografada via BCrypt (123456) e perfis (US08 / Segurança)
+INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
+VALUES (1, 'Alex Silva', 'alex@mandabaa.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '12345678900', 1250, 'USUARIO')
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
-INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos)
-VALUES (2, 'Maria Souza', 'maria@mandabaa.com', '123456', '98765432100', 0)
-ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha;
+INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
+VALUES (2, 'Maria Souza', 'maria@mandabaa.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '98765432100', 0, 'USUARIO')
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
+
+-- Empresa de demonstração para acesso ao painel de gestão de ofertas (Perfil EMPRESA)
+INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
+VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', NULL, 0, 'EMPRESA')
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
 -- Coletas validadas (US01)
 INSERT INTO coleta (id, usuario_id, ponto_coleta, data_entrega, peso_kg, pontos_recebidos, bonus_recebido, validada)
@@ -37,14 +42,14 @@ SELECT setval(pg_get_serial_sequence('coleta', 'id'), COALESCE((SELECT MAX(id) F
 SELECT setval(pg_get_serial_sequence('oferta', 'id'), COALESCE((SELECT MAX(id) FROM oferta), 1));
 
 
--- Pontos de coleta (US02). Dados FICTICIOS para demonstracao.
+-- Pontos de coleta (US02 e US08). Dados FICTICIOS para demonstracao.
 -- As datas sao relativas a hoje para que a demonstracao continue valida.
-INSERT INTO ponto_coleta (id, nome, endereco, bairro, cidade, cep, latitude, longitude, dias_funcionamento, horario_abertura, horario_fechamento, condicoes_recebimento, limite_entrega_kg, verificado, data_verificacao, origem_dados, data_atualizacao)
+INSERT INTO ponto_coleta (id, nome, endereco, bairro, cidade, cep, latitude, longitude, dias_funcionamento, horario_abertura, horario_fechamento, condicoes_recebimento, limite_entrega_kg, verificado, data_verificacao, origem_dados, data_atualizacao, itens_verificados, responsavel_verificacao, canal_contato)
 VALUES
-(1, 'Cooperativa Verde', 'Rua das Garrafas, 100', 'Centro', 'Rio Tinto', '58297-000', -6.8045, -35.0790, 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY', '08:00', '17:00', 'Garrafas PET limpas, sem tampa e amassadas', 20, true, CURRENT_DATE - 15, 'Cadastro feito pela cooperativa', CURRENT_DATE - 10),
-(2, 'Ecoponto Central', 'Praça do Mercado, 25', 'Vila Regina', 'Rio Tinto', '58297-000', -6.8105, -35.0720, 'MONDAY,WEDNESDAY,FRIDAY', '09:00', '15:00', 'Garrafas PET vazias', 10, false, NULL, 'Levantamento da equipe', CURRENT_DATE - 120),
-(3, 'Ponto Praça da Matriz', 'Rua do Imperador, 40', 'Centro', 'Mamanguape', '58280-000', -6.8386, -35.1261, NULL, NULL, NULL, NULL, NULL, false, NULL, NULL, CURRENT_DATE - 5),
-(4, 'Recicla Capital', 'Avenida das Águas, 500', 'Mangabeira', 'João Pessoa', '58000-000', -7.1195, -34.8450, 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY', '07:00', '19:00', 'Aceita PET e tampas separadas', NULL, true, CURRENT_DATE - 30, 'Cadastro feito pela empresa', CURRENT_DATE - 3)
-ON CONFLICT (id) DO UPDATE SET data_atualizacao = EXCLUDED.data_atualizacao, data_verificacao = EXCLUDED.data_verificacao;
+(1, 'Cooperativa Verde', 'Rua das Garrafas, 100', 'Centro', 'Rio Tinto', '58297-000', -6.8045, -35.0790, 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY', '08:00', '17:00', 'Garrafas PET limpas, sem tampa e amassadas', 20, true, CURRENT_DATE - 15, 'Cadastro feito pela cooperativa', CURRENT_DATE - 10, 'Horário comercial, pesagem na balança certificada e aceitação exclusiva de garrafas PET transparentes e coloridas', 'Supervisão Técnica Mandabaa (Auditoria Presencial)', 'suporte@mandabaa.com'),
+(2, 'Ecoponto Central', 'Praça do Mercado, 25', 'Vila Regina', 'Rio Tinto', '58297-000', -6.8105, -35.0720, 'MONDAY,WEDNESDAY,FRIDAY', '09:00', '15:00', 'Garrafas PET vazias', 10, false, NULL, 'Levantamento da equipe', CURRENT_DATE - 120, NULL, 'Comunidade Local', 'ouvidoria@mandabaa.com'),
+(3, 'Ponto Praça da Matriz', 'Rua do Imperador, 40', 'Centro', 'Mamanguape', '58280-000', -6.8386, -35.1261, NULL, NULL, NULL, NULL, NULL, false, NULL, NULL, CURRENT_DATE - 5, NULL, 'Não auditado', 'contato@mandabaa.com'),
+(4, 'Recicla Capital', 'Avenida das Águas, 500', 'Mangabeira', 'João Pessoa', '58000-000', -7.1195, -34.8450, 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY', '07:00', '19:00', 'Aceita PET e tampas separadas', NULL, true, CURRENT_DATE - 30, 'Cadastro feito pela empresa', CURRENT_DATE - 3, 'Pesagem automatizada de lotes, triagem por cor e cumprimento de limite diário', 'Núcleo de Vistoria Ambiental UFPB', 'recicla.capital@mandabaa.com')
+ON CONFLICT (id) DO UPDATE SET data_atualizacao = EXCLUDED.data_atualizacao, data_verificacao = EXCLUDED.data_verificacao, itens_verificados = EXCLUDED.itens_verificados, responsavel_verificacao = EXCLUDED.responsavel_verificacao, canal_contato = EXCLUDED.canal_contato;
 
 SELECT setval(pg_get_serial_sequence('ponto_coleta', 'id'), COALESCE((SELECT MAX(id) FROM ponto_coleta), 1));

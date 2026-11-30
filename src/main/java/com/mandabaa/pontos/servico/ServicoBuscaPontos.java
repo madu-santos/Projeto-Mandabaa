@@ -1,5 +1,6 @@
 package com.mandabaa.pontos.servico;
 
+import com.mandabaa.comum.excecao.RecursoNaoEncontradoExcecao;
 import com.mandabaa.pontos.dto.PontoColetaDTO;
 import com.mandabaa.pontos.entidade.PontoColeta;
 import com.mandabaa.pontos.repositorio.RepositorioPontoColeta;
@@ -53,6 +54,18 @@ public class ServicoBuscaPontos {
                 .sorted(Comparator.comparing(PontoColeta::getNome))
                 .map(ponto -> ConversorPontoColeta.converter(ponto, agora))
                 .toList();
+    }
+
+    /** Consulta os detalhes e a situação de verificação de um ponto específico (US08). */
+    @Transactional(readOnly = true)
+    public PontoColetaDTO buscarPorId(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Identificador do ponto é obrigatório.");
+        }
+        LocalDateTime agora = LocalDateTime.now(relogio);
+        return repositorioPontoColeta.findById(id)
+                .map(ponto -> ConversorPontoColeta.converter(ponto, agora))
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Ponto de coleta não encontrado com o ID informado: " + id));
     }
 
     private void validarCoordenadas(Double latitude, Double longitude) {

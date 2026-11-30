@@ -79,4 +79,16 @@ public class PontoColeta {
 
     @Column(name = "data_atualizacao")
     private LocalDate dataAtualizacao;
+
+    /** Itens auditados na verificação (US08). */
+    @Column(name = "itens_verificados")
+    private String itensVerificados;
+
+    /** Entidade ou responsável pela auditoria/verificação (US08). */
+    @Column(name = "responsavel_verificacao")
+    private String responsavelVerificacao;
+
+    /** Canal oficial para suporte, dúvidas ou reporte de inconsistências (US08). */
+    @Column(name = "canal_contato")
+    private String canalContato;
 }
