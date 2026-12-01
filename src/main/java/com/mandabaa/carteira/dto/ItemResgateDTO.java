@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /** Item exibido na aba "Meus Benefícios Resgatados" (US03 - CA07, CA08 e CA09). */
@@ -22,5 +23,6 @@ public class ItemResgateDTO {
     private String codigoComprovante;
     private String formaRecebimento;
     private Integer pontosDescontados;
+    private BigDecimal valorCashback;
     private LocalDateTime criadoEm;
 }

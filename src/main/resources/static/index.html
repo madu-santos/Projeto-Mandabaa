@@ -34,11 +34,18 @@
                 <span class="icone-aba">📋</span>
                 <span>Meus Resgates</span>
             </button>
+            <button class="botao-aba" onclick="mostrarAba('empresas')">
+                <span class="icone-aba">🏢</span>
+                <span>Empresas Parceiras</span>
+            </button>
         </nav>
 
         <!-- Área de Perfil / Ações de Sessão -->
         <div class="area-usuario-header">
             <button type="button" class="botao-link-header" onclick="mostrarPontos()">📍 Pontos de Coleta</button>
+            <a href="empresa.html" class="botao-link-header" style="text-decoration: none;" title="Acessar o Painel B2B para Empresas e Recicladoras">
+                🏢 Sou Empresa
+            </a>
             <!-- Quando DESLOGADO -->
             <div id="acoes-deslogado" class="acoes-auth-header">
                 <button class="botao-link-header" onclick="mostrarVisaoVisitante('login')">Entrar</button>
@@ -69,7 +76,7 @@
                         <span class="pill-ods">ODS 12 • Consumo Responsável | ODS 11 • Cidades Sustentáveis</span>
                         <h1 class="hero-titulo">Transforme o descarte de plástico PET em <span class="texto-gradiente">benefícios reais</span>.</h1>
                         <p class="hero-descricao">
-                            O <strong>Mandabaa</strong> conecta você diretamente a cooperativas de reciclagem e empresas parceiras. Descarte suas garrafas PET, acumule pontos rastreáveis e troque por descontos exclusivos e cashback na hora via PIX.
+                            O <strong>Mandabaa</strong> conecta você diretamente a cooperativas de reciclagem e empresas parceiras. Descarte suas garrafas PET, acumule pontos rastreáveis e troque por descontos exclusivos ou solicitações de cashback via PIX após confirmação.
                         </p>
                         <div class="hero-acoes">
                             <button class="botao-primario botao-hero" onclick="mostrarVisaoVisitante('cadastro')">
@@ -153,8 +160,8 @@
                             <input id="cadastro-email" type="email" placeholder="seuemail@exemplo.com" required>
                         </div>
                         <div class="campo-formulario">
-                            <label for="cadastro-cpf">CPF (apenas números)</label>
-                            <input id="cadastro-cpf" type="text" placeholder="Ex.: 12345678900" maxlength="14">
+                            <label for="cadastro-cpf">CPF (opcional — apenas números)</label>
+                            <input id="cadastro-cpf" type="text" placeholder="Opcional — Ex.: 12345678900" maxlength="14">
                         </div>
                         <div class="campo-formulario">
                             <label for="cadastro-senha">Senha (mínimo 4 caracteres)</label>
@@ -249,6 +256,20 @@
                     <div class="estado-vazio">
                         <span>🎟️</span>
                         <p>Você ainda não resgatou nenhum benefício nesta conta.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Aba 4: Empresas Parceiras -->
+            <section id="aba-empresas" class="aba-conteudo">
+                <div class="cabecalho-secao">
+                    <h2>🏢 Empresas Parceiras da Iniciativa</h2>
+                    <p>Conheça as empresas e recicladoras que apoiam a logística reversa do PET e financiam benefícios para a comunidade.</p>
+                </div>
+                <div id="grade-empresas" class="grade-cartoes">
+                    <div class="estado-vazio">
+                        <span>⏳</span>
+                        <p>Carregando empresas parceiras...</p>
                     </div>
                 </div>
             </section>

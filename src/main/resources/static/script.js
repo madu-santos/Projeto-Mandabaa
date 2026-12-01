@@ -151,13 +151,20 @@ async function executarCadastro(evento) {
 
     const nome = document.getElementById('cadastro-nome').value.trim();
     const email = document.getElementById('cadastro-email').value.trim();
-    const cpf = document.getElementById('cadastro-cpf').value.trim();
+    const cpfBruto = document.getElementById('cadastro-cpf').value.trim();
     const senha = document.getElementById('cadastro-senha').value.trim();
 
     if (!nome || !email || !senha) {
         exibirAviso('Preencha todos os campos obrigatórios.', 'erro');
         return;
     }
+
+    const cpfDigitos = cpfBruto.replace(/[^0-9]/g, '');
+    if (cpfBruto && cpfDigitos.length !== 11) {
+        exibirAviso('CPF inválido. Informe 11 dígitos numéricos ou deixe o campo em branco.', 'erro');
+        return;
+    }
+    const cpf = cpfDigitos || null;
 
     try {
         const resposta = await fetch(`${ENDERECO_API}/auth/cadastro`, {
@@ -199,14 +206,15 @@ function mostrarAba(nomeAba) {
     const abaAlvo = document.getElementById(`aba-${nomeAba}`);
     if (abaAlvo) abaAlvo.classList.add('ativa');
 
-    const mapaRotulo = { carteira: 'carteira', beneficios: 'benefícios', resgates: 'resgates' };
+    const mapaRotulo = { carteira: 'carteira', beneficios: 'benefícios', resgates: 'resgates', empresas: 'empresas' };
     const botaoAlvo = Array.from(document.querySelectorAll('.botao-aba'))
         .find(b => b.textContent.trim().toLowerCase().includes(mapaRotulo[nomeAba]));
     if (botaoAlvo) botaoAlvo.classList.add('ativa');
 
-    if (nomeAba === 'carteira')  { carregarCarteira(); carregarHistoricoColetas(); }
+    if (nomeAba === 'carteira')   { carregarCarteira(); carregarHistoricoColetas(); }
     if (nomeAba === 'beneficios') { carregarCarteira(); carregarOfertas(); }
-    if (nomeAba === 'resgates')  { carregarMeusResgates(); }
+    if (nomeAba === 'resgates')   { carregarMeusResgates(); }
+    if (nomeAba === 'empresas')   { carregarEmpresasParceiras(); }
 }
 
 /* ================================================================
@@ -325,14 +333,19 @@ async function confirmarColeta() {
     const usuarioId   = obterUsuarioId();
     const pontoColeta = document.getElementById('input-ponto-coleta').value.trim();
     const pesoKg      = parseFloat(document.getElementById('input-peso-kg').value);
-    const bonus       = parseInt(document.getElementById('input-bonus').value) || 0;
+    const bonusTexto  = document.getElementById('input-bonus').value.trim();
+    const bonus       = bonusTexto === '' ? 0 : parseInt(bonusTexto, 10);
 
     if (!pontoColeta) {
         exibirAviso('Informe o ponto de coleta.', 'erro');
         return;
     }
-    if (!pesoKg || pesoKg <= 0) {
-        exibirAviso('O peso deve ser maior que zero.', 'erro');
+    if (!Number.isFinite(pesoKg) || pesoKg <= 0) {
+        exibirAviso('O peso deve ser um número válido maior que zero.', 'erro');
+        return;
+    }
+    if (!Number.isFinite(bonus) || bonus < 0) {
+        exibirAviso('Os pontos de bônus não podem ser negativos.', 'erro');
         return;
     }
 
@@ -342,14 +355,16 @@ async function confirmarColeta() {
         const resposta = await fetch(`${ENDERECO_API}/coletas`, {
             method:  'POST',
             headers: cabecalhosAutenticados({ 'Content-Type': 'application/json' }),
-            body:    JSON.stringify({ usuarioId, pontoColeta, pesoKg, bonusRecebido: bonus })
+            body:    JSON.stringify({ usuarioId, pontoColeta, pesoKg, bonus })
         });
 
         const texto = await resposta.text();
         const dados = texto ? JSON.parse(texto) : null;
 
         if (resposta.ok && dados) {
-            exibirAviso(`✅ Coleta registrada! +${dados.pontosRecebidos} pontos adicionados.`, 'sucesso');
+            const totalCreditado = (dados.pontosRecebidos || 0) + (dados.bonusRecebido || 0);
+            const detalheBonus = dados.bonusRecebido > 0 ? ` (${dados.pontosRecebidos} base + ${dados.bonusRecebido} bônus)` : '';
+            exibirAviso(`✅ Coleta registrada! +${totalCreditado} pontos adicionados${detalheBonus}.`, 'sucesso');
             carregarCarteira();
             carregarHistoricoColetas();
         } else {
@@ -540,6 +555,12 @@ async function carregarMeusResgates() {
 
     resgates.forEach(item => {
         const { classeSelo, rotuloSelo, icone } = mapearSituacao(item.situacao);
+        const valorCashbackTxt = (item.tipo === 'CASHBACK' && item.valorCashback != null)
+            ? ` &nbsp;•&nbsp; Valor: <strong>R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}</strong>`
+            : '';
+        const pixTxt = (item.tipo === 'CASHBACK' && item.formaRecebimento)
+            ? ` &nbsp;•&nbsp; PIX: <code>${item.formaRecebimento}</code>`
+            : '';
 
         const linha = document.createElement('div');
         linha.className = 'linha-registro';
@@ -549,7 +570,7 @@ async function carregarMeusResgates() {
                 <div class="detalhe">
                     ${item.parceiro ? `🏢 ${item.parceiro} &nbsp;•&nbsp; ` : ''}
                     Código: <code>${item.codigoComprovante || '—'}</code>
-                    &nbsp;•&nbsp; ${item.pontosDescontados} pts descontados
+                    &nbsp;•&nbsp; ${item.pontosDescontados} pts descontados${valorCashbackTxt}${pixTxt}
                 </div>
             </div>
             <span class="selo ${classeSelo}">${rotuloSelo}</span>`;
@@ -566,6 +587,55 @@ function mapearSituacao(situacao) {
         'PAGAMENTO_CONFIRMADO':{ classeSelo: 'selo-disponivel', rotuloSelo: '✅ Pago',                icone: '💰' }
     };
     return mapa[situacao] || { classeSelo: 'selo-expirado', rotuloSelo: situacao, icone: '📋' };
+}
+
+/* ================================================================
+   EMPRESAS PARCEIRAS (Visualização do Cidadão)
+   ================================================================ */
+async function carregarEmpresasParceiras() {
+    const grade = document.getElementById('grade-empresas');
+    grade.innerHTML = '<div class="estado-vazio"><span>⏳</span><p>Carregando parceiros...</p></div>';
+
+    let empresas = [];
+    try {
+        const resposta = await fetch(`${ENDERECO_API}/empresas`);
+        if (resposta.ok) {
+            const texto = await resposta.text();
+            if (texto) empresas = JSON.parse(texto);
+        }
+    } catch (_) { /* fallback */ }
+
+    if (!empresas.length) {
+        grade.innerHTML = '<div class="estado-vazio"><span>🏢</span><p>Nenhuma empresa parceira cadastrada ainda.</p></div>';
+        return;
+    }
+
+    grade.innerHTML = '';
+    empresas.forEach(emp => {
+        const ofertasAtivas = emp.totalOfertasDisponiveis ?? 0;
+        const petKg = Number(emp.totalPetViabilizadoKg ?? 0).toFixed(1).replace('.', ',');
+
+        const cartao = document.createElement('div');
+        cartao.className = 'cartao-item';
+        cartao.innerHTML = `
+            <div>
+                <div class="cartao-item-topo">
+                    <span class="selo selo-disponivel">🌱 Parceira Ativa</span>
+                    <span style="font-size:0.75rem; background:#e0f2fe; color:#0369a1; padding:0.2rem 0.5rem; border-radius:4px; font-weight:700;">${emp.ramoAtuacao || 'Varejo'}</span>
+                </div>
+                <h3 style="margin-top:0.5rem;">${emp.nomeFantasia}</h3>
+                <p class="condicoes" style="color:var(--texto-medio); margin-top:0.4rem;">${emp.descricao || 'Empresa comprometida com a economia circular e redução de resíduos plásticos.'}</p>
+                <div style="margin-top:1rem; padding-top:0.8rem; border-top:1px dashed var(--cinza-suave); font-size:0.85rem; color:var(--verde-escuro); font-weight:600; display:flex; flex-direction:column; gap:0.25rem;">
+                    <span>🎁 <strong>${ofertasAtivas}</strong> benefício(s) disponível(is)</span>
+                    <span>♻️ <strong>${petKg} kg</strong> de PET viabilizados</span>
+                </div>
+            </div>
+            <button class="botao-secundario" style="margin-top:1rem;" onclick="mostrarAba('beneficios')">
+                Ver Benefícios Disponíveis
+            </button>
+        `;
+        grade.appendChild(cartao);
+    });
 }
 
 /* ================================================================

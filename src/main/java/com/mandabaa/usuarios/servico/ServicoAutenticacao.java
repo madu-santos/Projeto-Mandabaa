@@ -116,8 +116,12 @@ public class ServicoAutenticacao {
             throw new IllegalArgumentException("Já existe um usuário cadastrado com este e-mail.");
         }
 
-        String cpfLimpo = formatarCpf(solicitacao.getCpf());
-        if (cpfLimpo != null && !cpfLimpo.isBlank() && repositorioUsuario.existsByCpf(cpfLimpo)) {
+        String cpfBruto = solicitacao.getCpf();
+        String cpfLimpo = formatarCpf(cpfBruto);
+        if (cpfBruto != null && !cpfBruto.isBlank() && (cpfLimpo == null || cpfLimpo.length() != 11)) {
+            throw new IllegalArgumentException("CPF inválido. Informe 11 dígitos numéricos ou deixe o campo em branco.");
+        }
+        if (cpfLimpo != null && repositorioUsuario.existsByCpf(cpfLimpo)) {
             throw new IllegalArgumentException("Já existe um usuário cadastrado com este CPF.");
         }
     }
@@ -139,7 +143,11 @@ public class ServicoAutenticacao {
     }
 
     private String formatarCpf(String cpf) {
-        return cpf != null ? cpf.replaceAll("[^0-9]", "") : null;
+        if (cpf == null || cpf.isBlank()) {
+            return null;
+        }
+        String digitos = cpf.replaceAll("[^0-9]", "");
+        return digitos.isBlank() ? null : digitos;
     }
 
     private boolean isHashBcrypt(String senha) {

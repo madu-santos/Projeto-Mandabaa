@@ -3,10 +3,14 @@ package com.mandabaa.comum.excecao;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,6 +40,30 @@ public class ManipuladorGlobalDeExcecoes {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> tratarDadosInvalidos(IllegalArgumentException excecao) {
         return respostaDeErro(HttpStatus.BAD_REQUEST, excecao.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> tratarValidacaoCampos(MethodArgumentNotValidException excecao) {
+        String mensagem = excecao.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(erro -> erro.getDefaultMessage() != null ? erro.getDefaultMessage() : "Dados inválidos.")
+                .orElse("Dados informados inválidos.");
+        return respostaDeErro(HttpStatus.BAD_REQUEST, mensagem);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> tratarCorpoIlegivel(HttpMessageNotReadableException excecao) {
+        return respostaDeErro(HttpStatus.BAD_REQUEST, "Formato de dados inválido na requisição.");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> tratarTipoParametroInvalido(MethodArgumentTypeMismatchException excecao) {
+        return respostaDeErro(HttpStatus.BAD_REQUEST, "Parâmetro inválido: verifique o tipo dos dados informados.");
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<Map<String, Object>> tratarParametroObrigatorioAusente(MissingServletRequestParameterException excecao) {
+        return respostaDeErro(HttpStatus.BAD_REQUEST, "Parâmetro obrigatório não informado: " + excecao.getParameterName());
     }
 
     @ExceptionHandler(RecursoNaoEncontradoExcecao.class)

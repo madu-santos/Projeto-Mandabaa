@@ -18,7 +18,7 @@ import java.math.RoundingMode;
 @RequiredArgsConstructor
 public class ServicoCarteira {
 
-    private static final BigDecimal VALOR_POR_PONTO = new BigDecimal("0.02");
+    public static final BigDecimal VALOR_POR_PONTO = new BigDecimal("0.02");
     public static final String REGRA_CALCULO_OFICIAL = "Cada 1 kg de PET validado vale 50 pontos • 100 pontos = R$ 2,00";
     private static final String MENSAGEM_SEM_SALDO = 
             "Você ainda não possui pontos acumulados. Entregue garrafas PET em um ponto de coleta para começar a pontuar!";

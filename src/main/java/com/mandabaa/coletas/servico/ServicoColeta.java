@@ -71,8 +71,8 @@ public class ServicoColeta {
         if (usuarioId == null) {
             throw new IllegalArgumentException("O ID do usuário é obrigatório para registrar a entrega.");
         }
-        if (pesoKg == null || pesoKg <= 0.0) {
-            throw new IllegalArgumentException("O peso da entrega deve ser maior que zero.");
+        if (pesoKg == null || !Double.isFinite(pesoKg) || pesoKg <= 0.0) {
+            throw new IllegalArgumentException("O peso da entrega deve ser um número válido maior que zero.");
         }
     }
 

@@ -1,5 +1,6 @@
 package com.mandabaa.coletas.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,5 +14,7 @@ public class SolicitacaoColetaDTO {
     private Long usuarioId;
     private String pontoColeta;
     private Double pesoKg;
+
+    @JsonAlias("bonusRecebido")
     private Integer bonus;
 }
