@@ -19,8 +19,8 @@ DELETE FROM coleta WHERE id > 2;
 -- 3) Saldo inicial do usuário de demonstração (Alex)
 UPDATE usuario SET saldo_pontos = 1250 WHERE id = 1;
 
--- 4) Ofertas: estoque, validade e situação iniciais
-UPDATE oferta SET estoque = 10, validade = '2026-12-31', ativa = true WHERE id = 10;  -- Cashback R$ 5,00 (800 pts)
+-- 4) Ofertas: estoque, validade e situação iniciais (100 pontos = R$ 2,00 -> Cashback R$ 5,00 = 250 pts)
+UPDATE oferta SET estoque = 10, custo_pontos = 250, valor_cashback = 5.00, validade = '2026-12-31', ativa = true WHERE id = 10;  -- Cashback R$ 5,00 (250 pts)
 UPDATE oferta SET estoque = 15, validade = '2026-12-31', ativa = true WHERE id = 20;  -- Desconto 10% (500 pts)
 UPDATE oferta SET estoque = 0,  validade = '2026-12-31', ativa = true WHERE id = 30;  -- Energia (1500 pts) ESGOTADA
 
