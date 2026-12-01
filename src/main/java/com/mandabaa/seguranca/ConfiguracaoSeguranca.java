@@ -51,12 +51,13 @@ public class ConfiguracaoSeguranca {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Rotas públicas de autenticação
-                        .requestMatchers("/api/auth/**").permitAll()
+                        // 1. Rotas públicas de autenticação (Cidadão e Empresa)
+                        .requestMatchers("/api/auth/**", "/api/empresa/auth/**").permitAll()
 
-                        // 2. Rotas públicas da US02 e US08 (Pontos de Coleta não exigem login) e Catálogo de Ofertas
+                        // 2. Rotas públicas da US02 e US08 (Pontos de Coleta), Catálogo de Ofertas e Listagem Pública de Empresas
                         .requestMatchers(HttpMethod.GET, "/api/pontos/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/ofertas/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/empresas").permitAll()
 
                         // 3. Cadastro público de empresas parceiras
                         .requestMatchers(HttpMethod.POST, "/api/empresas").permitAll()
@@ -65,14 +66,18 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers(
                                 "/",
                                 "/index.html",
+                                "/empresa.html",
                                 "/*.css",
                                 "/*.js",
                                 "/favicon.ico",
                                 "/error"
                         ).permitAll()
 
-                        // 5. Rotas administrativas / gestão de ofertas (Perfil EMPRESA)
+                        // 5. Rotas administrativas / gestão de ofertas, portal da empresa e confirmação de resgates/cashback (Perfil EMPRESA)
                         .requestMatchers("/api/empresas/**").hasRole("EMPRESA")
+                        .requestMatchers("/api/empresa/**").hasRole("EMPRESA")
+                        .requestMatchers(HttpMethod.GET, "/api/resgates/cashback/**").hasRole("EMPRESA")
+                        .requestMatchers(HttpMethod.PATCH, "/api/resgates/**").hasRole("EMPRESA")
 
                         // 6. Demais rotas de coletas, carteira e resgate exigem autenticação
                         .requestMatchers(

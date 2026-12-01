@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandabaa Empresas — Portal B2B e Sustentabilidade ESG</title>
+    <link rel="stylesheet" href="estilo.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== ESTILOS ESPECÍFICOS B2B ===== */
+        .badge-b2b {
+            background: #1e3a8a;
+            color: #dbeafe;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== TELAS DE VISITANTE EMPRESA ===== */
+        .visao-empresa-visitante {
+            display: block;
+        }
+        .visao-empresa-visitante.oculto {
+            display: none;
+        }
+
+        /* Hero B2B */
+        .hero-b2b {
+            max-width: 820px;
+            margin: 3rem auto;
+            text-align: center;
+            padding: 0 1.5rem;
+        }
+        .hero-b2b .hero-titulo {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: var(--verde-escuro);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        .hero-b2b .hero-descricao {
+            font-size: 1.05rem;
+            color: var(--texto-suave);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        .hero-b2b .hero-acoes {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .hero-b2b .hero-acoes .botao-primario,
+        .hero-b2b .hero-acoes .botao-secundario {
+            width: auto;
+            min-width: 200px;
+        }
+        .grade-beneficios-b2b {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            max-width: 820px;
+            margin: 2.5rem auto 0;
+            padding: 0 1.5rem;
+        }
+        .card-beneficio-b2b {
+            background: var(--superficie);
+            border: 1.5px solid var(--cinza-borda);
+            border-radius: var(--raio-grande);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--sombra-suave);
+        }
+        .card-beneficio-b2b .icone { font-size: 2rem; margin-bottom: 0.5rem; }
+        .card-beneficio-b2b h4 { color: var(--verde-escuro); margin-bottom: 0.4rem; }
+        .card-beneficio-b2b p { font-size: 0.85rem; color: var(--texto-suave); }
+
+        /* ===== GRADE ESG ===== */
+        .grade-esg {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .card-esg {
+            background: var(--superficie);
+            border: 1.5px solid var(--cinza-borda);
+            border-radius: var(--raio-grande);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--sombra-suave);
+            transition: var(--transicao);
+        }
+        .card-esg:hover {
+            border-color: var(--verde-claro);
+            box-shadow: var(--sombra-media);
+            transform: translateY(-2px);
+        }
+        .card-esg .icone { font-size: 2.2rem; margin-bottom: 0.4rem; }
+        .card-esg .valor {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--verde-escuro);
+            margin: 0.2rem 0;
+        }
+        .card-esg .rotulo {
+            font-size: 0.85rem;
+            color: var(--texto-suave);
+            font-weight: 600;
+        }
+
+        /* ===== CERTIFICADO ESG ===== */
+        .caixa-certificado {
+            background: #f0fdf4;
+            border: 2px dashed #86efac;
+            border-radius: var(--raio-grande);
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+        }
+        .certificado-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .certificado-empresa-info h2 { margin-bottom: 0.3rem; }
+        .certificado-empresa-info .meta {
+            font-size: 0.85rem;
+            color: var(--texto-suave);
+            line-height: 1.6;
+        }
+        .codigo-autenticidade {
+            background: white;
+            border: 1px solid #86efac;
+            border-radius: var(--raio-medio);
+            padding: 0.6rem 1rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--verde-escuro);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* ===== TABELAS ===== */
+        .tabela-container {
+            background: var(--superficie);
+            border: 1.5px solid var(--cinza-borda);
+            border-radius: var(--raio-grande);
+            overflow: hidden;
+            box-shadow: var(--sombra-suave);
+            margin-bottom: 2rem;
+        }
+        .tabela-dados {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .tabela-dados th {
+            background: #f8fafc;
+            color: var(--texto-escuro);
+            padding: 1rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-bottom: 1.5px solid var(--cinza-suave);
+        }
+        .tabela-dados td {
+            padding: 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--cinza-suave);
+            color: var(--texto-medio);
+        }
+        .tabela-dados tr:hover { background: #f0faf4; }
+
+        /* ===== VALIDADOR PDV ===== */
+        .card-validador {
+            background: var(--superficie);
+            border: 2px solid var(--verde-claro);
+            border-radius: var(--raio-grande);
+            padding: 2rem;
+            max-width: 580px;
+            margin: 0 auto 2rem auto;
+            box-shadow: var(--sombra-media);
+        }
+        .linha-busca-cupom {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1.25rem 0;
+        }
+        .linha-busca-cupom input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid var(--cinza-suave);
+            border-radius: var(--raio-medio);
+            font-size: 1.1rem;
+            font-family: monospace;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .resultado-validacao {
+            background: #f8fafc;
+            border-radius: var(--raio-medio);
+            padding: 1.2rem;
+            margin-top: 1.2rem;
+            border-left: 4px solid var(--verde-primario);
+        }
+        .resultado-validacao.invalido {
+            border-left-color: var(--vermelho);
+            background: #fef2f2;
+        }
+
+        /* ===== NAV EMPRESA LOGADA ===== */
+        #nav-empresa-logado { display: none; }
+        #nav-empresa-logado.visivel { display: flex; }
+        #secao-empresa-visitante { display: block; }
+        #secao-empresa-visitante.oculto { display: none; }
+        #secao-empresa-logado { display: none; }
+        #secao-empresa-logado.visivel { display: block; }
+
+        @media print {
+            .barra-navegacao, nav, .botoes-acao-tela, .dica-demo, .hero-b2b .hero-acoes { display: none !important; }
+            body { background: white; color: black; }
+            .card-esg { border: 1px solid #ccc; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== CABEÇALHO B2B ===== -->
+    <header class="barra-navegacao">
+        <div class="marca" onclick="irParaInicioEmpresa()" style="cursor: pointer;">
+            <div class="logo-circulo">🏢</div>
+            <div class="marca-texto">
+                <span class="marca-nome">Mandabaa Empresas <span class="badge-b2b">PARCEIROS &amp; ESG</span></span>
+                <span class="marca-slogan">Logística Reversa e Benefícios Sustentáveis</span>
+            </div>
+        </div>
+
+        <!-- Navegação só aparece quando empresa está logada -->
+        <nav id="nav-empresa-logado" class="nav-abas">
+            <button class="botao-aba ativa" onclick="mostrarAbaEmpresa('esg')">
+                <span class="icone-aba">📊</span>
+                <span>Relatório ESG</span>
+            </button>
+            <button class="botao-aba" onclick="mostrarAbaEmpresa('ofertas')">
+                <span class="icone-aba">🏷️</span>
+                <span>Gerenciar Cupons</span>
+            </button>
+            <button class="botao-aba" onclick="mostrarAbaEmpresa('validador')">
+                <span class="icone-aba">🔍</span>
+                <span>Validador de Caixa</span>
+            </button>
+            <button class="botao-aba" onclick="mostrarAbaEmpresa('lotes')">
+                <span class="icone-aba">🚚</span>
+                <span>Lotes de PET</span>
+            </button>
+        </nav>
+
+        <div class="area-usuario-header">
+            <a href="index.html" class="botao-link-header" style="text-decoration: none;">
+                👤 Portal do Cidadão
+            </a>
+            <!-- Deslogado -->
+            <div id="acoes-empresa-deslogado" class="acoes-auth-header">
+                <button class="botao-link-header" onclick="mostrarVisaoEmpresa('login')">Entrar</button>
+                <button class="botao-destaque-header" onclick="mostrarVisaoEmpresa('cadastro')">Cadastrar Empresa</button>
+            </div>
+            <!-- Logado -->
+            <div id="acoes-empresa-logado" class="perfil-logado-header oculto">
+                <div class="chip-usuario">
+                    <span class="avatar-icone">🏢</span>
+                    <span id="header-nome-empresa" class="nome-usuario-header">Empresa</span>
+                </div>
+                <button class="botao-sair-header" onclick="fazerLogoutEmpresa()">Sair 🚪</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="conteudo-principal">
+
+        <!-- ============================================================== -->
+        <!-- BLOCO 1: VISITANTE — Apresentação, Login, Cadastro             -->
+        <!-- ============================================================== -->
+        <section id="secao-empresa-visitante">
+
+            <!-- 1.1 Landing page para empresas -->
+            <div id="visao-empresa-inicio" class="visao-empresa-visitante">
+                <div class="hero-b2b">
+                    <span class="pill-ods">Portal Exclusivo para Empresas Parceiras</span>
+                    <h1 class="hero-titulo">Transforme sua empresa em agente da <span class="texto-gradiente">economia circular</span>.</h1>
+                    <p class="hero-descricao">
+                        Cadastre cupons e benefícios para cidadãos recicladores, valide cupons no caixa, acompanhe seu impacto ambiental e emita o <strong>Certificado de Impacto Ecológico ESG</strong> exclusivo da sua empresa.
+                    </p>
+                    <div class="hero-acoes">
+                        <button class="botao-primario botao-hero" onclick="mostrarVisaoEmpresa('cadastro')">
+                            🚀 Cadastrar Minha Empresa
+                        </button>
+                        <button class="botao-secundario botao-hero" onclick="mostrarVisaoEmpresa('login')">
+                            Já tenho acesso • Entrar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grade-beneficios-b2b">
+                    <div class="card-beneficio-b2b">
+                        <div class="icone">📊</div>
+                        <h4>Relatório ESG</h4>
+                        <p>Acompanhe o impacto ambiental gerado pela sua empresa com métricas de CO₂, energia e água.</p>
+                    </div>
+                    <div class="card-beneficio-b2b">
+                        <div class="icone">🏷️</div>
+                        <h4>Gestão de Cupons</h4>
+                        <p>Cadastre descontos e cashback para atrair clientes recicladores e fidelizá-los.</p>
+                    </div>
+                    <div class="card-beneficio-b2b">
+                        <div class="icone">🔍</div>
+                        <h4>Validador PDV</h4>
+                        <p>Valide cupons Mandabaa diretamente no caixa da sua loja com um clique.</p>
+                    </div>
+                    <div class="card-beneficio-b2b">
+                        <div class="icone">🌱</div>
+                        <h4>Certificado Ecológico</h4>
+                        <p>Emita e imprima o Certificado de Impacto Ecológico exclusivo da sua empresa.</p>
+                    </div>
+                </div>
+
+                <div class="dica-demo" style="max-width:580px; margin: 2rem auto;">
+                    <strong>💡 Contas de empresa para teste:</strong>
+                    <ul>
+                        <li><code>verde@empresa.com</code> — Supermercado Verde</li>
+                        <li><code>ecoplast@empresa.com</code> — EcoPlast Reciclagem</li>
+                        <li><code>ecoluz@empresa.com</code> — EcoLuz Solar</li>
+                        <li>Senha padrão: <code>123456</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 1.2 Tela de Login da Empresa -->
+            <div id="visao-empresa-login" class="visao-empresa-visitante oculto">
+                <div class="card-formulario-auth">
+                    <div class="auth-cabecalho">
+                        <div class="auth-icone">🏢</div>
+                        <h2>Acesse o Portal da Empresa</h2>
+                        <p>Entre com e-mail corporativo ou CNPJ para acessar seu painel ESG.</p>
+                    </div>
+
+                    <form id="form-login-empresa" onsubmit="executarLoginEmpresa(event)">
+                        <div class="campo-formulario">
+                            <label for="empresa-login-id">E-mail Corporativo ou CNPJ</label>
+                            <input id="empresa-login-id" type="text" placeholder="Ex.: contato@suaempresa.com.br" required autofocus>
+                        </div>
+                        <div class="campo-formulario">
+                            <label for="empresa-login-senha">Senha</label>
+                            <input id="empresa-login-senha" type="password" placeholder="Digite sua senha" required>
+                        </div>
+                        <button type="submit" class="botao-primario botao-submit-auth">
+                            Entrar no Portal
+                        </button>
+                    </form>
+
+                    <div class="auth-rodape">
+                        <span>Ainda não tem acesso?</span>
+                        <button type="button" class="link-acao-auth" onclick="mostrarVisaoEmpresa('cadastro')">Cadastrar minha empresa</button>
+                    </div>
+                    <div class="auth-rodape" style="margin-top: 0.5rem;">
+                        <button type="button" class="link-acao-auth" onclick="mostrarVisaoEmpresa('inicio')" style="font-size:0.8rem; color: var(--texto-suave);">← Voltar ao início</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.3 Tela de Cadastro da Empresa -->
+            <div id="visao-empresa-cadastro" class="visao-empresa-visitante oculto">
+                <div class="card-formulario-auth" style="max-width: 540px;">
+                    <div class="auth-cabecalho">
+                        <div class="auth-icone">🌱</div>
+                        <h2>Cadastre sua Empresa</h2>
+                        <p>Preencha os dados para tornar-se parceira da plataforma Mandabaa.</p>
+                    </div>
+
+                    <form id="form-cadastro-empresa" onsubmit="executarCadastroEmpresa(event)">
+                        <div class="campo-formulario">
+                            <label for="cad-emp-nome">Nome Fantasia</label>
+                            <input id="cad-emp-nome" type="text" placeholder="Ex.: Supermercado Verde" required minlength="2">
+                        </div>
+                        <div class="campo-formulario">
+                            <label for="cad-emp-razao">Razão Social</label>
+                            <input id="cad-emp-razao" type="text" placeholder="Ex.: Verde Comércio LTDA" required>
+                        </div>
+                        <div class="campo-formulario">
+                            <label for="cad-emp-cnpj">CNPJ (apenas números)</label>
+                            <input id="cad-emp-cnpj" type="text" placeholder="Ex.: 12345678000195" maxlength="18">
+                        </div>
+                        <div class="campo-formulario">
+                            <label for="cad-emp-email">E-mail Corporativo</label>
+                            <input id="cad-emp-email" type="email" placeholder="contato@suaempresa.com.br" required>
+                        </div>
+                        <div class="campo-formulario">
+                            <label for="cad-emp-ramo">Ramo de Atuação</label>
+                            <select id="cad-emp-ramo" style="width:100%; padding:0.7rem; border-radius:var(--raio-pequeno); border:1.5px solid var(--cinza-suave); font-size:0.95rem;">
+                                <option value="Supermercado">🛒 Supermercado / Varejo</option>
+                                <option value="Farmácia">💊 Farmácia / Drogaria</option>
+                                <option value="Reciclagem">♻️ Recicladora / Cooperativa</option>
+                                <option value="Energia">⚡ Energia / Utilities</option>
+                                <option value="Transporte">🚌 Transporte</option>
+                                <option value="Restaurante">🍽️ Alimentação / Restaurante</option>
+                                <option value="Tecnologia">💻 Tecnologia</option>
+                                <option value="Outro">🏢 Outro</option>
+                            </select>
+                        </div>
+                        <div class="campo-formulario">
+                            <label for="cad-emp-desc">Descrição da Empresa (opcional)</label>
+                            <input id="cad-emp-desc" type="text" placeholder="Ex.: Supermercado comprometido com a sustentabilidade">
+                        </div>
+                        <div class="campo-formulario">
+                            <label for="cad-emp-senha">Senha de Acesso (mínimo 4 caracteres)</label>
+                            <input id="cad-emp-senha" type="password" placeholder="Crie uma senha segura" required minlength="4">
+                        </div>
+                        <button type="submit" class="botao-primario botao-submit-auth">
+                            Cadastrar e Acessar Portal
+                        </button>
+                    </form>
+
+                    <div class="auth-rodape">
+                        <span>Já tem cadastro?</span>
+                        <button type="button" class="link-acao-auth" onclick="mostrarVisaoEmpresa('login')">Entrar com minha conta</button>
+                    </div>
+                </div>
+            </div>
+
+        </section><!-- fim secao-empresa-visitante -->
+
+        <!-- ============================================================== -->
+        <!-- BLOCO 2: EMPRESA LOGADA — Painel com 4 abas                   -->
+        <!-- ============================================================== -->
+        <section id="secao-empresa-logado">
+
+            <!-- ABA 1: RELATÓRIO ESG / CERTIFICADO -->
+            <div id="aba-esg" class="aba-conteudo ativa">
+                <div class="caixa-certificado">
+                    <div class="certificado-topo">
+                        <div class="certificado-empresa-info">
+                            <h2>🌱 Certificado de Impacto Ecológico (ESG)</h2>
+                            <div class="meta">
+                                <span id="cert-nome-empresa">—</span> &nbsp;|&nbsp;
+                                CNPJ: <span id="cert-cnpj">—</span><br>
+                                Ramo: <span id="cert-ramo">—</span> &nbsp;•&nbsp;
+                                Emissão: <span id="cert-data">—</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:0.6rem; align-items:flex-end;">
+                            <div class="codigo-autenticidade" id="cert-codigo">MDB-ESG-...</div>
+                            <button class="botao-primario" onclick="window.print()" style="width: auto;">
+                                🖨️ Imprimir / Exportar Laudo
+                            </button>
+                        </div>
+                    </div>
+                    <p style="font-size:0.82rem; color:var(--texto-suave); margin-top:0.4rem;">
+                        Métricas consolidadas de logística reversa e plástico reciclado viabilizado <strong>exclusivamente</strong> pela sua empresa na plataforma Mandabaa.
+                    </p>
+                </div>
+
+                <!-- Grade com 6 indicadores ambientais -->
+                <div class="grade-esg">
+                    <div class="card-esg">
+                        <div class="icone">♻️</div>
+                        <div id="esg-pet-total" class="valor">0,0 kg</div>
+                        <div class="rotulo">Total de PET Reciclado</div>
+                    </div>
+                    <div class="card-esg">
+                        <div class="icone">☁️</div>
+                        <div id="esg-co2" class="valor">0,0 kg</div>
+                        <div class="rotulo">CO₂ Evitado</div>
+                    </div>
+                    <div class="card-esg">
+                        <div class="icone">⚡</div>
+                        <div id="esg-energia" class="valor">0,0 kWh</div>
+                        <div class="rotulo">Energia Elétrica Poupada</div>
+                    </div>
+                    <div class="card-esg">
+                        <div class="icone">💧</div>
+                        <div id="esg-agua" class="valor">0 L</div>
+                        <div class="rotulo">Água Preservada</div>
+                    </div>
+                    <div class="card-esg">
+                        <div class="icone">🌲</div>
+                        <div id="esg-arvores" class="valor">0,0</div>
+                        <div class="rotulo">Equiv. Árvores Preservadas</div>
+                    </div>
+                    <div class="card-esg">
+                        <div class="icone">🎟️</div>
+                        <div id="esg-cupons-validados" class="valor">0</div>
+                        <div class="rotulo">Cupons Validados no Caixa</div>
+                    </div>
+                </div>
+
+                <div class="cabecalho-secao">
+                    <h2>📈 Conformidade com a Política Nacional de Resíduos Sólidos (PNRS)</h2>
+                    <p>Todos os dados são rastreados desde o descarte pelo cidadão até a pesagem validada nos pontos de coleta autorizados, vinculados aos cupons da sua empresa.</p>
+                </div>
+            </div>
+
+            <!-- ABA 2: GESTÃO DE CUPONS E OFERTAS -->
+            <div id="aba-ofertas" class="aba-conteudo">
+                <div class="cabecalho-historico">
+                    <div>
+                        <h2>🏷️ Catálogo de Benefícios Cadastrados</h2>
+                        <p>Crie e gerencie os cupons que aparecem para os cidadãos no app Mandabaa.</p>
+                    </div>
+                    <button class="botao-primario" onclick="abrirModalNovaOferta()" style="width: auto;">
+                        + Cadastrar Novo Cupom
+                    </button>
+                </div>
+
+                <div class="tabela-container">
+                    <table class="tabela-dados">
+                        <thead>
+                            <tr>
+                                <th>Título da Oferta</th>
+                                <th>Tipo</th>
+                                <th>Custo em Pontos</th>
+                                <th>Estoque Disponível</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-ofertas-corpo">
+                            <tr><td colspan="5" style="text-align:center; color:var(--texto-suave);">Carregando ofertas da empresa...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ABA 3: VALIDADOR NO CAIXA / PDV -->
+            <div id="aba-validador" class="aba-conteudo">
+                <div class="cabecalho-secao" style="text-align: center;">
+                    <h2>🔍 Validador de Cupons no Caixa (PDV)</h2>
+                    <p>O cliente apresentou um cupom Mandabaa? Digite o código para validar e aplicar o desconto na hora.</p>
+                </div>
+
+                <div class="card-validador">
+                    <label for="codigo-validar-input" style="font-weight: 700; color: var(--texto-escuro);">Código do Comprovante</label>
+                    <div class="linha-busca-cupom">
+                        <input id="codigo-validar-input" type="text" placeholder="Ex.: MANDABAA-1234-ABCD" autofocus>
+                        <button class="botao-primario" onclick="executarValidacaoCupom()" style="width: auto;">
+                            ✅ Validar e Baixar
+                        </button>
+                    </div>
+
+                    <div id="box-resultado-validacao" class="resultado-validacao oculto">
+                        <h3 id="res-val-titulo" style="font-size: 1.1rem; margin-bottom: 0.3rem;">Status</h3>
+                        <p id="res-val-msg" style="font-size: 0.95rem;"></p>
+                        <div id="res-val-detalhes" style="margin-top: 0.6rem; font-size: 0.85rem; color: var(--texto-suave);"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <div class="cabecalho-historico">
+                        <div>
+                            <h3>💰 Confirmação de Cashbacks Pendentes (PIX)</h3>
+                            <p style="font-size: 0.9rem; color: var(--texto-suave);">Regra oficial de conversão: <strong>100 pontos = R$ 2,00</strong> (R$ 0,02 por ponto). Confirme o pagamento após realizar o PIX ao cidadão.</p>
+                        </div>
+                        <button class="botao-secundario" onclick="carregarCashbacksPendentes()" style="width: auto;">
+                            🔄 Atualizar Lista
+                        </button>
+                    </div>
+                    <div class="tabela-container">
+                        <table class="tabela-dados">
+                            <thead>
+                                <tr>
+                                    <th># Resgate</th>
+                                    <th>Oferta</th>
+                                    <th>Chave PIX</th>
+                                    <th>Valor (R$)</th>
+                                    <th>Pontos</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-cashbacks-corpo">
+                                <tr><td colspan="6" style="text-align:center; color:var(--texto-suave);">Nenhuma solicitação de cashback pendente.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 4: LOTES DE PET PARA RECICLADORAS -->
+            <div id="aba-lotes" class="aba-conteudo">
+                <div class="cabecalho-historico">
+                    <div>
+                        <h2>🚚 Compra e Retirada de Lotes de PET</h2>
+                        <p>Agende a recolha de matéria-prima acumulada nos pontos de coleta autorizados.</p>
+                    </div>
+                    <button class="botao-primario" onclick="abrirModalSolicitarLote()" style="width: auto;">
+                        + Solicitar Retirada de Lote
+                    </button>
+                </div>
+
+                <!-- Resumo dos Pontos de Coleta -->
+                <div class="grade-cartoes" style="margin-bottom: 2rem;">
+                    <div class="cartao-item">
+                        <div>
+                            <span class="selo selo-disponivel">📍 Ponto Autorizado</span>
+                            <h3 style="margin-top: 0.5rem;">Cooperativa Verde</h3>
+                            <p class="parceiro">Estoque acumulado: <strong>2,5 kg</strong> de PET triado</p>
+                            <p class="condicoes">Local: Centro de Triagem Norte • Horário: 08h às 17h</p>
+                        </div>
+                    </div>
+                    <div class="cartao-item">
+                        <div>
+                            <span class="selo selo-disponivel">📍 Ponto Autorizado</span>
+                            <h3 style="margin-top: 0.5rem;">Ecoponto Central</h3>
+                            <p class="parceiro">Estoque acumulado: <strong>1,8 kg</strong> de PET triado</p>
+                            <p class="condicoes">Local: Ecoponto Municipal • Horário: 07h às 18h</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 1rem; color: var(--verde-escuro);">📋 Ordens de Retirada Solicitadas</h3>
+                <div class="tabela-container">
+                    <table class="tabela-dados">
+                        <thead>
+                            <tr>
+                                <th># ID</th>
+                                <th>Ponto de Coleta</th>
+                                <th>Peso (kg)</th>
+                                <th>Data Prevista</th>
+                                <th>Transportadora</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-lotes-corpo">
+                            <tr><td colspan="6" style="text-align:center; color:var(--texto-suave);">Nenhuma ordem de lote solicitada ainda.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section><!-- fim secao-empresa-logado -->
+
+    </main>
+
+    <!-- ===== MODAL: CADASTRAR NOVA OFERTA ===== -->
+    <div id="modal-nova-oferta" class="fundo-modal oculto">
+        <div class="cartao-modal" style="max-width: 500px; text-align: left;">
+            <div class="modal-icone" style="text-align: center;">🏷️</div>
+            <h3 style="text-align: center;">Cadastrar Benefício para Clientes</h3>
+            <p style="text-align: center;">Os cidadãos poderão resgatar este benefício trocando pontos acumulados.</p>
+
+            <form id="form-nova-oferta" onsubmit="salvarNovaOferta(event)">
+                <div class="campo-formulario">
+                    <label for="oferta-titulo">Título da Oferta</label>
+                    <input id="oferta-titulo" type="text" placeholder="Ex.: 10% de Desconto em Hortifruti" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="oferta-tipo">Tipo de Recompensa</label>
+                    <select id="oferta-tipo" style="width:100%; padding:0.7rem; border-radius:var(--raio-pequeno); border:1.5px solid var(--cinza-suave);" onchange="alternarCampoCashback()">
+                        <option value="CUPOM">🏷️ Cupom de Desconto</option>
+                        <option value="CASHBACK">💰 Reembolso / Cashback (PIX)</option>
+                    </select>
+                </div>
+
+                <div id="box-campo-cashback" class="campo-formulario oculto">
+                    <label for="oferta-valor-cashback">Valor do Cashback (R$)</label>
+                    <input id="oferta-valor-cashback" type="number" step="0.50" min="1.00" placeholder="Ex.: 5.00">
+                    <small style="color: var(--texto-suave); font-size: 0.78rem;">Regra oficial de conversão: 100 pontos = R$ 2,00 (ex.: R$ 5,00 = 250 pontos).</small>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem;">
+                    <div class="campo-formulario">
+                        <label for="oferta-custo">Custo em Pontos</label>
+                        <input id="oferta-custo" type="number" min="50" step="50" placeholder="Ex.: 500" required>
+                    </div>
+                    <div class="campo-formulario">
+                        <label for="oferta-estoque">Estoque Inicial</label>
+                        <input id="oferta-estoque" type="number" min="1" placeholder="Ex.: 20" required>
+                    </div>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="oferta-condicoes">Condições de Uso / Regras</label>
+                    <input id="oferta-condicoes" type="text" placeholder="Ex.: Válido para compras acima de R$ 30,00">
+                </div>
+
+                <div class="acoes-modal" style="margin-top: 1.5rem;">
+                    <button type="button" class="botao-secundario" onclick="fecharModalNovaOferta()">Cancelar</button>
+                    <button type="submit" class="botao-primario">Salvar Oferta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: SOLICITAR LOTE DE PET ===== -->
+    <div id="modal-solicitar-lote" class="fundo-modal oculto">
+        <div class="cartao-modal" style="max-width: 460px; text-align: left;">
+            <div class="modal-icone" style="text-align: center;">🚚</div>
+            <h3 style="text-align: center;">Solicitar Retirada de Lote de PET</h3>
+            <p style="text-align: center;">Agende a retirada com a cooperativa de coleta credenciada.</p>
+
+            <form id="form-solicitar-lote" onsubmit="salvarSolicitacaoLote(event)">
+                <div class="campo-formulario">
+                    <label for="lote-ponto">Ponto de Coleta de Origem</label>
+                    <select id="lote-ponto" style="width:100%; padding:0.7rem; border-radius:var(--raio-pequeno); border:1.5px solid var(--cinza-suave);" required>
+                        <option value="Cooperativa Verde">Cooperativa Verde (Centro de Triagem Norte)</option>
+                        <option value="Ecoponto Central">Ecoponto Central (Municipal)</option>
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="lote-peso">Peso Estimado da Carga (kg)</label>
+                    <input id="lote-peso" type="number" step="0.5" min="1" placeholder="Ex.: 50" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="lote-transportadora">Transportadora Responsável</label>
+                    <input id="lote-transportadora" type="text" placeholder="Ex.: Frota Própria / Transportes Verdes" required>
+                </div>
+
+                <div class="acoes-modal" style="margin-top: 1.5rem;">
+                    <button type="button" class="botao-secundario" onclick="fecharModalSolicitarLote()">Cancelar</button>
+                    <button type="submit" class="botao-primario">Confirmar Agendamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Aviso flutuante -->
+    <div id="aviso-flutuante" class="aviso-flutuante oculto"></div>
+
+    <script src="empresa.js"></script>
+</body>
+</html>

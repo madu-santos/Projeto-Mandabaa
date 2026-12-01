@@ -15,4 +15,10 @@ public interface RepositorioResgate extends JpaRepository<Resgate, Long> {
     Optional<Resgate> findByIdAndOfertaId(Long id, Long ofertaId);
 
     List<Resgate> findByOfertaIdOrderByCriadoEmDesc(Long ofertaId);
+
+    /** Busca resgate por código de comprovante único (para validação pelo parceiro). */
+    Optional<Resgate> findByCodigoComprovante(String codigoComprovante);
+
+    /** Lista solicitações por tipo e situação (ex.: CASHBACK em PAGAMENTO_PENDENTE). */
+    List<Resgate> findByTipoAndSituacaoOrderByCriadoEmDesc(String tipo, String situacao);
 }

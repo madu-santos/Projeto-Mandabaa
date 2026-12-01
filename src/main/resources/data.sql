@@ -2,16 +2,16 @@
 
 -- Usuários de demonstração com senha criptografada via BCrypt (123456) e perfis (US08 / Segurança)
 INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
-VALUES (1, 'Alex Silva', 'alex@mandabaa.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '12345678900', 1250, 'USUARIO')
+VALUES (1, 'Alex Silva', 'alex@mandabaa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', '12345678900', 1250, 'USUARIO')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
 INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
-VALUES (2, 'Maria Souza', 'maria@mandabaa.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '98765432100', 0, 'USUARIO')
+VALUES (2, 'Maria Souza', 'maria@mandabaa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', '98765432100', 0, 'USUARIO')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
 -- Empresa de demonstração para acesso ao painel de gestão de ofertas (Perfil EMPRESA)
 INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
-VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', NULL, 0, 'EMPRESA')
+VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', NULL, 0, 'EMPRESA')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
 -- Coletas validadas (US01)
@@ -23,10 +23,10 @@ INSERT INTO coleta (id, usuario_id, ponto_coleta, data_entrega, peso_kg, pontos_
 VALUES (2, 1, 'Ecoponto Central', '2026-11-09', 1.8, 90, 0, true)
 ON CONFLICT (id) DO NOTHING;
 
--- Catálogo de ofertas (US03)
+-- Catálogo de ofertas (US03) — alinhado à regra oficial: 100 pontos = R$ 2,00 (250 pts = R$ 5,00)
 INSERT INTO oferta (id, parceiro, titulo, descricao, condicoes, tipo, valor_cashback, custo_pontos, estoque, validade, ativa)
-VALUES (10, 'Mandabaa Cashback', 'Cashback de R$ 5,00', 'Receba R$ 5,00 diretamente na sua conta bancária via chave PIX.', 'Recebimento via PIX após confirmação (até 2 dias úteis).', 'CASHBACK', 5.00, 800, 10, '2026-12-31', true)
-ON CONFLICT (id) DO NOTHING;
+VALUES (10, 'Mandabaa Cashback', 'Cashback de R$ 5,00', 'Solicite R$ 5,00 via PIX (equivalente a 250 pontos na regra oficial: 100 pontos = R$ 2,00).', 'Recebimento via PIX após confirmação (até 2 dias úteis).', 'CASHBACK', 5.00, 250, 10, '2026-12-31', true)
+ON CONFLICT (id) DO UPDATE SET descricao = EXCLUDED.descricao, condicoes = EXCLUDED.condicoes, valor_cashback = EXCLUDED.valor_cashback, custo_pontos = EXCLUDED.custo_pontos;
 
 INSERT INTO oferta (id, parceiro, titulo, descricao, condicoes, tipo, valor_cashback, custo_pontos, estoque, validade, ativa)
 VALUES (20, 'Supermercado Verde', 'Desconto de 10% em compras', '10% de desconto em produtos sustentáveis nas lojas parceiras.', 'Válido em produtos selecionados nas lojas parceiras.', 'CUPOM', NULL, 500, 15, '2026-12-31', true)
@@ -36,10 +36,24 @@ INSERT INTO oferta (id, parceiro, titulo, descricao, condicoes, tipo, valor_cash
 VALUES (30, 'EcoLuz Solar', 'Desconto na Conta de Energia', 'Desconto especial na tarifa de energia sustentável.', 'Oferta temporariamente esgotada.', 'CUPOM', NULL, 1500, 0, '2026-12-31', true)
 ON CONFLICT (id) DO NOTHING;
 
+-- Empresas parceiras de demonstração (US04 / Portal B2B / ESG) - senha padrão: 123456 (BCrypt)
+INSERT INTO empresa (id, nome_fantasia, razao_social, cnpj, email, senha, ramo_atuacao, descricao, criado_em)
+VALUES (1, 'Supermercado Verde', 'Rede Supermercado Verde Ltda', '12345678000199', 'verde@empresa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', 'Supermercado e Alimentos', 'Rede de supermercados comprometida com a redução de resíduos plásticos.', '2026-01-10')
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha;
+
+INSERT INTO empresa (id, nome_fantasia, razao_social, cnpj, email, senha, ramo_atuacao, descricao, criado_em)
+VALUES (2, 'EcoPlast Reciclagem', 'EcoPlast Indústria e Reciclagem S/A', '98765432000188', 'ecoplast@empresa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', 'Indústria / Recicladora', 'Especializada em transformação e reaproveitamento de plástico PET pós-consumo.', '2026-02-15')
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha;
+
+INSERT INTO empresa (id, nome_fantasia, razao_social, cnpj, email, senha, ramo_atuacao, descricao, criado_em)
+VALUES (3, 'EcoLuz Solar', 'EcoLuz Energia Renovável do Brasil', '44555666000177', 'ecoluz@empresa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', 'Energia Limpa', 'Pioneira em soluções de energia solar e compensação ambiental.', '2026-03-01')
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha;
+
 -- Sincronização de sequências para novos cadastros via JPA
 SELECT setval(pg_get_serial_sequence('usuario', 'id'), COALESCE((SELECT MAX(id) FROM usuario), 1));
 SELECT setval(pg_get_serial_sequence('coleta', 'id'), COALESCE((SELECT MAX(id) FROM coleta), 1));
 SELECT setval(pg_get_serial_sequence('oferta', 'id'), COALESCE((SELECT MAX(id) FROM oferta), 1));
+SELECT setval(pg_get_serial_sequence('empresa', 'id'), COALESCE((SELECT MAX(id) FROM empresa), 1));
 
 
 -- Pontos de coleta (US02 e US08). Dados FICTICIOS para demonstracao.
