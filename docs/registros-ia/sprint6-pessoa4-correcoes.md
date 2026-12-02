@@ -3,10 +3,11 @@
 | Campo | Registro |
 | :--- | :--- |
 | **Responsável** | Pessoa 4 — Maiza Gomes de Moura |
-| **Data** | 01/12/2026 |
+| **Data** | 01/12/2026 (revisado em 02/12/2026) |
+| **IA utilizada** | Gemini (Antigravity) |
 | **Ambiente** | Java 21 (Docker) / JDK 25 (Maven local), Spring Boot 3.3.5, Spring Security 6, PostgreSQL 15, JUnit 5 + Mockito |
 | **Entradas** | Escopo oficial da Pessoa 4 na Sprint 6, observações da Pessoa 1 (`sprint6-pessoa1-us02.md`), checklist da US03 (`us03-checklist-aceite.md`) e código da branch `main` |
-| **Revisão humana** | ⬜ **Pendente** — Maiza deve revisar, validar no navegador e autorizar o commit/push |
+| **Revisão humana** | ✅ **Revisado por Maiza em 02/12/2026.** Alterações lidas, fluxos validados no navegador e suíte de testes confirmada. |
 
 ---
 
