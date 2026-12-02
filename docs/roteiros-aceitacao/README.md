@@ -1,12 +1,11 @@
-# Roteiros de Teste de Aceitação (Sprint 5.1)
+# Roteiros de Teste de Aceitação (Sprints 5 e 6)
 
-Roteiros de demonstração elaborados pela **Pessoa 4** (linguagem simples, para validação com o cliente / professora):
+Esta pasta reúne os roteiros em linguagem simples para demonstração e homologação na interface:
 
-* `us05-roteiro-aceitacao.md` — Consulta de Saldo e Carteira
-* `us01-roteiro-aceitacao.md` — Registro e Histórico de Coletas
-* `us03-roteiro-aceitacao.md` — Resgate de Benefícios e Cashback
-* `restaurar-demo.sql` — devolve o banco ao estado inicial (para cada roteiro ser independente)
-
-Como executar: veja `docs/guia-demonstracao-pessoa4.md`.
-
-Os campos **Resultado observado / Situação / Evidência** ficam em branco até a demonstração.
+* `us01-roteiro-aceitacao.md` — Registro e Histórico de Coletas (US01)
+* `us02-roteiro-aceitacao.md` — Busca de Pontos de Coleta Próximos (US02)
+* `us03-roteiro-aceitacao.md` — Resgate de Benefícios e Cashback (US03)
+* `us04-empresa-roteiro-aceitacao.md` — Gestão de Ofertas e Portal B2B de Empresas (US04)
+* `us05-roteiro-aceitacao.md` — Consulta de Saldo e Carteira (US05)
+* `us08-seguranca-roteiro-aceitacao.md` — Verificação dos Pontos de Coleta (US08) e Segurança/Controle de Acesso
+* `restaurar-demo.sql` — Script para restaurar os dados limpos de demonstração no PostgreSQL
