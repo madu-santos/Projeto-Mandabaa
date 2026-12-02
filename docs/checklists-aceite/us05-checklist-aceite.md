@@ -56,3 +56,12 @@
 | Validação na interface | ⬜ Pendente (demonstração oficial) |
 | **Aceite do Cliente/PO** | ⬜ **PENDENTE** — nome: __________________ data: ____/____/2026 |
 | **Status da User Story** | ⬜ **DONE** — só marcar após o aceite do PO |
+
+---
+
+## 5. Atualização Sprint 6 (02/12/2026 — Integração e Correções)
+
+* **Pendência do usuário fixo resolvida:** a consulta da carteira agora utiliza o usuário autenticado via **JWT (`ROLE_USUARIO`)** — `script.js` não depende mais de ID fixo `1` e suporta contas reais (`alex@mandabaa.com`, `maria@mandabaa.com` ou qualquer novo cadastro).
+* **Integração real com banco + JWT (Pessoa 5):** consulta de saldo, equivalente em reais (`100 pts = R$ 2,00`), atualização após coleta e após resgate cobertas ponta a ponta por `FluxoCidadaoIntegracaoTest` e proteção 401 sem token em `SegurancaEValidacoesIntegracaoTest`.
+* **Suíte consolidada atual:** **157/157 testes passando** (evidência em `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt`).
+

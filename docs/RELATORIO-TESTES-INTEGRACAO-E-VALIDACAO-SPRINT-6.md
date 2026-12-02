@@ -1,0 +1,87 @@
+# Relatório de Testes de Integração e Validação da Entrega — Sprint 6, Pessoa 5
+
+| Campo | Registro |
+| :--- | :--- |
+| **Responsável** | Pessoa 5 — Testes de Integração e Validação da Entrega |
+| **Branch** | `feature/validacao-madu` |
+| **Data** | 01–02/12/2026 |
+| **Ambiente** | Java 21, Spring Boot 3.3.5, Spring Security 6, JJWT 0.12.6, JPA/Hibernate, H2 (modo PostgreSQL nos testes), PostgreSQL 15 (Docker) |
+| **Revisão humana** | ✅ **Revisado pela Pessoa 5 (02/12/2026)** — fluxos de visitante, cidadão (US01, US02, US03, US05, US08) e portal B2B (US04) validados no navegador em `http://localhost:8088` e suíte `157/157` confirmada |
+
+---
+
+## 1. Forma Mais Fácil de Rodar no Próprio Computador
+
+### A) Rodar TODOS os testes (unitários + integração) — **sem precisar de Docker**
+Os testes de integração usam banco relacional **H2 em memória em modo PostgreSQL** (`src/test/resources/application-test.properties`), executando toda a pilha real (`HTTP → Spring Security/JWT → Controlador → Serviço → Repositório JPA → Banco → JSON`):
+
+* **No IntelliJ IDEA:** abrir a pasta `Projeto-Mandabaa`, clicar com o botão direito em `src/test/java` e clicar em **Run 'All Tests'**.
+* **No terminal:** `mvn test`
+
+### B) Rodar o sistema completo + PostgreSQL no navegador (para usar e demonstrar)
+
+**Opção 1 — Mais fácil (1 comando com Docker Desktop aberto):**
+```powershell
+docker compose up --build
+```
+* Site do Cidadão: **`http://localhost:8088/index.html`**
+* Portal B2B de Empresas: **`http://localhost:8088/empresa.html`**
+* Contas já carregadas pelo `data.sql`:
+  * Cidadão (com saldo 1.250 pts): `alex@mandabaa.com` / `123456`
+  * Cidadão (sem saldo): `maria@mandabaa.com` / `123456`
+  * Empresa (Portal B2B): `verde@empresa.com` / `123456`
+
+**Opção 2 — Rodar o Java pelo botão Play do IntelliJ usando só o banco do Docker:**
+```powershell
+docker compose up -d postgres-mandabaa
+```
+Depois basta clicar em **Run** na classe `AplicacaoMandabaa` no IntelliJ (`application.properties` já foi alinhado para a porta **`5433`** do container!):
+* Site do Cidadão: **`http://localhost:8080/index.html`**
+* Portal B2B de Empresas: **`http://localhost:8080/empresa.html`**
+
+---
+
+## 2. Testes de Integração Criados (`src/test/java/com/mandabaa/integracao/`)
+
+Antes desta entrega, o projeto tinha 145 testes (16 arquivos unitários com Mockito + 5 `@WebMvcTest` com `@MockBean`), mas **0 testes `@SpringBootTest` integrados com banco de dados**. Foram criadas 4 classes de integração ponta a ponta (12 cenários completos sem mocks):
+
+| Arquivo | Escopo Coberto | Cenários Testados |
+| :--- | :--- | :---: |
+| `FluxoCidadaoIntegracaoTest.java` | Cadastro, login JWT, BCrypt no banco, carteira (US05), coleta com bônus (US01), catálogo e resgate de cupom/cashback (US03), múltiplos cadastros sem CPF, integridade/rollback em saldo insuficiente e oferta esgotada | **3** |
+| `PontosColetaIntegracaoTest.java` | Busca por proximidade no raio de 10 km ordenada por distância (US02), busca por cidade/CEP sem login (US02), detalhes de verificação e auditoria (US08), erros 404 e 400 | **4** |
+| `EmpresasEOfertasIntegracaoTest.java` | Cadastro/login B2B (`ROLE_EMPRESA`), listagem pública, cadastro de oferta cupom/cashback, resgate pelo cidadão, validação de cupom (`DISPONIVEL` → `UTILIZADO`), confirmação de cashback (`PAGAMENTO_PENDENTE` → `PAGAMENTO_CONFIRMADO`), lotes de coleta, relatório ESG e gestão em `/api/empresas/{id}/ofertas` (US04) | **2** |
+| `SegurancaEValidacoesIntegracaoTest.java` | Bloqueio 401 sem token ou com token adulterado, bloqueio 403 de `ROLE_USUARIO` em rotas de `EMPRESA`, e-mail duplicado, senha errada, peso negativo, JSON malformado e ID não numérico retornando 400 (nunca 500) | **3** |
+
+* **Evidência real da execução completa:** `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt`
+* **Resultado consolidado:** **`Tests run: 157, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS`)** (145 anteriores + 12 de integração real).
+
+---
+
+## 3. Roteiros de Aceitação e Validação do Sistema Completo
+
+| História / Escopo | Roteiro | Checklist (DoD) | API + Banco (Automatizado) | Tela (Manual no Navegador) |
+| :--- | :--- | :--- | :---: | :---: |
+| **US01** — Coletas | [us01-roteiro-aceitacao.md](roteiros-aceitacao/us01-roteiro-aceitacao.md) | [us01-checklist-aceite.md](checklists-aceite/us01-checklist-aceite.md) | ✅ Aprovado | ✅ Pré-validado (02/12/2026) |
+| **US02** — Busca de Pontos | [us02-roteiro-aceitacao.md](roteiros-aceitacao/us02-roteiro-aceitacao.md) | [us02-checklist-aceite.md](checklists-aceite/us02-checklist-aceite.md) | ✅ Aprovado | ✅ Pré-validado (02/12/2026) |
+| **US03** — Resgate e Cashback | [us03-roteiro-aceitacao.md](roteiros-aceitacao/us03-roteiro-aceitacao.md) | [us03-checklist-aceite.md](checklists-aceite/us03-checklist-aceite.md) | ✅ Aprovado | ✅ Pré-validado (02/12/2026) |
+| **US04** — Ofertas e Portal B2B | [us04-roteiro-aceitacao-ofertas-empresas.md](roteiros-aceitacao/us04-roteiro-aceitacao-ofertas-empresas.md) | [us04-checklist-aceite-ofertas-empresas.md](checklists-aceite/us04-checklist-aceite-ofertas-empresas.md) | ✅ Aprovado | ✅ Pré-validado (02/12/2026) |
+| **US05** — Saldo e Carteira | [us05-roteiro-aceitacao.md](roteiros-aceitacao/us05-roteiro-aceitacao.md) | [us05-checklist-aceite.md](checklists-aceite/us05-checklist-aceite.md) | ✅ Aprovado | ✅ Pré-validado (02/12/2026) |
+| **US08 + Segurança** — Verificação e RBAC | [us08-roteiro-aceitacao-verificacao-e-seguranca.md](roteiros-aceitacao/us08-roteiro-aceitacao-verificacao-e-seguranca.md) | [us08-checklist-aceite-verificacao-e-seguranca.md](checklists-aceite/us08-checklist-aceite-verificacao-e-seguranca.md) | ✅ Aprovado | ✅ Pré-validado (02/12/2026) |
+
+---
+
+## 4. Problemas Encontrados e Pontos de Atenção Registrados
+
+1. **Divergência de porta entre `application.properties` e `docker-compose.yml` (Corrigido):**
+   * *Problema:* `docker-compose.yml` expunha o PostgreSQL na porta `5433` no host, mas `application.properties` tentava conectar em `localhost:5432`, impedindo rodar o projeto pelo botão Play do IntelliJ contra o banco do Docker.
+   * *Solução:* atualizado `application.properties` para `${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/mandabaa_db}`, funcionando tanto dentro do Docker (`8088`) quanto no IntelliJ (`8080`).
+2. **Ausência de testes reais com banco (Corrigido):**
+   * *Problema:* todos os 145 testes anteriores usavam Mockito ou `@MockBean`, sem validar a persistência real JPA/Hibernate nem o encadeamento completo com Spring Security.
+   * *Solução:* adicionada dependência H2 (`scope=test`), perfil `application-test.properties` (`MODE=PostgreSQL`) e 4 suítes `@SpringBootTest` (12 cenários completos).
+3. **Observação arquitetural para conhecimento do grupo (Sem impacto na execução):**
+   * Existem hoje dois conjuntos de rotas empresariais coexistindo: `/api/empresas/**` (`EmpresaParceira` / `ControladorGestaoOfertas`) e `/api/empresa/**` (`Empresa` / `ControladorEmpresa`, usado pelo `empresa.html`). Ambos funcionam, estão protegidos por `ROLE_EMPRESA` e foram cobertos nos testes de integração; em sprints futuras vale unificar em uma única entidade de empresa.
+4. **Atualização documental da Sprint 6 (Concluída):**
+   * `docs/acordo-sprint6.md`, `docs/BACKLOG-ATUALIZADO-SPRINT-6.md` e os checklists das US01, US02, US03, US04, US05 e US08 foram atualizados com o estado final integrado e pré-validado da Sprint 6; faltando apenas a demonstração oficial ao PO/professora.
+5. **Observações de usabilidade (UX) registradas durante o teste manual no navegador (melhorias futuras):**
+   * **US08:** os detalhes de auditoria já são exibidos diretamente dentro do cartão do ponto (`Auditoria e Verificação Técnica (US08)`); como melhoria futura, o título do ponto poderia ser clicável/expansível para deixar a lista mais compacta e intuitiva.
+   * **Portal B2B (`empresa.html`):** o crachá com o nome da empresa no canto superior direito pode aparentar ser um botão clicável, e a aba de criação de ofertas usa o rótulo **Gerenciar Cupons** (alinhado no roteiro da US04).
