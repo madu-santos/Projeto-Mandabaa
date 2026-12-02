@@ -1,0 +1,27 @@
+SPRINT 6 — PESSOA 2 — US04
+Evidência de tentativa de execução dos testes de ServicoGestaoOfertasTest
+
+Comando executado:
+mvn -q -Dtest=ServicoGestaoOfertasTest test
+
+Diretório do projeto:
+Projeto-Mandabaa-main/
+
+Resultado neste ambiente:
+Não foi possível iniciar a execução dos testes.
+
+Saída do terminal:
+bash: mvn: command not found
+
+Código de saída:
+127
+
+Interpretação:
+O executável Maven (mvn) não está instalado ou não está disponível no PATH deste ambiente.
+Isso não é um resultado de teste com falha e também não comprova que os testes passaram.
+A execução automatizada permanece NÃO CONFIRMADA neste ambiente.
+
+Observação:
+Este arquivo registra fielmente a tentativa realizada durante a preparação da documentação.
+Não é um log de testes aprovados. Para anexar um resultado positivo, é necessário obter a saída
+real de uma execução de `mvn -q -Dtest=ServicoGestaoOfertasTest test` no ambiente do projeto.
