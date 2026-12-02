@@ -61,12 +61,12 @@ Antes desta entrega, o projeto tinha 145 testes (16 arquivos unitários com Mock
 
 | História / Escopo | Roteiro | Checklist (DoD) | API + Banco (Automatizado) | Tela (Manual no Navegador) |
 | :--- | :--- | :--- | :---: | :---: |
-| **US01** — Coletas | `roteiros-aceitacao/us01-roteiro-aceitacao.md` | `checklists-aceite/us01-checklist-aceite.md` | ✅ Aprovado | ☐ A validar na demonstração |
-| **US02** — Busca de Pontos | `roteiros-aceitacao/us02-roteiro-aceitacao.md` | `checklists-aceite/us02-checklist-aceite.md` | ✅ Aprovado | ☐ A validar na demonstração |
-| **US03** — Resgate e Cashback | `roteiros-aceitacao/us03-roteiro-aceitacao.md` | `checklists-aceite/us03-checklist-aceite.md` | ✅ Aprovado | ☐ A validar na demonstração |
-| **US04** — Ofertas e Portal B2B | `roteiros-aceitacao/us04-empresa-roteiro-aceitacao.md` | `checklists-aceite/us04-checklist-aceite.md` | ✅ Aprovado | ☐ A validar na demonstração |
-| **US05** — Saldo e Carteira | `roteiros-aceitacao/us05-roteiro-aceitacao.md` | `checklists-aceite/us05-checklist-aceite.md` | ✅ Aprovado | ☐ A validar na demonstração |
-| **US08 + Segurança** — Verificação e RBAC | `roteiros-aceitacao/us08-seguranca-roteiro-aceitacao.md` | `checklists-aceite/us08-seguranca-checklist-aceite.md` | ✅ Aprovado | ☐ A validar na demonstração |
+| **US01** — Coletas | [us01-roteiro-aceitacao.md](roteiros-aceitacao/us01-roteiro-aceitacao.md) | [us01-checklist-aceite.md](checklists-aceite/us01-checklist-aceite.md) | ✅ Aprovado | ☐ A validar na demonstração |
+| **US02** — Busca de Pontos | [us02-roteiro-aceitacao.md](roteiros-aceitacao/us02-roteiro-aceitacao.md) | [us02-checklist-aceite.md](checklists-aceite/us02-checklist-aceite.md) | ✅ Aprovado | ☐ A validar na demonstração |
+| **US03** — Resgate e Cashback | [us03-roteiro-aceitacao.md](roteiros-aceitacao/us03-roteiro-aceitacao.md) | [us03-checklist-aceite.md](checklists-aceite/us03-checklist-aceite.md) | ✅ Aprovado | ☐ A validar na demonstração |
+| **US04** — Ofertas e Portal B2B | [us04-roteiro-aceitacao-ofertas-empresas.md](roteiros-aceitacao/us04-roteiro-aceitacao-ofertas-empresas.md) | [us04-checklist-aceite-ofertas-empresas.md](checklists-aceite/us04-checklist-aceite-ofertas-empresas.md) | ✅ Aprovado | ☐ A validar na demonstração |
+| **US05** — Saldo e Carteira | [us05-roteiro-aceitacao.md](roteiros-aceitacao/us05-roteiro-aceitacao.md) | [us05-checklist-aceite.md](checklists-aceite/us05-checklist-aceite.md) | ✅ Aprovado | ☐ A validar na demonstração |
+| **US08 + Segurança** — Verificação e RBAC | [us08-roteiro-aceitacao-verificacao-e-seguranca.md](roteiros-aceitacao/us08-roteiro-aceitacao-verificacao-e-seguranca.md) | [us08-checklist-aceite-verificacao-e-seguranca.md](checklists-aceite/us08-checklist-aceite-verificacao-e-seguranca.md) | ✅ Aprovado | ☐ A validar na demonstração |
 
 ---
 
@@ -80,5 +80,5 @@ Antes desta entrega, o projeto tinha 145 testes (16 arquivos unitários com Mock
    * *Solução:* adicionada dependência H2 (`scope=test`), perfil `application-test.properties` (`MODE=PostgreSQL`) e 4 suítes `@SpringBootTest` (12 cenários completos).
 3. **Observação arquitetural para conhecimento do grupo (Sem impacto na execução):**
    * Existem hoje dois conjuntos de rotas empresariais coexistindo: `/api/empresas/**` (`EmpresaParceira` / `ControladorGestaoOfertas`) e `/api/empresa/**` (`Empresa` / `ControladorEmpresa`, usado pelo `empresa.html`). Ambos funcionam, estão protegidos por `ROLE_EMPRESA` e foram cobertos nos testes de integração; em sprints futuras vale unificar em uma única entidade de empresa.
-4. **Pendência documental de fechamento da Sprint 6:**
-   * Confirmar as caixinhas abertas em `docs/acordo-sprint6.md` e finalizar os testes manuais no navegador usando os roteiros acima.
+4. **Atualização documental da Sprint 6 (Concluída):**
+   * `docs/acordo-sprint6.md` e os checklists das US01, US03 e US05 foram atualizados com o estado final integrado da Sprint 6; faltando apenas a execução da demonstração oficial ao PO/professora.

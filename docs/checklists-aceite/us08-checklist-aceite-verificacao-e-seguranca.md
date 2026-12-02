@@ -12,7 +12,7 @@
 | Critério de Qualidade | Status | Evidência |
 | :--- | :---: | :--- |
 | **Verificação (Testes Unitários + Integração)** | ☑ Aprovado | Testes da Pessoa 3 (`ServicoVerificacaoPontoTest`, `SegurancaSenhaTest`, `ControleAcessoTokenTest`, `ProvedorTokenJwtTest`, `SegurancaRotasTest`) + testes de integração reais (`PontosColetaIntegracaoTest`, `SegurancaEValidacoesIntegracaoTest`) em `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt` |
-| **Validação (Negócio / Interface)** | ☐ Aguardando execução na tela pela equipe/PO | Roteiro em `docs/roteiros-aceitacao/us08-seguranca-roteiro-aceitacao.md` |
+| **Validação (Negócio / Interface)** | ☐ Aguardando execução na tela pela equipe/PO | Roteiro em `docs/roteiros-aceitacao/us08-roteiro-aceitacao-verificacao-e-seguranca.md` |
 | **Status da US08 / Segurança** | ☐ DONE (aguardando aceite do PO) | — |
 
 ## Critérios Conferidos

@@ -12,7 +12,7 @@
 | Critério de Qualidade | Status | Evidência |
 | :--- | :---: | :--- |
 | **Verificação (Testes Unitários + Integração)** | ☑ Aprovado | Testes unitários (`ServicoGestaoOfertasTest`, `ServicoEmpresaTest`, `ControladorEmpresaSegurancaTest`) + teste de integração real com banco (`EmpresasEOfertasIntegracaoTest`) passando em `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt` |
-| **Validação (Negócio / Interface)** | ☐ Aguardando execução na tela pela equipe/PO | Roteiro em `docs/roteiros-aceitacao/us04-empresa-roteiro-aceitacao.md` |
+| **Validação (Negócio / Interface)** | ☐ Aguardando execução na tela pela equipe/PO | Roteiro em `docs/roteiros-aceitacao/us04-roteiro-aceitacao-ofertas-empresas.md` |
 | **Status da US04** | ☐ DONE (aguardando aceite do PO) | — |
 
 ## Critérios de Aceitação Conferidos

@@ -58,3 +58,13 @@
 | Validação na interface | ⬜ Pendente (demonstração oficial) |
 | **Aceite do Cliente/PO** | ⬜ **PENDENTE** — nome: __________________ data: ____/____/2026 |
 | **Status da User Story** | ⬜ **DONE** — só marcar após o aceite do PO |
+
+---
+
+## 5. Atualização Sprint 6 (02/12/2026 — Integração e Correções)
+
+* **Pendência das transições de situação resolvida (Pessoa 4):** implementados os fluxos reais de validação de cupom (`DISPONIVEL` → `UTILIZADO` / `EXPIRADO`) e confirmação de cashback (`PAGAMENTO_PENDENTE` → `PAGAMENTO_CONFIRMADO`), protegidos por `ROLE_EMPRESA` e operáveis diretamente no Portal B2B (`empresa.html`).
+* **Unificação da conversão e testes TDD (Pessoa 4):** alinhada a conversão de cashback (`250 pts = R$ 5,00`) e cobertas as transições em `ServicoResgateSituacoesTest` (evidências RED/GREEN em `docs/registros-ia/evidencias/sprint6-pessoa4-*.txt`).
+* **Integração real com banco + JWT (Pessoa 5):** resgate de cupom/cashback, integridade/rollback em saldo insuficiente ou oferta esgotada e baixa pela empresa cobertos por `FluxoCidadaoIntegracaoTest` e `EmpresasEOfertasIntegracaoTest`.
+* **Suíte consolidada atual:** **157/157 testes passando** (evidência em `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt`).
+
