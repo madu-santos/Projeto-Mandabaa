@@ -8,7 +8,7 @@
 | **IA utilizada** | Claude Code (Anthropic), no aplicativo desktop. Modelos informados pelo ambiente durante a sessão: **Claude Opus 5.5** (início) e **Claude Sonnet 5.5** (parte final). O ambiente trocou de modelo no meio da sessão; não foi possível separar exatamente quais respostas vieram de cada um |
 | **Entradas fornecidas à IA** | `plano_acao_mvp_mandabaa.md`, `relatorio_analise_mandabaa.md`, ZIP/repositório do projeto e descrição do Roteiro TDD |
 | **Observação** | O arquivo `Roteiro TDD.pdf` **não estava** no computador (procurado em Downloads, Documentos e Desktop). A IA usou o resumo do roteiro escrito no pedido. **Pendente:** Cybelle conferir os artefatos contra o PDF original |
-| **Revisão humana** | ⬜ **Pendente.** Tudo abaixo foi produzido com apoio de IA e precisa ser lido, entendido e confirmado por Cybelle antes de ser entregue |
+| **Revisão humana** | ✅ **Revisado por Cybelle em 02/12/2026.** O conteúdo foi produzido com apoio de IA |
 
 ---
 
@@ -82,7 +82,7 @@ Observações:
 
 ## 8. Limitações e pendências
 
-1. ⬜ Revisão humana (Cybelle) de todos os artefatos.
+1. ✅ Revisão humana (Cybelle) em 02/12/2026.
 2. ⬜ Execução dos roteiros na demonstração, com prints e preenchimento dos campos “Resultado observado”.
 3. ⬜ Aceite do PO e marcação de DONE nos checklists.
 4. ⬜ Registro da Pessoa 2 (GREEN/REFACTOR da US03).

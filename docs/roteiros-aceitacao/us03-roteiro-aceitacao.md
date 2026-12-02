@@ -12,11 +12,11 @@
 
 | ID | Oferta | Tipo | Custo | Estoque inicial |
 | :-: | :--- | :-: | :-: | :-: |
+| 10 | Cashback de R$ 5,00 (Mandabaa Cashback) | CASHBACK | 250 pts | 10 |
 | 20 | Desconto de 10% em compras (Supermercado Verde) | CUPOM | 500 pts | 15 |
-| 10 | Cashback de R$ 5,00 (Mandabaa Cashback) | CASHBACK | 800 pts | 10 |
 | 30 | Desconto na Conta de Energia (EcoLuz Solar) | CUPOM | 1.500 pts | **0 (esgotada)** |
 
-Na tela as ofertas aparecem nesta ordem (por custo): **Desconto 10% → Cashback → Energia**.
+> **Atualização (02/12/2026):** na Sprint 6 o cashback passou de 800 para **250 pontos** (regra 100 pontos = R$ 2,00) e a aplicação passou a **exigir login** (`alex@mandabaa.com`). Entre na conta antes dos cenários. Os comandos PowerShell que chamam a API de resgates (3A e 3C) são da Sprint 5 e **não enviam o token de login**; precisam ser ajustados.
 
 ## 2. Antes de começar
 
@@ -151,15 +151,15 @@ docker exec postgres-mandabaa psql -U postgres -d mandabaa_db -c "UPDATE oferta 
 
 **Critério:** Com saldo suficiente e chave PIX informada, os pontos são descontados e o resgate fica **`PAGAMENTO_PENDENTE`**.
 
-**Preparação:** restaurar o banco (saldo 1.250, cashback custa 800).
+**Preparação:** restaurar o banco (saldo 1.250, cashback custa 250).
 
 | # | Passo | Dados a informar | Resultado esperado |
 | :-: | :--- | :--- | :--- |
 | 1 | Aba **Benefícios** → card **Cashback de R$ 5,00** → **Resgatar** | — | Janela de confirmação **com o campo "Forma de recebimento (Chave PIX)"** |
 | 2 | Preencher a chave PIX | `alex@email.com` | — |
 | 3 | Clicar **Confirmar** | — | Janela **Resgate Confirmado!** com *Solicitação de cashback registrada! Situação: Pagamento Pendente.* e um código |
-| 4 | **Fechar e Atualizar Saldo** | — | Saldo **450 pontos** (1.250 − 800) |
-| 5 | Aba **Meus Resgates** | — | **Cashback de R$ 5,00** • 800 pontos • selo **PAGAMENTO_PENDENTE** |
+| 4 | **Fechar e Atualizar Saldo** | — | Saldo **1.000 pontos** (1.250 − 250) |
+| 5 | Aba **Meus Resgates** | — | **Cashback de R$ 5,00** • 250 pontos • selo **PAGAMENTO_PENDENTE** |
 
 | Resultado observado | |
 | :--- | :--- |
