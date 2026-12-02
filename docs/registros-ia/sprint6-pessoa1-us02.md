@@ -6,7 +6,7 @@
 | **Data** | 28/11/2026 |
 | **IA utilizada** | Claude Code (Anthropic), modelo informado pelo ambiente: Claude Sonnet 5.5 |
 | **Entradas** | PDF "Sprint 6 - Explicações", divisão de tarefas do grupo, história US02 e US08 no Notion, repositório |
-| **Revisão humana** | ⬜ **Pendente** — Cybelle precisa ler, entender e confirmar |
+| **Revisão humana** | ✅ **Revisado por Cybelle em 02/12/2026** |
 
 ## Prompts (resumo)
 

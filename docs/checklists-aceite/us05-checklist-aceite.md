@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **História** | US05 — Consulta de Saldo e Carteira • 3 SP • Essencial |
 | **Responsável pela verificação/validação** | Pessoa 4 (Cybelle) — QA |
-| **Verificação técnica executada em** | 23/11/2026 (assistida por IA; **revisão humana pendente**: Cybelle deve reler e confirmar) |
+| **Verificação técnica executada em** | 23/11/2026 (assistida por IA; ✅ **revisado por Cybelle em 02/12/2026**) |
 | **Demonstração ao PO/professora** | ____/____/2026 — responsável: __________________ |
 | **Roteiro** | `docs/roteiros-aceitacao/us05-roteiro-aceitacao.md` |
 

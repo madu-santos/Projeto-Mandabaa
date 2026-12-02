@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **História** | US02 • 5 SP • Essencial • Sprint 6 |
 | **Responsável** | Pessoa 1 (Cybelle) |
-| **Verificação técnica executada em** | 28/11/2026 (assistida por IA; **revisão humana pendente**) |
+| **Verificação técnica executada em** | 28/11/2026 (assistida por IA; ✅ **revisado por Cybelle em 02/12/2026**) |
 | **Demonstração ao PO/professora** | ____/____/2026 — responsável: __________________ |
 
 ## Resumo no formato do Roteiro TDD
