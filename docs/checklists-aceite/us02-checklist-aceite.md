@@ -50,3 +50,14 @@
 - ☐ Alinhar com a **Pessoa 5** os testes de integração.
 - ⚠️ Os feriados não são considerados no status "Aberto agora".
 - ⚠️ A busca carrega todos os pontos e filtra em memória: suficiente para o MVP, não para muitos registros.
+
+---
+
+## Atualização Sprint 6 (02/12/2026 — Integração Final)
+
+* **Pendências resolvidas:**
+  * Acordo estrutural (`docs/acordo-sprint6.md`) consolidado com raio de **10 km**, validade de **90 dias** e colunas de verificação da US08 (`itens_verificados`, `responsavel_verificacao`, `canal_contato`).
+  * Execução via **`docker compose up --build`** validada em `http://localhost:8088` com PostgreSQL 15 respondendo HTTP 200 em `/api/pontos/busca?termo=Rio`.
+  * **Testes de integração reais com banco (Pessoa 5):** busca por proximidade (raio 10 km), busca por cidade/CEP sem exigir login e validação de entradas inválidas cobertos em `PontosColetaIntegracaoTest`.
+* **Suíte consolidada atual:** **157/157 testes passando** (evidência em `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt`).
+
