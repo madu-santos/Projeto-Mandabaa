@@ -21,6 +21,7 @@ Esta pasta centraliza todos os registros de prompts, decisões de revisão human
 | Integrante / Papel | Escopo | Documento |
 | :--- | :--- | :--- |
 | **Pessoa 1** | US02 — Busca de Pontos de Coleta Próximos e por Localidade | [sprint6-pessoa1-us02.md](sprint6-pessoa1-us02.md) |
+| **Pessoa 2** | US04 — Cadastro e Gestão de Ofertas por Empresas Parceiras (`parceiros/`) | [sprint6-pessoa2-us04-ofertas.md](sprint6-pessoa2-us04-ofertas.md) |
 | **Pessoa 3** | US08 — Verificação dos Pontos + Segurança (BCrypt, JWT, RBAC) | [sprint6-pessoa3-us08-seguranca.md](sprint6-pessoa3-us08-seguranca.md) |
 | **Pessoa 4** | Correções dos fluxos anteriores, situações US03, Portal B2B e testes TDD | [sprint6-pessoa4-correcoes.md](sprint6-pessoa4-correcoes.md) |
 | **Pessoa 5** | Testes de integração reais (`@SpringBootTest` + banco), roteiros e validação | [RELATORIO-TESTES-INTEGRACAO-E-VALIDACAO-SPRINT-6.md](../RELATORIO-TESTES-INTEGRACAO-E-VALIDACAO-SPRINT-6.md) |
@@ -38,5 +39,6 @@ Esta pasta centraliza todos os registros de prompts, decisões de revisão human
 
 ### Sprint 6
 * **US02 (Busca de Pontos):** [us02-1-red.txt](evidencias/us02-1-red.txt) → [us02-2-green.txt](evidencias/us02-2-green.txt) → [us02-3-refactor.txt](evidencias/us02-3-refactor.txt) → [us02-4-red-correcoes.txt](evidencias/us02-4-red-correcoes.txt) → [us02-5-green-correcoes.txt](evidencias/us02-5-green-correcoes.txt)
+* **US04 (Gestão de Ofertas — Pessoa 2):** [sprint6-pessoa2-us04-testes.txt](evidencias/sprint6-pessoa2-us04-testes.txt) (`ServicoGestaoOfertasTest` — **5/5 testes passando**)
 * **Correções & US03 (Pessoa 4):** [sprint6-pessoa4-1-red.txt](evidencias/sprint6-pessoa4-1-red.txt) → [sprint6-pessoa4-2-red-defeitos.txt](evidencias/sprint6-pessoa4-2-red-defeitos.txt) → [sprint6-pessoa4-3-green.txt](evidencias/sprint6-pessoa4-3-green.txt) (145/145)
 * **Integração Final (Pessoa 5):** [sprint6-pessoa5-mvn-test.txt](evidencias/sprint6-pessoa5-mvn-test.txt) — Suíte completa consolidada (**157/157 testes passando**)

@@ -25,3 +25,27 @@ Observação:
 Este arquivo registra fielmente a tentativa realizada durante a preparação da documentação.
 Não é um log de testes aprovados. Para anexar um resultado positivo, é necessário obter a saída
 real de uma execução de `mvn -q -Dtest=ServicoGestaoOfertasTest test` no ambiente do projeto.
+
+========================================================================
+EXECUÇÃO REAL CONFIRMADA NO AMBIENTE JAVA 21 + MAVEN (03/12/2026)
+========================================================================
+Comando executado: mvn -B -Dtest=ServicoGestaoOfertasTest test
+Ambiente: Temurin JDK 21.0.13 + Apache Maven 3.9.16 (branch main, commit cdd9698)
+
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.mandabaa.parceiros.servico.ServicoGestaoOfertasTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.821 s -- in com.mandabaa.parceiros.servico.ServicoGestaoOfertasTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.262 s
+[INFO] Finished at: 2026-12-03T15:29:05-03:00
+[INFO] ------------------------------------------------------------------------
+

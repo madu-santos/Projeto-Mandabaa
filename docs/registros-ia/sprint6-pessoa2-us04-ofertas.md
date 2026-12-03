@@ -79,3 +79,9 @@ A revisão manual realizada com apoio da análise dos arquivos do projeto consid
 O arquivo de evidência incluído (`evidencias/sprint6-pessoa2-us04-testes.txt`) registra a tentativa de execução feita neste ambiente e o motivo pelo qual não foi possível obter um resultado de testes.
 
 * **Atenção:** Ele **não** deve ser apresentado como log de testes aprovados. Quando houver uma execução no ambiente de desenvolvimento com Maven disponível, o resultado real poderá ser acrescentado ao arquivo de evidências.
+
+---
+
+## ✅ Confirmação Posterior de Execução (03/12/2026 — Integração na `main`)
+
+* A execução real de `mvn -B -Dtest=ServicoGestaoOfertasTest test` no ambiente Java 21 + Maven foi concluída e anexada ao final de [`evidencias/sprint6-pessoa2-us04-testes.txt`](evidencias/sprint6-pessoa2-us04-testes.txt): **`Tests run: 5, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS`)**, além de integrar a suíte geral consolidada **`157/157`** (`evidencias/sprint6-pessoa5-mvn-test.txt`).
