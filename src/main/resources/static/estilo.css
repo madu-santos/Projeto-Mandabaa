@@ -1074,7 +1074,215 @@ body {
     to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ===== MELHORIAS UX & LOGÍSTICA (COMO FUNCIONA, MODAL MVP, B2B) ===== */
+.secao-como-funciona {
+    margin: 1rem 0 3rem 0;
+    padding-top: 2rem;
+    border-top: 1.5px solid var(--cinza-borda);
+}
+
+.como-funciona-cabecalho {
+    text-align: center;
+    max-width: 660px;
+    margin: 0 auto 1.8rem auto;
+}
+
+.como-funciona-cabecalho h2 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--verde-escuro);
+    margin-bottom: 0.4rem;
+}
+
+.como-funciona-cabecalho p {
+    font-size: 0.96rem;
+    color: var(--texto-medio);
+}
+
+.grade-passos-logistica {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.15rem;
+}
+
+.card-passo-logistica {
+    position: relative;
+    background: var(--superficie);
+    border: 1.5px solid var(--cinza-borda);
+    border-radius: var(--raio-grande);
+    padding: 1.4rem 1.2rem;
+    box-shadow: var(--sombra-suave);
+    transition: var(--transicao);
+}
+
+.card-passo-logistica:hover {
+    border-color: var(--verde-claro);
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-media);
+}
+
+.passo-numero {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.95rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--verde-pastel);
+    color: var(--verde-escuro);
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--verde-pill);
+}
+
+.passo-icone {
+    font-size: 1.85rem;
+    margin-bottom: 0.55rem;
+}
+
+.card-passo-logistica h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--verde-escuro);
+    margin-bottom: 0.45rem;
+}
+
+.card-passo-logistica p {
+    font-size: 0.84rem;
+    color: var(--texto-medio);
+    line-height: 1.5;
+}
+
+/* Modal de Simulação de Pesagem (MVP) */
+.aviso-mvp-modal {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    color: #1e3a8a;
+    border-radius: var(--raio-medio);
+    padding: 0.7rem 0.85rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    text-align: left;
+    margin-bottom: 1rem;
+}
+
+.select-formulario {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--raio-pequeno);
+    border: 1.5px solid var(--cinza-suave);
+    background: #ffffff;
+    color: var(--texto-escuro);
+    font-family: inherit;
+    font-size: 0.92rem;
+    transition: var(--transicao);
+}
+
+.select-formulario:focus {
+    outline: none;
+    border-color: var(--verde-primario);
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.14);
+}
+
+.previa-coleta {
+    background: #f8fafc;
+    border: 1px dashed var(--cinza-suave);
+    border-radius: var(--raio-medio);
+    padding: 0.65rem 0.85rem;
+    font-size: 0.83rem;
+    color: var(--texto-medio);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.previa-coleta.previa-ativa {
+    background: var(--verde-pastel);
+    border: 1px solid var(--verde-pill);
+    color: var(--verde-escuro);
+}
+
+/* Guia Cupom vs Cashback (Benefícios) e Dicas em Meus Resgates */
+.faixa-tipos-beneficio {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.card-tipo-beneficio {
+    background: var(--superficie);
+    border: 1.5px solid var(--cinza-borda);
+    border-left: 4px solid var(--verde-primario);
+    border-radius: var(--raio-medio);
+    padding: 0.95rem 1.1rem;
+    box-shadow: var(--sombra-suave);
+}
+
+.card-tipo-beneficio strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--verde-escuro);
+    margin-bottom: 0.3rem;
+}
+
+.card-tipo-beneficio p {
+    font-size: 0.83rem;
+    color: var(--texto-medio);
+    line-height: 1.45;
+    margin: 0;
+}
+
+.dica-status-resgate {
+    margin-top: 0.35rem;
+    font-size: 0.79rem;
+    color: var(--verde-escuro);
+    font-weight: 500;
+}
+
+/* Indicador passivo da empresa logada e separadores no Portal B2B */
+.chip-usuario-passivo {
+    background: #f8fafc;
+    border: 1px solid var(--cinza-suave);
+    color: var(--texto-escuro);
+    cursor: default;
+    user-select: none;
+}
+
+.chip-rotulo-passivo {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+}
+
+.banner-contexto-b2b {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid var(--verde-primario);
+    border-radius: var(--raio-medio);
+    padding: 0.9rem 1.1rem;
+    font-size: 0.87rem;
+    color: var(--verde-escuro);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+
+.bloco-pdv-separador {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1.5px dashed var(--cinza-suave);
+}
+
 /* ===== RESPONSIVIDADE ===== */
+@media (max-width: 960px) {
+    .grade-passos-logistica {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 680px) {
     .barra-navegacao {
         flex-direction: column;
@@ -1104,8 +1312,14 @@ body {
         align-items: flex-start;
     }
 
-    .grade-cartoes {
+    .grade-cartoes,
+    .grade-passos-logistica,
+    .faixa-tipos-beneficio {
         grid-template-columns: 1fr;
+    }
+
+    .chip-rotulo-passivo {
+        display: none;
     }
 
     .aviso-flutuante {

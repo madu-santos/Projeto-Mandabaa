@@ -109,6 +109,41 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Como funciona a logística do Mandabaa (4 passos claros) -->
+                <div class="secao-como-funciona">
+                    <div class="como-funciona-cabecalho">
+                        <span class="pill-ods">Logística Sustentável na Prática</span>
+                        <h2>Como funciona o ciclo do Mandabaa</h2>
+                        <p>Entenda como cidadãos, pontos de coleta e empresas parceiras fecham o ciclo da reciclagem de PET.</p>
+                    </div>
+                    <div class="grade-passos-logistica">
+                        <div class="card-passo-logistica">
+                            <span class="passo-numero">1</span>
+                            <div class="passo-icone">♻️</div>
+                            <h3>Separe e leve ao Ponto</h3>
+                            <p>Junte garrafas PET limpas e leve até um <strong>Ponto de Coleta</strong> verificado próximo a você.</p>
+                        </div>
+                        <div class="card-passo-logistica">
+                            <span class="passo-numero">2</span>
+                            <div class="passo-icone">⚖️</div>
+                            <h3>Pesagem Validada</h3>
+                            <p>O responsável pelo ponto pesa o material (<strong>1 kg = 50 pts</strong>) e credita na sua carteira. <em>(No MVP, simulável na carteira.)</em></p>
+                        </div>
+                        <div class="card-passo-logistica">
+                            <span class="passo-numero">3</span>
+                            <div class="passo-icone">🏢</div>
+                            <h3>Empresas Financiam o Ciclo</h3>
+                            <p><strong>Comércios</strong> oferecem cupons para atrair clientes e <strong>recicladoras</strong> retiram lotes de PET, financiando o cashback.</p>
+                        </div>
+                        <div class="card-passo-logistica">
+                            <span class="passo-numero">4</span>
+                            <div class="passo-icone">🎁</div>
+                            <h3>Troque por Benefícios</h3>
+                            <p>Apresente o código do <strong>cupom</strong> no caixa da loja parceira ou peça <strong>cashback via PIX</strong> (100 pts = R$ 2,00).</p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- 1.2 Tela de Login -->
@@ -221,7 +256,7 @@
                             <h2>♻️ Histórico de Coletas</h2>
                             <p>Total de PET entregue por você: <strong id="total-pet-kg" class="destaque-verde">0,0 kg</strong></p>
                         </div>
-                        <button class="botao-registrar" onclick="abrirModalColeta()">+ Registrar Entrega</button>
+                        <button class="botao-registrar" onclick="abrirModalColeta()" title="Simulador de pesagem do ponto de coleta (MVP)">⚖️ Simular Pesagem do Ponto</button>
                     </div>
                     <div id="lista-coletas" class="lista-registros">
                         <div class="estado-vazio">
@@ -237,6 +272,16 @@
                 <div class="cabecalho-secao">
                     <h2>🎁 Benefícios Disponíveis</h2>
                     <p>Seu saldo atual: <strong id="saldo-area-beneficios" class="destaque-verde">0 pontos</strong> — troque por descontos ou cashback.</p>
+                </div>
+                <div class="faixa-tipos-beneficio">
+                    <div class="card-tipo-beneficio">
+                        <strong>🏷️ Como funciona o Cupom de Desconto</strong>
+                        <p>Você troca seus pontos por um código exclusivo e apresenta no caixa da loja parceira para ganhar o desconto (<code>Disponível</code> → <code>Utilizado</code>).</p>
+                    </div>
+                    <div class="card-tipo-beneficio">
+                        <strong>💰 Como funciona o Cashback via PIX</strong>
+                        <p>Financiado pela venda dos lotes de PET às recicladoras: informe sua chave PIX e acompanhe a confirmação (<code>Pagamento Pendente</code> → <code>Pago</code>).</p>
+                    </div>
                 </div>
                 <div id="grade-ofertas" class="grade-cartoes">
                     <div class="estado-vazio">
@@ -301,27 +346,42 @@
 
     </main>
 
-    <!-- ===== MODAL: REGISTRAR COLETA (US01) ===== -->
+    <!-- ===== MODAL: REGISTRAR COLETA (US01 — Simulação de Pesagem do Ponto no MVP) ===== -->
     <div id="modal-coleta" class="fundo-modal oculto">
         <div class="cartao-modal">
-            <div class="modal-icone">♻️</div>
-            <h3>Registrar Nova Entrega</h3>
-            <p>Informe os dados da entrega validada pelo ponto de coleta.</p>
-            <div class="campo-formulario">
-                <label for="input-ponto-coleta">📍 Ponto de Coleta</label>
-                <input id="input-ponto-coleta" type="text" placeholder="Ex.: Cooperativa Verde">
+            <div class="modal-icone">⚖️</div>
+            <h3>Simular Pesagem do Ponto de Coleta</h3>
+            <div class="aviso-mvp-modal">
+                <strong>ℹ️ Modo demonstração do MVP:</strong> em produção, este lançamento é feito exclusivamente pelo responsável do Ponto de Coleta após a pesagem na balança certificada.
             </div>
             <div class="campo-formulario">
-                <label for="input-peso-kg">⚖️ Peso entregue (kg)</label>
-                <input id="input-peso-kg" type="number" step="0.1" min="0.1" placeholder="Ex.: 2.5">
+                <label for="input-ponto-coleta">📍 Ponto de Coleta Credenciado</label>
+                <select id="input-ponto-coleta" class="select-formulario" onchange="alternarCampoOutroPonto()">
+                    <option value="Cooperativa Verde">Cooperativa Verde — Centro, Rio Tinto (Verificado)</option>
+                    <option value="Ecoponto Central">Ecoponto Central — Vila Regina, Rio Tinto</option>
+                    <option value="Ponto Praça da Matriz">Ponto Praça da Matriz — Centro, Mamanguape</option>
+                    <option value="Recicla Capital">Recicla Capital — Mangabeira, João Pessoa (Verificado)</option>
+                    <option value="OUTRO">Outro ponto credenciado...</option>
+                </select>
+            </div>
+            <div id="campo-ponto-outro" class="campo-formulario oculto">
+                <label for="input-ponto-coleta-outro">Nome do ponto de coleta</label>
+                <input id="input-ponto-coleta-outro" type="text" placeholder="Ex.: Cooperativa Bairro Sul">
             </div>
             <div class="campo-formulario">
-                <label for="input-bonus">🌟 Pontos de Bônus (opcional)</label>
-                <input id="input-bonus" type="number" min="0" placeholder="0">
+                <label for="input-peso-kg">⚖️ Peso conferido na balança (kg)</label>
+                <input id="input-peso-kg" type="number" step="0.1" min="0.1" placeholder="Ex.: 2.5" oninput="atualizarPreviaColeta()">
+            </div>
+            <div class="campo-formulario">
+                <label for="input-bonus">🌟 Bônus de campanha do ponto (opcional)</label>
+                <input id="input-bonus" type="number" min="0" placeholder="0" oninput="atualizarPreviaColeta()">
+            </div>
+            <div id="previa-pontos-coleta" class="previa-coleta">
+                Informe o peso em kg para calcular automaticamente os pontos (<strong>1 kg = 50 pts</strong>).
             </div>
             <div class="acoes-modal">
                 <button class="botao-secundario" onclick="fecharModalColeta()">Cancelar</button>
-                <button class="botao-primario" onclick="confirmarColeta()">Registrar</button>
+                <button class="botao-primario" onclick="confirmarColeta()">Confirmar Pesagem</button>
             </div>
         </div>
     </div>

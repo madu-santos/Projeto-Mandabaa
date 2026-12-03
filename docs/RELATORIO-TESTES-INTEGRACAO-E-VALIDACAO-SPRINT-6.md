@@ -82,6 +82,9 @@ Antes desta entrega, o projeto tinha 145 testes (16 arquivos unitários com Mock
    * Existem hoje dois conjuntos de rotas empresariais coexistindo: `/api/empresas/**` (`EmpresaParceira` / `ControladorGestaoOfertas`) e `/api/empresa/**` (`Empresa` / `ControladorEmpresa`, usado pelo `empresa.html`). Ambos funcionam, estão protegidos por `ROLE_EMPRESA` e foram cobertos nos testes de integração; em sprints futuras vale unificar em uma única entidade de empresa.
 4. **Atualização documental da Sprint 6 (Concluída):**
    * `docs/acordo-sprint6.md`, `docs/BACKLOG-ATUALIZADO-SPRINT-6.md` e os checklists das US01, US02, US03, US04, US05 e US08 foram atualizados com o estado final integrado e pré-validado da Sprint 6; faltando apenas a demonstração oficial ao PO/professora.
-5. **Observações de usabilidade (UX) registradas durante o teste manual no navegador (melhorias futuras):**
-   * **US08:** os detalhes de auditoria já são exibidos diretamente dentro do cartão do ponto (`Auditoria e Verificação Técnica (US08)`); como melhoria futura, o título do ponto poderia ser clicável/expansível para deixar a lista mais compacta e intuitiva.
-   * **Portal B2B (`empresa.html`):** o crachá com o nome da empresa no canto superior direito pode aparentar ser um botão clicável, e a aba de criação de ofertas usa o rótulo **Gerenciar Cupons** (alinhado no roteiro da US04).
+5. **Melhorias de usabilidade (UX) e clareza logística aplicadas após o teste manual no navegador (`feat/melhorias-ux-logistica`):**
+   * **Landing page (`index.html`):** adicionada faixa visual *Como funciona o ciclo do Mandabaa* em 4 passos conectando cidadão, ponto de coleta, comércios parceiros e recicladoras.
+   * **Modal de coleta (`US01`):** renomeado para **`⚖️ Simular Pesagem do Ponto`** com aviso de modo demonstração do MVP (esclarecendo que em produção a pesagem é do operador do ponto), seletor de pontos credenciados e cálculo automático de pontos em tempo real.
+   * **Benefícios e Resgates (`US03`):** adicionado guia visual explicando Cupom vs. Cashback PIX e dicas contextuais por situação em *Meus Resgates*.
+   * **US08 (`pontos.js` / `pontos.css`):** nome do ponto e botão **Ver detalhes da verificação (US08)** agora são clicáveis com efeito de hover e expansão suave do bloco de auditoria.
+   * **Portal B2B (`empresa.html`):** aba renomeada para **`🏷️ Ofertas e Cupons`**, crachá da empresa logada convertido em indicador passivo (`Logado como:`), separação clara entre Caixa da Loja e Cashback PIX no Validador e explicação da logística reversa em *Lotes de PET*.

@@ -318,11 +318,59 @@ async function carregarHistoricoColetas() {
    US01 — REGISTRAR NOVA ENTREGA (modal)
    ================================================================ */
 function abrirModalColeta() {
-    document.getElementById('input-ponto-coleta').value = '';
+    const selectPonto = document.getElementById('input-ponto-coleta');
+    const campoOutro  = document.getElementById('campo-ponto-outro');
+    const inputOutro  = document.getElementById('input-ponto-coleta-outro');
+
+    if (selectPonto) selectPonto.value = 'Cooperativa Verde';
+    if (campoOutro)  campoOutro.classList.add('oculto');
+    if (inputOutro)  inputOutro.value = '';
+
     document.getElementById('input-peso-kg').value = '';
     document.getElementById('input-bonus').value = '';
+    atualizarPreviaColeta();
     document.getElementById('modal-coleta').classList.remove('oculto');
-    document.getElementById('input-ponto-coleta').focus();
+    document.getElementById('input-peso-kg').focus();
+}
+
+function alternarCampoOutroPonto() {
+    const selectPonto = document.getElementById('input-ponto-coleta');
+    const campoOutro  = document.getElementById('campo-ponto-outro');
+    const inputOutro  = document.getElementById('input-ponto-coleta-outro');
+    if (!selectPonto || !campoOutro) return;
+
+    if (selectPonto.value === 'OUTRO') {
+        campoOutro.classList.remove('oculto');
+        if (inputOutro) inputOutro.focus();
+    } else {
+        campoOutro.classList.add('oculto');
+        if (inputOutro) inputOutro.value = '';
+    }
+}
+
+function atualizarPreviaColeta() {
+    const previa = document.getElementById('previa-pontos-coleta');
+    if (!previa) return;
+
+    const pesoKg     = parseFloat(document.getElementById('input-peso-kg').value);
+    const bonusTexto = document.getElementById('input-bonus').value.trim();
+    const bonus      = bonusTexto === '' ? 0 : parseInt(bonusTexto, 10);
+
+    if (!Number.isFinite(pesoKg) || pesoKg <= 0) {
+        previa.innerHTML = 'Informe o peso em kg para calcular automaticamente os pontos (<strong>1 kg = 50 pts</strong>).';
+        previa.classList.remove('previa-ativa');
+        return;
+    }
+
+    const pontosBase  = Math.round(pesoKg * 50);
+    const bonusValido = (Number.isFinite(bonus) && bonus > 0) ? bonus : 0;
+    const totalPts    = pontosBase + bonusValido;
+    const valorReais  = (totalPts * 0.02).toFixed(2).replace('.', ',');
+    const pesoFmt     = pesoKg.toFixed(1).replace('.', ',');
+    const txtBonus    = bonusValido > 0 ? ` + ${bonusValido} bônus` : '';
+
+    previa.innerHTML = `✨ <strong>${pesoFmt} kg</strong> (${pontosBase} pts${txtBonus}) = <strong>+${totalPts} pontos</strong> (≈ <strong>R$ ${valorReais}</strong>)`;
+    previa.classList.add('previa-ativa');
 }
 
 function fecharModalColeta() {
@@ -331,7 +379,9 @@ function fecharModalColeta() {
 
 async function confirmarColeta() {
     const usuarioId   = obterUsuarioId();
-    const pontoColeta = document.getElementById('input-ponto-coleta').value.trim();
+    const valorSelect = document.getElementById('input-ponto-coleta').value.trim();
+    const valorOutro  = document.getElementById('input-ponto-coleta-outro')?.value.trim() || '';
+    const pontoColeta = valorSelect === 'OUTRO' ? valorOutro : valorSelect;
     const pesoKg      = parseFloat(document.getElementById('input-peso-kg').value);
     const bonusTexto  = document.getElementById('input-bonus').value.trim();
     const bonus       = bonusTexto === '' ? 0 : parseInt(bonusTexto, 10);
@@ -554,7 +604,7 @@ async function carregarMeusResgates() {
     }
 
     resgates.forEach(item => {
-        const { classeSelo, rotuloSelo, icone } = mapearSituacao(item.situacao);
+        const { classeSelo, rotuloSelo, icone, dica } = mapearSituacao(item.situacao);
         const valorCashbackTxt = (item.tipo === 'CASHBACK' && item.valorCashback != null)
             ? ` &nbsp;•&nbsp; Valor: <strong>R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}</strong>`
             : '';
@@ -572,6 +622,7 @@ async function carregarMeusResgates() {
                     Código: <code>${item.codigoComprovante || '—'}</code>
                     &nbsp;•&nbsp; ${item.pontosDescontados} pts descontados${valorCashbackTxt}${pixTxt}
                 </div>
+                ${dica ? `<div class="dica-status-resgate">${dica}</div>` : ''}
             </div>
             <span class="selo ${classeSelo}">${rotuloSelo}</span>`;
         lista.appendChild(linha);
@@ -580,13 +631,13 @@ async function carregarMeusResgates() {
 
 function mapearSituacao(situacao) {
     const mapa = {
-        'DISPONIVEL':          { classeSelo: 'selo-disponivel', rotuloSelo: '✅ Disponível',          icone: '🏷️' },
-        'UTILIZADO':           { classeSelo: 'selo-expirado',   rotuloSelo: '☑️ Utilizado',           icone: '🏷️' },
-        'EXPIRADO':            { classeSelo: 'selo-expirado',   rotuloSelo: '⌛ Expirado',            icone: '🏷️' },
-        'PAGAMENTO_PENDENTE':  { classeSelo: 'selo-pendente',   rotuloSelo: '⏳ Pagamento Pendente',  icone: '💰' },
-        'PAGAMENTO_CONFIRMADO':{ classeSelo: 'selo-disponivel', rotuloSelo: '✅ Pago',                icone: '💰' }
+        'DISPONIVEL':          { classeSelo: 'selo-disponivel', rotuloSelo: '✅ Disponível',         icone: '🏷️', dica: '💡 Apresente este código no caixa da loja parceira para validar seu desconto.' },
+        'UTILIZADO':           { classeSelo: 'selo-expirado',   rotuloSelo: '☑️ Utilizado',          icone: '🏷️', dica: '☑️ Cupom já validado no caixa da loja parceira.' },
+        'EXPIRADO':            { classeSelo: 'selo-expirado',   rotuloSelo: '⌛ Expirado',           icone: '🏷️', dica: '⌛ Prazo de validade encerrado.' },
+        'PAGAMENTO_PENDENTE':  { classeSelo: 'selo-pendente',   rotuloSelo: '⏳ Pagamento Pendente', icone: '💰', dica: '⏳ Solicitação registrada — aguardando confirmação do PIX pela equipe/parceiro.' },
+        'PAGAMENTO_CONFIRMADO':{ classeSelo: 'selo-disponivel', rotuloSelo: '✅ Pago',               icone: '💰', dica: '✅ Transferência PIX confirmada com sucesso.' }
     };
-    return mapa[situacao] || { classeSelo: 'selo-expirado', rotuloSelo: situacao, icone: '📋' };
+    return mapa[situacao] || { classeSelo: 'selo-expirado', rotuloSelo: situacao, icone: '📋', dica: '' };
 }
 
 /* ================================================================

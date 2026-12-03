@@ -123,7 +123,14 @@ function criarCartaoDoPonto(ponto) {
     const cartao = elemento('article', 'cartao-ponto');
 
     const topo = elemento('div', 'ponto-topo');
-    topo.appendChild(elemento('h3', '', ponto.nome));
+    const titulo = elemento('h3', 'ponto-titulo-clicavel');
+    const botaoTitulo = elemento('button', 'botao-titulo-ponto', ponto.nome);
+    botaoTitulo.type = 'button';
+    botaoTitulo.title = 'Clique para ver ou ocultar os detalhes de verificação (US08)';
+    botaoTitulo.setAttribute('aria-expanded', 'false');
+    titulo.appendChild(botaoTitulo);
+    topo.appendChild(titulo);
+
     if (ponto.distanciaKm !== null) {
         topo.appendChild(elemento('span', 'ponto-distancia', `${String(ponto.distanciaKm).replace('.', ',')} km`));
     }
@@ -153,14 +160,28 @@ function criarCartaoDoPonto(ponto) {
     cartao.appendChild(linhaDeDado('Atualizado em',
         ponto.dataAtualizacao ? formatarData(ponto.dataAtualizacao) : 'Indisponível'));
 
+    const acoesPonto = elemento('div', 'ponto-acoes');
     const rota = elemento('a', 'botao-rota', '🧭 Como chegar');
     rota.href = ponto.linkRota;
     rota.target = '_blank';
     rota.rel = 'noopener noreferrer';
-    cartao.appendChild(rota);
+    acoesPonto.appendChild(rota);
 
-    // US08: Informações detalhadas de verificação do ponto
-    const blocoVerif = elemento('div', `bloco-verificacao ${ponto.verificado && !ponto.dadosDesatualizados ? '' : 'alerta'}`);
+    const rotuloAbrir = ponto.verificado
+        ? '🛡️ Ver detalhes da verificação (US08) ▾'
+        : 'ℹ️ Ver situação cadastral (US08) ▾';
+    const rotuloFechar = ponto.verificado
+        ? '🛡️ Ocultar detalhes da verificação (US08) ▴'
+        : 'ℹ️ Ocultar situação cadastral (US08) ▴';
+
+    const botaoDetalhes = elemento('button', 'botao-detalhes-us08', rotuloAbrir);
+    botaoDetalhes.type = 'button';
+    botaoDetalhes.setAttribute('aria-expanded', 'false');
+    acoesPonto.appendChild(botaoDetalhes);
+    cartao.appendChild(acoesPonto);
+
+    // US08: Informações detalhadas de verificação do ponto (expansível ao clicar no nome ou botão)
+    const blocoVerif = elemento('div', `bloco-verificacao oculto ${ponto.verificado && !ponto.dadosDesatualizados ? '' : 'alerta'}`);
     const tituloVerif = elemento('h4', '', ponto.verificado ? '🛡️ Auditoria e Verificação Técnica (US08)' : 'ℹ️ Situação Cadastral (US08)');
     blocoVerif.appendChild(tituloVerif);
 
@@ -177,6 +198,17 @@ function criarCartaoDoPonto(ponto) {
         blocoVerif.appendChild(elemento('p', 'link-denuncia', `Sinalizar erro ou divergência: ${ponto.canalContato}`));
     }
     cartao.appendChild(blocoVerif);
+
+    const alternarDetalhes = () => {
+        const abriu = !blocoVerif.classList.toggle('oculto');
+        botaoDetalhes.textContent = abriu ? rotuloFechar : rotuloAbrir;
+        botaoDetalhes.setAttribute('aria-expanded', String(abriu));
+        botaoTitulo.setAttribute('aria-expanded', String(abriu));
+        cartao.classList.toggle('cartao-ponto-aberto', abriu);
+    };
+
+    botaoTitulo.addEventListener('click', alternarDetalhes);
+    botaoDetalhes.addEventListener('click', alternarDetalhes);
 
     return cartao;
 }

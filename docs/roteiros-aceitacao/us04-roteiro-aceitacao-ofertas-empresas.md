@@ -36,14 +36,14 @@
 
 | # | Passo | Dados a informar | Resultado esperado |
 | :-: | :--- | :--- | :--- |
-| 1 | No portal `empresa.html`, abrir a aba **🏷️ Gerenciar Cupons** | — | Formulário de cadastro e lista de ofertas/cupons da empresa |
+| 1 | No portal `empresa.html`, abrir a aba **🏷️ Ofertas e Cupons** | — | Formulário de cadastro e lista de ofertas/cupons da empresa |
 | 2 | Preencher e salvar uma nova oferta de cupom | Título: `Desconto de 15% Orgânicos` • Tipo: `CUPOM` • Pontos: `300` • Estoque: `10` • Validade: data futura • Condições: `Compras acima de R$ 40` | Oferta salva com sucesso e exibida na lista |
 | 3 | Abrir `index.html` na aba **Benefícios** | — | A nova oferta **Desconto de 15% Orgânicos (300 pontos)** aparece no catálogo do cidadão |
 
 | Resultado observado | |
 | :--- | :--- |
 | **Situação** | ☑ Aprovado (pré-validado na tela em 02/12/2026)  ☐ Reprovado  ☐ Pendente |
-| **Evidência** | Cadastro de oferta realizado na aba **Gerenciar Cupons** com persistência confirmada na lista e exibição no catálogo do cidadão (coberto também por `EmpresasEOfertasIntegracaoTest`). |
+| **Evidência** | Cadastro de oferta realizado na aba **Ofertas e Cupons** com persistência confirmada na lista e exibição no catálogo do cidadão (coberto também por `EmpresasEOfertasIntegracaoTest`). |
 
 ---
 
@@ -67,10 +67,10 @@
 
 | # | Passo | Dados a informar | Resultado esperado |
 | :-: | :--- | :--- | :--- |
-| 1 | Na aba **🏷️ Gerenciar Cupons**, tentar cadastrar oferta sem título ou com custo `0` | Campos vazios / custo `0` | Sistema recusa com mensagem clara de validação (sem HTTP 500) |
+| 1 | Na aba **🏷️ Ofertas e Cupons**, tentar cadastrar oferta sem título ou com custo `0` | Campos vazios / custo `0` | Sistema recusa com mensagem clara de validação (sem HTTP 500) |
 | 2 | Na aba **🔍 Validador de Caixa**, tentar validar novamente o mesmo código de cupom do Cenário 3 | Mesmo código já utilizado | Sistema bloqueia a segunda validação informando que o cupom já foi utilizado ou não está mais disponível |
 
 | Resultado observado | |
 | :--- | :--- |
 | **Situação** | ☑ Aprovado (pré-validado na tela em 02/12/2026)  ☐ Reprovado  ☐ Pendente |
-| **Evidência** | Campos obrigatórios barrados na aba **Gerenciar Cupons** e tentativa de revalidação do mesmo código bloqueada no **Validador de Caixa** com mensagem clara ao operador. |
+| **Evidência** | Campos obrigatórios barrados na aba **Ofertas e Cupons** e tentativa de revalidação do mesmo código bloqueada no **Validador de Caixa** com mensagem clara ao operador. |
