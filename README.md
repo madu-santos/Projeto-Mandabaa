@@ -4,6 +4,9 @@
 **Arquitetura:** Monólito Modular em Camadas (Java 21 + Spring Boot 3.3.5 + Spring Security 6 / JWT + PostgreSQL 15 + HTML/CSS/JS)  
 **Qualidade e Testes:** **157/157 testes automatizados passando** (Unitários JUnit 5 + Mockito, `@WebMvcTest` de rotas/segurança e Testes de Integração reais `@SpringBootTest` com banco relacional)
 
+> 📓 **Notion do Projeto (Sprints e Atas para Avaliação):**  
+> 👉 [**Acessar Projeto Mandabaa no Notion**](https://app.notion.com/p/Projeto-de-ES-Mandabaa-906b0fedbbb782d9b4a101433f45f950?source=copy_link) — *todas as Sprints, acompanhamentos e atas de Sprint Review e Sprint Retrospective estão organizados no Notion da equipe.*
+
 ---
 
 ## 📌 Entregáveis da Disciplina (Acesso Rápido para Avaliação)
@@ -20,8 +23,7 @@
 | **5. Checklists de Aceite — Definition of Done (DoD)** | [**`docs/checklists-aceite/`**](docs/checklists-aceite/README.md) — [US01](docs/checklists-aceite/us01-checklist-aceite.md) • [US02](docs/checklists-aceite/us02-checklist-aceite.md) • [US03](docs/checklists-aceite/us03-checklist-aceite.md) • [US04](docs/checklists-aceite/us04-checklist-aceite-ofertas-empresas.md) • [US05](docs/checklists-aceite/us05-checklist-aceite.md) • [US08 + Segurança](docs/checklists-aceite/us08-checklist-aceite-verificacao-e-seguranca.md) |
 | **6. Relatório de Testes de Integração e Validação (Sprint 6)** | [**`docs/RELATORIO-TESTES-INTEGRACAO-E-VALIDACAO-SPRINT-6.md`**](docs/RELATORIO-TESTES-INTEGRACAO-E-VALIDACAO-SPRINT-6.md) |
 | **7. Registros de Uso de IA, Revisão Humana e Evidências TDD** | [**`docs/registros-ia/`**](docs/registros-ia/README.md) *(RED / GREEN / REFACTOR + simulação de mutações)* |
-
-*(Nota: As atas de Sprint Review e Sprint Retrospective são registradas no workspace do Notion da equipe.)*
+| **8. Sprints e Atas (Sprint Review e Retrospective)** | [**Notion do Projeto Mandabaa**](https://app.notion.com/p/Projeto-de-ES-Mandabaa-906b0fedbbb782d9b4a101433f45f950?source=copy_link) *(todas as Sprints e atas organizadas no Notion)* |
 
 ---
 
