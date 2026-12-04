@@ -112,27 +112,27 @@ body {
 }
 
 .barra-conteudo {
-    max-width: 1120px;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 0.85rem 1.5rem;
+    padding: 0.8rem 1.5rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1.25rem;
+    gap: 0.85rem;
 }
 
 /* Logo Mandabaa */
 .marca {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.65rem;
     cursor: pointer;
     flex-shrink: 0;
 }
 
 .logo-circulo {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     background: var(--verde-primario);
     border-radius: 50%;
     display: flex;
@@ -147,8 +147,8 @@ body {
 }
 
 .icone-logo {
-    width: 1.3rem;
-    height: 1.3rem;
+    width: 1.25rem;
+    height: 1.25rem;
     color: #ffffff;
 }
 
@@ -164,14 +164,14 @@ body {
 }
 
 .marca-nome {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--verde-escuro);
     letter-spacing: -0.02em;
 }
 
 .marca-slogan {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--texto-suave);
     font-weight: 500;
 }
@@ -192,10 +192,10 @@ body {
     color: var(--texto-medio);
     font-family: inherit;
     font-weight: 500;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     text-decoration: none;
     cursor: pointer;
-    padding: 0.45rem 0.85rem;
+    padding: 0.42rem 0.8rem;
     border-radius: var(--raio-pequeno);
     transition: var(--transicao);
     white-space: nowrap;
@@ -209,9 +209,9 @@ body {
 /* Abas de Navegação (Logado) */
 .nav-abas {
     display: flex;
-    gap: 0.35rem;
+    gap: 0.2rem;
     background: var(--fundo-pagina);
-    padding: 0.32rem;
+    padding: 0.25rem;
     border-radius: var(--raio-pill);
     border: 1px solid var(--cinza-borda);
 }
@@ -219,13 +219,13 @@ body {
 .botao-aba {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.38rem;
     background: transparent;
     border: none;
-    padding: 0.5rem 0.95rem;
+    padding: 0.44rem 0.75rem;
     border-radius: var(--raio-pill);
     font-family: inherit;
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     color: var(--texto-medio);
@@ -234,8 +234,8 @@ body {
 }
 
 .icone-aba {
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 0.92rem;
+    height: 0.92rem;
     color: var(--verde-primario);
 }
 
@@ -257,29 +257,29 @@ body {
 .area-usuario-header {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.45rem;
     flex-shrink: 0;
 }
 
 .acoes-auth-header {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.4rem;
 }
 
 .botao-link-header {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     background: transparent;
     border: none;
     color: var(--texto-medio);
     font-family: inherit;
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     text-decoration: none;
     cursor: pointer;
-    padding: 0.45rem 0.8rem;
+    padding: 0.4rem 0.58rem;
     border-radius: var(--raio-pequeno);
     transition: var(--transicao);
     white-space: nowrap;
@@ -294,8 +294,8 @@ body {
     color: var(--verde-primario);
     border-right: 1px solid var(--cinza-borda);
     border-radius: var(--raio-pequeno) 0 0 var(--raio-pequeno);
-    padding-right: 0.95rem;
-    margin-right: 0.15rem;
+    padding-right: 0.85rem;
+    margin-right: 0.1rem;
 }
 
 .botao-empresa-discreto:hover {
@@ -308,9 +308,9 @@ body {
     border: none;
     font-family: inherit;
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     cursor: pointer;
-    padding: 0.52rem 1.05rem;
+    padding: 0.5rem 1rem;
     border-radius: var(--raio-pequeno);
     transition: var(--transicao);
     white-space: nowrap;
@@ -323,35 +323,41 @@ body {
 .perfil-logado-header {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.4rem;
 }
 
 .chip-usuario {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     background: var(--verde-pastel);
     color: var(--verde-escuro);
-    padding: 0.38rem 0.8rem;
+    padding: 0.35rem 0.68rem;
     border-radius: var(--raio-pill);
     font-weight: 600;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     border: 1px solid var(--verde-pill);
     white-space: nowrap;
+    max-width: 220px;
+}
+
+.nome-usuario-header {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .botao-sair-header {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.3rem;
     background: transparent;
     border: 1px solid var(--cinza-suave);
     color: var(--texto-suave);
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    padding: 0.4rem 0.75rem;
+    padding: 0.36rem 0.65rem;
     border-radius: var(--raio-pequeno);
     transition: var(--transicao);
     white-space: nowrap;
@@ -1175,6 +1181,11 @@ body {
     margin-top: 0.15rem;
 }
 
+.cabecalho-historico button {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
 .destaque-verde {
     color: var(--verde-primario);
     font-weight: 700;
@@ -1773,6 +1784,19 @@ body {
 }
 
 /* ===== RESPONSIVIDADE (ajustes básicos mantendo prioridade no desktop) ===== */
+@media (max-width: 1180px) {
+    .barra-conteudo {
+        flex-wrap: wrap;
+        row-gap: 0.65rem;
+    }
+
+    .nav-abas {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+}
+
 @media (max-width: 980px) {
     .hero-container {
         grid-template-columns: 1fr;

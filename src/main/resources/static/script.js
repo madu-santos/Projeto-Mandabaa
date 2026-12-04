@@ -479,7 +479,7 @@ async function carregarOfertas() {
             : '<span class="selo selo-cupom">Cupom</span>';
 
         const infoEstoque = esgotada
-            ? '<span class="selo selo-esgotada">Esgotado</span>'
+            ? ''
             : (oferta.estoque <= 5
                 ? `<div class="estoque-info estoque-baixo">${iconeSvg('exclamation-triangle', 'icone-alerta icone-inline')} Apenas ${oferta.estoque} disponíveis</div>`
                 : `<div class="estoque-info">${oferta.estoque} disponíveis</div>`);
