@@ -56,7 +56,7 @@
 
 ## 5. Atualização Sprint 6 (02/12/2026 — Integração e Correções)
 
-* **Pendência da tela resolvida:** a interface do cidadão (`index.html` / `script.js`) agora possui o modal **`⚖️ Simular Pesagem do Ponto`** (com seleção de ponto credenciado, cálculo prévio em tempo real e aviso explícito de simulação do MVP) para demonstrar entregas diretamente pela tela, sem depender de chamada manual via API.
+* **Pendência da tela resolvida:** a interface do cidadão (`index.html` / `script.js`) agora possui o modal **`Simular Pesagem do Ponto`** (com seleção de ponto credenciado, cálculo prévio em tempo real e aviso explícito de simulação do MVP) para demonstrar entregas diretamente pela tela, sem depender de chamada manual via API.
 * **Correções de regra de negócio (Pessoa 4):** corrigido o cálculo de pontos com `bonus` e a validação contra peso `NaN` / inválido (`ServicoColetaValidacaoPesoTest` e `ControladorColetaValidacaoTest`).
 * **Integração real com banco + JWT (Pessoa 5):** fluxo completo de coleta (autenticação JWT + gravação + atualização de saldo e histórico) coberto por `FluxoCidadaoIntegracaoTest`.
 * **Suíte consolidada atual:** **157/157 testes passando** (evidência em `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt`).

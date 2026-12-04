@@ -15,12 +15,12 @@
 | # | Passo | Dados a informar | Resultado esperado |
 | :-: | :--- | :--- | :--- |
 | 1 | Abrir `index.html` (mesmo **sem fazer login**) e ir à seção **Pontos de Coleta** | Termo: `Rio Tinto` | Lista mostra **Cooperativa Verde** e **Ecoponto Central** (rota pública) |
-| 2 | Clicar no nome **Cooperativa Verde** ou no botão **🛡️ Ver detalhes da verificação (US08)** | — | Expande o bloco **Auditoria e Verificação Técnica (US08)** exibindo selo `VERIFICADO EM 17/11/2026`, situação de vistoria presencial ativa, **itens auditados** (horário comercial, balança certificada, garrafas PET), **responsável** (`Supervisão Técnica Mandabaa`) e **canal de contato** (`suporte@mandabaa.com`) |
+| 2 | Clicar no nome **Cooperativa Verde** ou no botão **Ver detalhes da verificação (US08)** | — | Expande o bloco **Auditoria e Verificação Técnica (US08)** exibindo selo `Verificado em 17/11/2026`, situação de vistoria presencial ativa, **itens auditados** (horário comercial, balança certificada, garrafas PET), **responsável** (`Supervisão Técnica Mandabaa`) e **canal de contato** (`suporte@mandabaa.com`) |
 
 | Resultado observado | |
 | :--- | :--- |
 | **Situação** | ☑ Aprovado (pré-validado na tela em 02/12/2026)  ☐ Reprovado  ☐ Pendente |
-| **Evidência** | Validado no navegador sem login em `http://localhost:8088/index.html`: cartão da **Cooperativa Verde** exibiu selos `ABERTO AGORA` e `✓ VERIFICADO EM 17/11/2026`, além do bloco expansível **Auditoria e Verificação Técnica (US08)** com itens auditados, responsável e `suporte@mandabaa.com`. |
+| **Evidência** | Validado no navegador sem login em `http://localhost:8088/index.html`: cartão da **Cooperativa Verde** exibiu selos `Aberto agora` e `Verificado em 17/11/2026`, além do bloco expansível **Auditoria e Verificação Técnica (US08)** com itens auditados, responsável e `suporte@mandabaa.com`. |
 
 ---
 
@@ -28,7 +28,7 @@
 
 | # | Passo | Dados a informar | Resultado esperado |
 | :-: | :--- | :--- | :--- |
-| 1 | Na mesma busca por `Rio Tinto`, clicar no nome **Ecoponto Central** ou no botão **ℹ️ Ver situação cadastral (US08)** | — | **Não** aparece como verificado; exibe selos `NÃO VERIFICADO` e `DADOS DESATUALIZADOS` (> 90 dias) e expande o bloco **Situação Cadastral (US08)** explicando o cadastro sem auditoria presencial, responsável (`Comunidade Local`) e contato (`ouvidoria@mandabaa.com`) |
+| 1 | Na mesma busca por `Rio Tinto`, clicar no nome **Ecoponto Central** ou no botão **Ver situação cadastral (US08)** | — | **Não** aparece como verificado; exibe selos `Não verificado` e `Dados desatualizados` (> 90 dias) e expande o bloco **Situação Cadastral (US08)** explicando o cadastro sem auditoria presencial, responsável (`Comunidade Local`) e contato (`ouvidoria@mandabaa.com`) |
 
 | Resultado observado | |
 | :--- | :--- |
