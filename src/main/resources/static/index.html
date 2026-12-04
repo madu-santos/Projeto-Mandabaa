@@ -6,59 +6,85 @@
     <title>Mandabaa — Plataforma de Reciclagem de PET</title>
     <link rel="stylesheet" href="estilo.css">
     <link rel="stylesheet" href="pontos.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <script src="icones.js"></script>
 
     <!-- ===== CABEÇALHO / BARRA DE NAVEGAÇÃO ===== -->
     <header class="barra-navegacao">
-        <div class="marca" onclick="irParaInicio()" style="cursor: pointer;">
-            <div class="logo-circulo">♻️</div>
-            <div class="marca-texto">
-                <span class="marca-nome">Mandabaa</span>
-                <span class="marca-slogan">Recicle. Acumule. Resgate.</span>
-            </div>
-        </div>
-
-        <!-- Navegação para quando o usuário ESTÁ logado -->
-        <nav id="nav-logado" class="nav-abas oculto">
-            <button class="botao-aba ativa" onclick="mostrarAba('carteira')">
-                <span class="icone-aba">💚</span>
-                <span>Minha Carteira</span>
-            </button>
-            <button class="botao-aba" onclick="mostrarAba('beneficios')">
-                <span class="icone-aba">🎁</span>
-                <span>Benefícios</span>
-            </button>
-            <button class="botao-aba" onclick="mostrarAba('resgates')">
-                <span class="icone-aba">📋</span>
-                <span>Meus Resgates</span>
-            </button>
-            <button class="botao-aba" onclick="mostrarAba('empresas')">
-                <span class="icone-aba">🏢</span>
-                <span>Empresas Parceiras</span>
-            </button>
-        </nav>
-
-        <!-- Área de Perfil / Ações de Sessão -->
-        <div class="area-usuario-header">
-            <button type="button" class="botao-link-header" onclick="mostrarPontos()">📍 Pontos de Coleta</button>
-            <a href="empresa.html" class="botao-link-header" style="text-decoration: none;" title="Acessar o Painel B2B para Empresas e Recicladoras">
-                🏢 Sou Empresa
-            </a>
-            <!-- Quando DESLOGADO -->
-            <div id="acoes-deslogado" class="acoes-auth-header">
-                <button class="botao-link-header" onclick="mostrarVisaoVisitante('login')">Entrar</button>
-                <button class="botao-destaque-header" onclick="mostrarVisaoVisitante('cadastro')">Cadastre-se</button>
-            </div>
-
-            <!-- Quando LOGADO -->
-            <div id="acoes-logado" class="perfil-logado-header oculto">
-                <div class="chip-usuario">
-                    <span class="avatar-icone">🌱</span>
-                    <span id="header-nome-usuario" class="nome-usuario-header">Usuário</span>
+        <div class="barra-conteudo">
+            <div class="marca" onclick="irParaInicio()" role="button" tabindex="0">
+                <div class="logo-circulo" aria-hidden="true">
+                    <svg class="icone-svg icone-logo"><use href="#bi-recycle"></use></svg>
                 </div>
-                <button class="botao-sair-header" onclick="fazerLogout()" title="Sair da conta">Sair 🚪</button>
+                <div class="marca-texto">
+                    <span class="marca-nome">Mandabaa</span>
+                    <span class="marca-slogan">Recicle. Acumule. Resgate.</span>
+                </div>
+            </div>
+
+            <!-- Navegação para visitante -->
+            <nav id="nav-visitante" class="nav-links-visitante" aria-label="Navegação principal">
+                <button type="button" class="link-nav-visitante" onclick="irParaSecaoVisitante('diferenciais')">Benefícios</button>
+                <button type="button" class="link-nav-visitante" onclick="irParaSecaoVisitante('como-funciona')">Como funciona</button>
+                <button type="button" class="link-nav-visitante" onclick="mostrarPontos()">
+                    <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-geo-alt"></use></svg>
+                    Pontos de Coleta
+                </button>
+            </nav>
+
+            <!-- Navegação para quando o usuário ESTÁ logado -->
+            <nav id="nav-logado" class="nav-abas oculto" aria-label="Abas do reciclador">
+                <button type="button" class="botao-aba ativa" data-aba="carteira" onclick="mostrarAba('carteira')">
+                    <svg class="icone-svg icone-aba" aria-hidden="true"><use href="#bi-wallet2"></use></svg>
+                    <span>Minha Carteira</span>
+                </button>
+                <button type="button" class="botao-aba" data-aba="beneficios" onclick="mostrarAba('beneficios')">
+                    <svg class="icone-svg icone-aba" aria-hidden="true"><use href="#bi-gift"></use></svg>
+                    <span>Benefícios</span>
+                </button>
+                <button type="button" class="botao-aba" data-aba="resgates" onclick="mostrarAba('resgates')">
+                    <svg class="icone-svg icone-aba" aria-hidden="true"><use href="#bi-ticket-perforated"></use></svg>
+                    <span>Meus Resgates</span>
+                </button>
+                <button type="button" class="botao-aba" data-aba="empresas" onclick="mostrarAba('empresas')">
+                    <svg class="icone-svg icone-aba" aria-hidden="true"><use href="#bi-buildings"></use></svg>
+                    <span>Empresas Parceiras</span>
+                </button>
+            </nav>
+
+            <!-- Área de Perfil / Ações de Sessão -->
+            <div class="area-usuario-header">
+                <!-- Quando DESLOGADO -->
+                <div id="acoes-deslogado" class="acoes-auth-header">
+                    <a href="empresa.html" class="botao-link-header botao-empresa-discreto" title="Acessar o Portal para Empresas e Recicladoras">
+                        <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-building"></use></svg>
+                        <span>Sou Empresa</span>
+                    </a>
+                    <button type="button" class="botao-link-header" onclick="mostrarVisaoVisitante('login')">Entrar</button>
+                    <button type="button" class="botao-destaque-header" onclick="mostrarVisaoVisitante('cadastro')">Criar conta</button>
+                </div>
+
+                <!-- Quando LOGADO -->
+                <div id="acoes-logado" class="perfil-logado-header oculto">
+                    <button type="button" class="botao-link-header" onclick="mostrarPontos()">
+                        <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-geo-alt"></use></svg>
+                        <span>Pontos de Coleta</span>
+                    </button>
+                    <a href="empresa.html" class="botao-link-header" title="Acessar o Portal para Empresas e Recicladoras">
+                        <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-building"></use></svg>
+                        <span>Sou Empresa</span>
+                    </a>
+                    <div class="chip-usuario">
+                        <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-person-circle"></use></svg>
+                        <span id="header-nome-usuario" class="nome-usuario-header">Usuário</span>
+                    </div>
+                    <button type="button" class="botao-sair-header" onclick="fazerLogout()" title="Sair da conta">
+                        <span>Sair</span>
+                        <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-box-arrow-right"></use></svg>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -73,85 +99,198 @@
             <div id="visao-inicio" class="visao-visitante">
                 <div class="hero-container">
                     <div class="hero-conteudo">
-                        <span class="pill-ods">ODS 12 • Consumo Responsável | ODS 11 • Cidades Sustentáveis</span>
-                        <h1 class="hero-titulo">Transforme o descarte de plástico PET em <span class="texto-gradiente">benefícios reais</span>.</h1>
+                        <p class="rotulo-secao">Logística reversa de PET · ODS 11 e 12</p>
+                        <h1 class="hero-titulo">Recicle garrafas PET e troque por descontos ou cashback.</h1>
                         <p class="hero-descricao">
-                            O <strong>Mandabaa</strong> conecta você diretamente a cooperativas de reciclagem e empresas parceiras. Descarte suas garrafas PET, acumule pontos rastreáveis e troque por descontos exclusivos ou solicitações de cashback via PIX após confirmação.
+                            O Mandabaa conecta você a cooperativas, pontos de coleta verificados e empresas parceiras. Entregue o PET separado, acompanhe seus pontos na carteira e resgate cupons no comércio ou cashback via PIX.
                         </p>
                         <div class="hero-acoes">
-                            <button class="botao-primario botao-hero" onclick="mostrarVisaoVisitante('cadastro')">
-                                🚀 Começar a Reciclar Agora
+                            <button type="button" class="botao-primario botao-hero" onclick="mostrarVisaoVisitante('cadastro')">
+                                <span>Criar conta</span>
+                                <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-arrow-right"></use></svg>
                             </button>
-                            <button class="botao-secundario botao-hero" onclick="mostrarVisaoVisitante('login')">
-                                Já tenho conta • Entrar
+                            <button type="button" class="botao-secundario botao-hero" onclick="mostrarVisaoVisitante('login')">
+                                Já tenho conta
                             </button>
                         </div>
                     </div>
 
-                    <div class="hero-card-impacto">
-                        <div class="card-cotacao-pet">
-                            <div class="cotacao-icone">⚖️</div>
-                            <h3>Regra de Recompensas</h3>
-                            <div class="cotacao-destaque">
-                                <span class="cotacao-peso">1 kg de PET</span>
-                                <span class="cotacao-seta">➔</span>
-                                <span class="cotacao-pontos">50 pontos</span>
+                    <!-- Prévia simples da carteira do cidadão (HTML e CSS) -->
+                    <div class="hero-card-impacto" aria-label="Prévia da carteira Mandabaa">
+                        <div class="previa-painel">
+                            <div class="previa-topo">
+                                <span class="previa-titulo">
+                                    <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-wallet2"></use></svg>
+                                    Carteira do reciclador
+                                </span>
+                                <span class="previa-tag">Exemplo</span>
                             </div>
-                            <p class="cotacao-equivalente">100 pontos = R$ 2,00 em descontos ou cashback</p>
-                            <div class="dica-demo">
-                                <strong>💡 Contas para teste rápido:</strong>
-                                <ul>
-                                    <li><code>alex@mandabaa.com</code> (1.250 pontos)</li>
-                                    <li><code>maria@mandabaa.com</code> (0 pontos)</li>
-                                    <li>Senha padrão: <code>123456</code></li>
-                                </ul>
+
+                            <div class="previa-saldo-box">
+                                <span class="previa-saldo-label">Saldo disponível</span>
+                                <div class="previa-saldo-valor">
+                                    <strong>1.250</strong>
+                                    <span>pontos</span>
+                                </div>
+                                <div class="previa-saldo-equiv">Equivalente a <strong>R$ 25,00</strong> em cupons ou PIX</div>
+                            </div>
+
+                            <div class="previa-regra">
+                                <span>1 kg de PET = <strong>50 pontos</strong></span>
+                                <span class="previa-separador">·</span>
+                                <span>100 pts = <strong>R$ 2,00</strong></span>
+                            </div>
+
+                            <div class="previa-lista">
+                                <div class="previa-lista-cabecalho">Últimas entregas registradas</div>
+                                <div class="previa-item">
+                                    <div>
+                                        <strong>Cooperativa Verde</strong>
+                                        <span>2,5 kg de PET</span>
+                                    </div>
+                                    <span class="previa-pts">+125 pts</span>
+                                </div>
+                                <div class="previa-item">
+                                    <div>
+                                        <strong>Ecoponto Central</strong>
+                                        <span>1,8 kg de PET</span>
+                                    </div>
+                                    <span class="previa-pts">+90 pts</span>
+                                </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Faixa de 4 diferenciais -->
+                <div id="diferenciais" class="faixa-diferenciais">
+                    <div class="item-diferencial">
+                        <div class="diferencial-icone">
+                            <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-geo-alt"></use></svg>
+                        </div>
+                        <h3>Pontos verificados</h3>
+                        <p>Consulte cooperativas e ecopontos próximos com horário e situação da auditoria.</p>
+                    </div>
+                    <div class="item-diferencial">
+                        <div class="diferencial-icone">
+                            <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-sliders"></use></svg>
+                        </div>
+                        <h3>Regra transparente</h3>
+                        <p>Cada 1 kg de PET entregue gera 50 pontos. A cada 100 pontos, R$ 2,00 de valor.</p>
+                    </div>
+                    <div class="item-diferencial">
+                        <div class="diferencial-icone">
+                            <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-ticket-perforated"></use></svg>
+                        </div>
+                        <h3>Cupom ou cashback</h3>
+                        <p>Use cupons direto no caixa de lojas parceiras ou solicite reembolso via PIX.</p>
+                    </div>
+                    <div class="item-diferencial">
+                        <div class="diferencial-icone">
+                            <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-recycle"></use></svg>
+                        </div>
+                        <h3>Ciclo rastreável</h3>
+                        <p>Histórico completo das entregas, dos resgates e do destino final do material.</p>
                     </div>
                 </div>
 
                 <!-- Como funciona a logística do Mandabaa (4 passos claros) -->
-                <div class="secao-como-funciona">
+                <div id="como-funciona" class="secao-como-funciona">
                     <div class="como-funciona-cabecalho">
-                        <span class="pill-ods">Logística Sustentável na Prática</span>
+                        <p class="rotulo-secao">Logística na prática</p>
                         <h2>Como funciona o ciclo do Mandabaa</h2>
-                        <p>Entenda como cidadãos, pontos de coleta e empresas parceiras fecham o ciclo da reciclagem de PET.</p>
+                        <p>Cidadãos, pontos de coleta e empresas parceiras conectados da entrega do PET ao resgate.</p>
                     </div>
                     <div class="grade-passos-logistica">
                         <div class="card-passo-logistica">
-                            <span class="passo-numero">1</span>
-                            <div class="passo-icone">♻️</div>
-                            <h3>Separe e leve ao Ponto</h3>
-                            <p>Junte garrafas PET limpas e leve até um <strong>Ponto de Coleta</strong> verificado próximo a você.</p>
+                            <div class="passo-topo">
+                                <div class="passo-icone">
+                                    <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-recycle"></use></svg>
+                                </div>
+                                <span class="passo-numero">01</span>
+                            </div>
+                            <h3>Separe e leve ao ponto</h3>
+                            <p>Junte garrafas PET limpas e leve até um <strong>Ponto de Coleta</strong> próximo a você.</p>
                         </div>
                         <div class="card-passo-logistica">
-                            <span class="passo-numero">2</span>
-                            <div class="passo-icone">⚖️</div>
-                            <h3>Pesagem Validada</h3>
-                            <p>O responsável pelo ponto pesa o material (<strong>1 kg = 50 pts</strong>) e credita na sua carteira. <em>(No MVP, simulável na carteira.)</em></p>
+                            <div class="passo-topo">
+                                <div class="passo-icone">
+                                    <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-clipboard-check"></use></svg>
+                                </div>
+                                <span class="passo-numero">02</span>
+                            </div>
+                            <h3>Pesagem validada</h3>
+                            <p>O responsável pelo ponto pesa o material (<strong>1 kg = 50 pts</strong>) e credita na carteira. <em>(No MVP, simulável na carteira.)</em></p>
                         </div>
                         <div class="card-passo-logistica">
-                            <span class="passo-numero">3</span>
-                            <div class="passo-icone">🏢</div>
-                            <h3>Empresas Financiam o Ciclo</h3>
+                            <div class="passo-topo">
+                                <div class="passo-icone">
+                                    <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-building"></use></svg>
+                                </div>
+                                <span class="passo-numero">03</span>
+                            </div>
+                            <h3>Empresas financiam o ciclo</h3>
                             <p><strong>Comércios</strong> oferecem cupons para atrair clientes e <strong>recicladoras</strong> retiram lotes de PET, financiando o cashback.</p>
                         </div>
                         <div class="card-passo-logistica">
-                            <span class="passo-numero">4</span>
-                            <div class="passo-icone">🎁</div>
-                            <h3>Troque por Benefícios</h3>
+                            <div class="passo-topo">
+                                <div class="passo-icone">
+                                    <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-gift"></use></svg>
+                                </div>
+                                <span class="passo-numero">04</span>
+                            </div>
+                            <h3>Troque por benefícios</h3>
                             <p>Apresente o código do <strong>cupom</strong> no caixa da loja parceira ou peça <strong>cashback via PIX</strong> (100 pts = R$ 2,00).</p>
                         </div>
                     </div>
                 </div>
+
+                <!-- Faixa final de chamada para ação -->
+                <div class="faixa-cta">
+                    <div class="faixa-cta-texto">
+                        <h2>Comece a pontuar com o PET que você já separa.</h2>
+                        <p>Crie sua conta gratuita ou consulte os pontos de coleta disponíveis na sua região.</p>
+                    </div>
+                    <div class="faixa-cta-acoes">
+                        <button type="button" class="botao-cta-claro" onclick="mostrarVisaoVisitante('cadastro')">
+                            <span>Criar conta</span>
+                            <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-arrow-right"></use></svg>
+                        </button>
+                        <button type="button" class="botao-cta-contorno" onclick="mostrarPontos()">
+                            Ver pontos de coleta
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rodapé da página inicial -->
+                <footer class="rodape-mandabaa">
+                    <div class="rodape-marca">
+                        <div class="logo-circulo logo-pequeno" aria-hidden="true">
+                            <svg class="icone-svg icone-logo"><use href="#bi-recycle"></use></svg>
+                        </div>
+                        <span class="marca-nome">Mandabaa</span>
+                    </div>
+                    <div class="rodape-links">
+                        <button type="button" class="link-rodape" onclick="irParaSecaoVisitante('como-funciona')">Como funciona</button>
+                        <button type="button" class="link-rodape" onclick="mostrarPontos()">Pontos de coleta</button>
+                        <a href="empresa.html" class="link-rodape">Portal para empresas</a>
+                        <button type="button" class="link-rodape" onclick="mostrarVisaoVisitante('login')">Entrar</button>
+                    </div>
+                    <div class="rodape-credito">Mandabaa · Engenharia de Software, DCX/UFPB</div>
+                </footer>
             </div>
 
             <!-- 1.2 Tela de Login -->
             <div id="visao-login" class="visao-visitante oculto">
                 <div class="card-formulario-auth">
                     <div class="auth-cabecalho">
-                        <div class="auth-icone">🔐</div>
-                        <h2>Acesse sua Conta</h2>
+                        <div class="auth-marca">
+                            <div class="logo-circulo" aria-hidden="true">
+                                <svg class="icone-svg icone-logo"><use href="#bi-recycle"></use></svg>
+                            </div>
+                            <span class="marca-nome">Mandabaa</span>
+                        </div>
+                        <h2>Acesse sua conta</h2>
                         <p>Entre para consultar seu saldo de pontos e resgatar benefícios.</p>
                     </div>
 
@@ -165,13 +304,37 @@
                             <input id="login-senha" type="password" placeholder="Digite sua senha" required>
                         </div>
                         <button type="submit" class="botao-primario botao-submit-auth">
-                            Entrar na Plataforma
+                            Entrar
                         </button>
                     </form>
 
                     <div class="auth-rodape">
                         <span>Ainda não tem conta?</span>
-                        <button type="button" class="link-acao-auth" onclick="mostrarVisaoVisitante('cadastro')">Cadastre-se aqui</button>
+                        <button type="button" class="link-acao-auth" onclick="mostrarVisaoVisitante('cadastro')">Criar conta</button>
+                    </div>
+
+                    <div class="auth-extras">
+                        <button type="button" class="link-discreto" onclick="mostrarVisaoVisitante('inicio')">
+                            <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-arrow-left"></use></svg>
+                            Voltar ao início
+                        </button>
+                        <button type="button" class="link-discreto" aria-expanded="false" aria-controls="painel-demo-cidadao" onclick="alternarContasDemo('painel-demo-cidadao', this)">
+                            Contas de demonstração
+                        </button>
+                    </div>
+
+                    <div id="painel-demo-cidadao" class="painel-demo oculto">
+                        <p class="painel-demo-titulo">Clique para preencher (senha padrão: <code>123456</code>)</p>
+                        <div class="painel-demo-botoes">
+                            <button type="button" class="botao-conta-demo" onclick="preencherContaDemo('alex@mandabaa.com', '123456', 'login-identificador', 'login-senha')">
+                                <strong>alex@mandabaa.com</strong>
+                                <span>Saldo de exemplo (1.250 pts)</span>
+                            </button>
+                            <button type="button" class="botao-conta-demo" onclick="preencherContaDemo('maria@mandabaa.com', '123456', 'login-identificador', 'login-senha')">
+                                <strong>maria@mandabaa.com</strong>
+                                <span>Conta sem saldo inicial (0 pts)</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -180,14 +343,19 @@
             <div id="visao-cadastro" class="visao-visitante oculto">
                 <div class="card-formulario-auth">
                     <div class="auth-cabecalho">
-                        <div class="auth-icone">🌱</div>
-                        <h2>Crie sua Conta de Reciclador</h2>
-                        <p>Comece a pontuar com a entrega de garrafas PET.</p>
+                        <div class="auth-marca">
+                            <div class="logo-circulo" aria-hidden="true">
+                                <svg class="icone-svg icone-logo"><use href="#bi-recycle"></use></svg>
+                            </div>
+                            <span class="marca-nome">Mandabaa</span>
+                        </div>
+                        <h2>Crie sua conta</h2>
+                        <p>Cadastre-se para pontuar com a entrega de garrafas PET.</p>
                     </div>
 
                     <form id="form-cadastro" onsubmit="executarCadastro(event)">
                         <div class="campo-formulario">
-                            <label for="cadastro-nome">Nome Completo</label>
+                            <label for="cadastro-nome">Nome completo</label>
                             <input id="cadastro-nome" type="text" placeholder="Ex.: Juliana Silva" required minlength="3">
                         </div>
                         <div class="campo-formulario">
@@ -203,13 +371,20 @@
                             <input id="cadastro-senha" type="password" placeholder="Crie uma senha de acesso" required minlength="4">
                         </div>
                         <button type="submit" class="botao-primario botao-submit-auth">
-                            Criar Conta e Começar
+                            Criar conta
                         </button>
                     </form>
 
                     <div class="auth-rodape">
                         <span>Já tem cadastro?</span>
-                        <button type="button" class="link-acao-auth" onclick="mostrarVisaoVisitante('login')">Entrar com minha conta</button>
+                        <button type="button" class="link-acao-auth" onclick="mostrarVisaoVisitante('login')">Entrar</button>
+                    </div>
+
+                    <div class="auth-extras auth-extras-unico">
+                        <button type="button" class="link-discreto" onclick="mostrarVisaoVisitante('inicio')">
+                            <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-arrow-left"></use></svg>
+                            Voltar ao início
+                        </button>
                     </div>
                 </div>
             </div>
@@ -226,8 +401,8 @@
                 <!-- Card principal da carteira -->
                 <div class="cartao-carteira">
                     <div class="carteira-topo">
-                        <span class="carteira-label">Saldo Disponível</span>
-                        <span id="carteira-usuario-chip" class="carteira-usuario">👤 Usuário</span>
+                        <span class="carteira-label">Saldo disponível</span>
+                        <span id="carteira-usuario-chip" class="carteira-usuario">Usuário</span>
                     </div>
                     <div class="saldo-destaque">
                         <span id="saldo-pontos" class="pontos">0</span>
@@ -237,15 +412,16 @@
                         Equivalente a <strong id="saldo-reais">R$ 0,00</strong>
                     </div>
                     <div class="regra-pill">
-                        <span>🌿</span>
-                        <span id="regra-calculo">1 kg de PET = 50 pontos &nbsp;•&nbsp; 100 pontos = R$ 2,00</span>
+                        <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-recycle"></use></svg>
+                        <span id="regra-calculo">1 kg de PET = 50 pontos &nbsp;·&nbsp; 100 pontos = R$ 2,00</span>
                     </div>
                     <div id="aviso-sem-saldo" class="aviso-sem-saldo oculto">
-                        <span class="aviso-icone">🌱</span>
-                        <span>Você ainda não tem pontos. Entregue garrafas PET em um ponto de coleta para começar!</span>
+                        <svg class="icone-svg aviso-icone" aria-hidden="true"><use href="#bi-info-circle"></use></svg>
+                        <span>Você ainda não tem pontos. Entregue garrafas PET em um ponto de coleta para começar.</span>
                     </div>
-                    <button class="botao-primario botao-carteira" onclick="mostrarAba('beneficios')">
-                        🎁 Ver Benefícios Disponíveis
+                    <button type="button" class="botao-primario botao-carteira" onclick="mostrarAba('beneficios')">
+                        <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-gift"></use></svg>
+                        <span>Ver benefícios disponíveis</span>
                     </button>
                 </div>
 
@@ -253,14 +429,20 @@
                 <div class="bloco-historico">
                     <div class="cabecalho-historico">
                         <div>
-                            <h2>♻️ Histórico de Coletas</h2>
+                            <h2 class="titulo-com-icone">
+                                <svg class="icone-svg icone-verde icone-titulo" aria-hidden="true"><use href="#bi-recycle"></use></svg>
+                                Histórico de Coletas
+                            </h2>
                             <p>Total de PET entregue por você: <strong id="total-pet-kg" class="destaque-verde">0,0 kg</strong></p>
                         </div>
-                        <button class="botao-registrar" onclick="abrirModalColeta()" title="Simulador de pesagem do ponto de coleta (MVP)">⚖️ Simular Pesagem do Ponto</button>
+                        <button type="button" class="botao-registrar" onclick="abrirModalColeta()" title="Simulador de pesagem do ponto de coleta (MVP)">
+                            <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-clipboard-check"></use></svg>
+                            <span>Simular Pesagem do Ponto</span>
+                        </button>
                     </div>
                     <div id="lista-coletas" class="lista-registros">
                         <div class="estado-vazio">
-                            <span>🌿</span>
+                            <svg class="icone-svg icone-vazio icone-verde" aria-hidden="true"><use href="#bi-recycle"></use></svg>
                             <p>Nenhuma coleta registrada para este usuário ainda.</p>
                         </div>
                     </div>
@@ -270,22 +452,31 @@
             <!-- Aba 2: Benefícios (US03) -->
             <section id="aba-beneficios" class="aba-conteudo">
                 <div class="cabecalho-secao">
-                    <h2>🎁 Benefícios Disponíveis</h2>
+                    <h2 class="titulo-com-icone">
+                        <svg class="icone-svg icone-verde icone-titulo" aria-hidden="true"><use href="#bi-gift"></use></svg>
+                        Benefícios disponíveis
+                    </h2>
                     <p>Seu saldo atual: <strong id="saldo-area-beneficios" class="destaque-verde">0 pontos</strong> — troque por descontos ou cashback.</p>
                 </div>
                 <div class="faixa-tipos-beneficio">
                     <div class="card-tipo-beneficio">
-                        <strong>🏷️ Como funciona o Cupom de Desconto</strong>
-                        <p>Você troca seus pontos por um código exclusivo e apresenta no caixa da loja parceira para ganhar o desconto (<code>Disponível</code> → <code>Utilizado</code>).</p>
+                        <strong class="titulo-com-icone">
+                            <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-tag"></use></svg>
+                            Como funciona o cupom de desconto
+                        </strong>
+                        <p>Você troca seus pontos por um código exclusivo e apresenta no caixa da loja parceira para ganhar o desconto (<code>Disponível</code> para <code>Utilizado</code>).</p>
                     </div>
                     <div class="card-tipo-beneficio">
-                        <strong>💰 Como funciona o Cashback via PIX</strong>
-                        <p>Financiado pela venda dos lotes de PET às recicladoras: informe sua chave PIX e acompanhe a confirmação (<code>Pagamento Pendente</code> → <code>Pago</code>).</p>
+                        <strong class="titulo-com-icone">
+                            <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-cash-coin"></use></svg>
+                            Como funciona o cashback via PIX
+                        </strong>
+                        <p>Financiado pela venda dos lotes de PET às recicladoras: informe sua chave PIX e acompanhe a confirmação (<code>Pagamento pendente</code> para <code>Pago</code>).</p>
                     </div>
                 </div>
                 <div id="grade-ofertas" class="grade-cartoes">
                     <div class="estado-vazio">
-                        <span>⏳</span>
+                        <svg class="icone-svg icone-vazio icone-verde" aria-hidden="true"><use href="#bi-clock"></use></svg>
                         <p>Carregando ofertas...</p>
                     </div>
                 </div>
@@ -294,12 +485,15 @@
             <!-- Aba 3: Meus Resgates (US03) -->
             <section id="aba-resgates" class="aba-conteudo">
                 <div class="cabecalho-secao">
-                    <h2>📋 Meus Benefícios Resgatados</h2>
+                    <h2 class="titulo-com-icone">
+                        <svg class="icone-svg icone-verde icone-titulo" aria-hidden="true"><use href="#bi-ticket-perforated"></use></svg>
+                        Meus benefícios resgatados
+                    </h2>
                     <p>Consulte seus cupons e acompanhe suas solicitações de cashback.</p>
                 </div>
                 <div id="lista-resgates" class="lista-registros">
                     <div class="estado-vazio">
-                        <span>🎟️</span>
+                        <svg class="icone-svg icone-vazio icone-verde" aria-hidden="true"><use href="#bi-ticket-perforated"></use></svg>
                         <p>Você ainda não resgatou nenhum benefício nesta conta.</p>
                     </div>
                 </div>
@@ -308,28 +502,38 @@
             <!-- Aba 4: Empresas Parceiras -->
             <section id="aba-empresas" class="aba-conteudo">
                 <div class="cabecalho-secao">
-                    <h2>🏢 Empresas Parceiras da Iniciativa</h2>
+                    <h2 class="titulo-com-icone">
+                        <svg class="icone-svg icone-verde icone-titulo" aria-hidden="true"><use href="#bi-buildings"></use></svg>
+                        Empresas parceiras da iniciativa
+                    </h2>
                     <p>Conheça as empresas e recicladoras que apoiam a logística reversa do PET e financiam benefícios para a comunidade.</p>
                 </div>
                 <div id="grade-empresas" class="grade-cartoes">
                     <div class="estado-vazio">
-                        <span>⏳</span>
+                        <svg class="icone-svg icone-vazio icone-verde" aria-hidden="true"><use href="#bi-clock"></use></svg>
                         <p>Carregando empresas parceiras...</p>
                     </div>
                 </div>
             </section>
         </div>
+
         <!-- ============================================================== -->
         <!-- US02: BUSCA DE PONTOS DE COLETA (com ou sem login) -->
         <!-- ============================================================== -->
         <section id="secao-pontos" class="oculto">
             <div class="cabecalho-secao">
-                <h2>📍 Pontos de Coleta</h2>
+                <h2 class="titulo-com-icone">
+                    <svg class="icone-svg icone-verde icone-titulo" aria-hidden="true"><use href="#bi-geo-alt"></use></svg>
+                    Pontos de Coleta
+                </h2>
                 <p>Encontre onde entregar suas garrafas PET. Dados de demonstração fictícios.</p>
             </div>
             <div class="painel-busca">
                 <div class="acoes-localizacao">
-                    <button type="button" class="botao-primario" onclick="usarMinhaLocalizacao()">📡 Usar minha localização</button>
+                    <button type="button" class="botao-primario" onclick="usarMinhaLocalizacao()">
+                        <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-crosshair"></use></svg>
+                        <span>Usar minha localização</span>
+                    </button>
                     <button type="button" class="link-acao-auth" onclick="usarLocalizacaoDeExemplo()">Usar localização de exemplo (Rio Tinto)</button>
                 </div>
                 <form class="form-busca-pontos" onsubmit="pesquisarPorLocalidade(event)">
@@ -337,7 +541,10 @@
                         <label for="input-termo-pontos">Ou pesquise por bairro, cidade ou CEP</label>
                         <input id="input-termo-pontos" type="text" placeholder="Ex.: Centro, Mamanguape ou 58297-000">
                     </div>
-                    <button type="submit" class="botao-primario">Pesquisar</button>
+                    <button type="submit" class="botao-primario">
+                        <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-search"></use></svg>
+                        <span>Pesquisar</span>
+                    </button>
                 </form>
             </div>
             <div id="mensagem-pontos" class="mensagem-pontos" role="status"></div>
@@ -349,13 +556,15 @@
     <!-- ===== MODAL: REGISTRAR COLETA (US01 — Simulação de Pesagem do Ponto no MVP) ===== -->
     <div id="modal-coleta" class="fundo-modal oculto">
         <div class="cartao-modal">
-            <div class="modal-icone">⚖️</div>
+            <div class="modal-icone">
+                <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-clipboard-check"></use></svg>
+            </div>
             <h3>Simular Pesagem do Ponto de Coleta</h3>
             <div class="aviso-mvp-modal">
-                <strong>ℹ️ Modo demonstração do MVP:</strong> em produção, este lançamento é feito exclusivamente pelo responsável do Ponto de Coleta após a pesagem na balança certificada.
+                <strong>Modo demonstração do MVP:</strong> em produção, este lançamento é feito exclusivamente pelo responsável do Ponto de Coleta após a pesagem na balança certificada.
             </div>
             <div class="campo-formulario">
-                <label for="input-ponto-coleta">📍 Ponto de Coleta Credenciado</label>
+                <label for="input-ponto-coleta">Ponto de coleta credenciado</label>
                 <select id="input-ponto-coleta" class="select-formulario" onchange="alternarCampoOutroPonto()">
                     <option value="Cooperativa Verde">Cooperativa Verde — Centro, Rio Tinto (Verificado)</option>
                     <option value="Ecoponto Central">Ecoponto Central — Vila Regina, Rio Tinto</option>
@@ -369,19 +578,19 @@
                 <input id="input-ponto-coleta-outro" type="text" placeholder="Ex.: Cooperativa Bairro Sul">
             </div>
             <div class="campo-formulario">
-                <label for="input-peso-kg">⚖️ Peso conferido na balança (kg)</label>
+                <label for="input-peso-kg">Peso conferido na balança (kg)</label>
                 <input id="input-peso-kg" type="number" step="0.1" min="0.1" placeholder="Ex.: 2.5" oninput="atualizarPreviaColeta()">
             </div>
             <div class="campo-formulario">
-                <label for="input-bonus">🌟 Bônus de campanha do ponto (opcional)</label>
+                <label for="input-bonus">Bônus de campanha do ponto (opcional)</label>
                 <input id="input-bonus" type="number" min="0" placeholder="0" oninput="atualizarPreviaColeta()">
             </div>
             <div id="previa-pontos-coleta" class="previa-coleta">
                 Informe o peso em kg para calcular automaticamente os pontos (<strong>1 kg = 50 pts</strong>).
             </div>
             <div class="acoes-modal">
-                <button class="botao-secundario" onclick="fecharModalColeta()">Cancelar</button>
-                <button class="botao-primario" onclick="confirmarColeta()">Confirmar Pesagem</button>
+                <button type="button" class="botao-secundario" onclick="fecharModalColeta()">Cancelar</button>
+                <button type="button" class="botao-primario" onclick="confirmarColeta()">Confirmar pesagem</button>
             </div>
         </div>
     </div>
@@ -389,16 +598,18 @@
     <!-- ===== MODAL: CONFIRMAR RESGATE (US03) ===== -->
     <div id="modal-resgate" class="fundo-modal oculto">
         <div class="cartao-modal">
-            <div class="modal-icone">🎁</div>
-            <h3>Confirmar Resgate</h3>
+            <div class="modal-icone">
+                <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-gift"></use></svg>
+            </div>
+            <h3>Confirmar resgate</h3>
             <p id="texto-modal-resgate">Deseja resgatar esta oferta?</p>
             <div id="campo-pix-container" class="campo-formulario oculto">
-                <label for="input-chave-pix">🔑 Chave PIX para recebimento</label>
+                <label for="input-chave-pix">Chave PIX para recebimento</label>
                 <input id="input-chave-pix" type="text" placeholder="Ex.: seuemail@exemplo.com">
             </div>
             <div class="acoes-modal">
-                <button class="botao-secundario" onclick="fecharModalResgate()">Cancelar</button>
-                <button id="botao-confirmar-resgate" class="botao-primario">Confirmar Resgate</button>
+                <button type="button" class="botao-secundario" onclick="fecharModalResgate()">Cancelar</button>
+                <button type="button" id="botao-confirmar-resgate" class="botao-primario">Confirmar resgate</button>
             </div>
         </div>
     </div>
@@ -406,12 +617,14 @@
     <!-- ===== MODAL: COMPROVANTE DE RESGATE (US03) ===== -->
     <div id="modal-comprovante" class="fundo-modal oculto">
         <div class="cartao-modal cartao-comprovante">
-            <div class="icone-sucesso">🎉</div>
-            <h3>Resgate Confirmado!</h3>
+            <div class="icone-sucesso">
+                <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-check-circle"></use></svg>
+            </div>
+            <h3>Resgate confirmado</h3>
             <p id="descricao-comprovante">Apresente o código abaixo na loja parceira:</p>
             <div id="codigo-comprovante" class="caixa-codigo">MANDABAA-XXXX</div>
             <div id="pontos-descontados-comprovante" class="pontos-comprovante"></div>
-            <button class="botao-primario" onclick="fecharModalComprovante()">✅ Fechar e Atualizar</button>
+            <button type="button" class="botao-primario" onclick="fecharModalComprovante()">Fechar e atualizar</button>
         </div>
     </div>
 
