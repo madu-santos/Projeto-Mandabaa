@@ -144,14 +144,14 @@ function criarCartaoDoPonto(ponto) {
     }[ponto.statusFuncionamento];
     selos.appendChild(elemento('span', `selo ${status[1]}`, status[0]));
     selos.appendChild(ponto.verificado
-        ? elemento('span', 'selo selo-cashback', `✔ Verificado em ${formatarData(ponto.dataVerificacao)}`)
+        ? elemento('span', 'selo selo-verificado', `Verificado em ${formatarData(ponto.dataVerificacao)}`)
         : elemento('span', 'selo selo-expirado', 'Não verificado'));
     if (ponto.dadosDesatualizados) {
         selos.appendChild(elemento('span', 'selo selo-pendente', 'Dados desatualizados'));
     }
     cartao.appendChild(selos);
 
-    const local = [ponto.endereco, ponto.bairro, ponto.cidade, ponto.cep].filter(Boolean).join(' • ');
+    const local = [ponto.endereco, ponto.bairro, ponto.cidade, ponto.cep].filter(Boolean).join(' · ');
     cartao.appendChild(linhaDeDado('Endereço', local));
     cartao.appendChild(linhaDeDado('Horário', ponto.horarioFuncionamento));
     cartao.appendChild(linhaDeDado('Recebimento', ponto.condicoesRecebimento));
@@ -161,28 +161,46 @@ function criarCartaoDoPonto(ponto) {
         ponto.dataAtualizacao ? formatarData(ponto.dataAtualizacao) : 'Indisponível'));
 
     const acoesPonto = elemento('div', 'ponto-acoes');
-    const rota = elemento('a', 'botao-rota', '🧭 Como chegar');
+    const rota = elemento('a', 'botao-rota');
+    rota.appendChild(criarIconeSvg('compass', 'icone-verde icone-inline'));
+    rota.appendChild(document.createTextNode(' Como chegar'));
     rota.href = ponto.linkRota;
     rota.target = '_blank';
     rota.rel = 'noopener noreferrer';
     acoesPonto.appendChild(rota);
 
-    const rotuloAbrir = ponto.verificado
-        ? '🛡️ Ver detalhes da verificação (US08) ▾'
-        : 'ℹ️ Ver situação cadastral (US08) ▾';
-    const rotuloFechar = ponto.verificado
-        ? '🛡️ Ocultar detalhes da verificação (US08) ▴'
-        : 'ℹ️ Ocultar situação cadastral (US08) ▴';
+    const textoAbrir = ponto.verificado
+        ? 'Ver detalhes da verificação (US08)'
+        : 'Ver situação cadastral (US08)';
+    const textoFechar = ponto.verificado
+        ? 'Ocultar detalhes da verificação (US08)'
+        : 'Ocultar situação cadastral (US08)';
 
-    const botaoDetalhes = elemento('button', 'botao-detalhes-us08', rotuloAbrir);
+    const preencherBotaoDetalhes = (botao, aberto) => {
+        botao.replaceChildren(
+            criarIconeSvg(ponto.verificado ? 'shield-check' : 'info-circle', 'icone-inline'),
+            document.createTextNode(` ${aberto ? textoFechar : textoAbrir} `),
+            criarIconeSvg(aberto ? 'chevron-up' : 'chevron-down', 'icone-inline icone-chevron')
+        );
+    };
+
+    const botaoDetalhes = elemento('button', 'botao-detalhes-us08');
     botaoDetalhes.type = 'button';
     botaoDetalhes.setAttribute('aria-expanded', 'false');
+    preencherBotaoDetalhes(botaoDetalhes, false);
     acoesPonto.appendChild(botaoDetalhes);
     cartao.appendChild(acoesPonto);
 
     // US08: Informações detalhadas de verificação do ponto (expansível ao clicar no nome ou botão)
     const blocoVerif = elemento('div', `bloco-verificacao oculto ${ponto.verificado && !ponto.dadosDesatualizados ? '' : 'alerta'}`);
-    const tituloVerif = elemento('h4', '', ponto.verificado ? '🛡️ Auditoria e Verificação Técnica (US08)' : 'ℹ️ Situação Cadastral (US08)');
+    const tituloVerif = elemento('h4', 'titulo-com-icone');
+    tituloVerif.appendChild(criarIconeSvg(
+        ponto.verificado ? 'shield-check' : 'info-circle',
+        ponto.verificado ? 'icone-verde icone-inline' : 'icone-alerta icone-inline'
+    ));
+    tituloVerif.appendChild(document.createTextNode(
+        ponto.verificado ? ' Auditoria e Verificação Técnica (US08)' : ' Situação Cadastral (US08)'
+    ));
     blocoVerif.appendChild(tituloVerif);
 
     if (ponto.significadoVerificacao) {
@@ -201,7 +219,7 @@ function criarCartaoDoPonto(ponto) {
 
     const alternarDetalhes = () => {
         const abriu = !blocoVerif.classList.toggle('oculto');
-        botaoDetalhes.textContent = abriu ? rotuloFechar : rotuloAbrir;
+        preencherBotaoDetalhes(botaoDetalhes, abriu);
         botaoDetalhes.setAttribute('aria-expanded', String(abriu));
         botaoTitulo.setAttribute('aria-expanded', String(abriu));
         cartao.classList.toggle('cartao-ponto-aberto', abriu);
