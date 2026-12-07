@@ -24,5 +24,6 @@ public class ItemResgateDTO {
     private String formaRecebimento;
     private Integer pontosDescontados;
     private BigDecimal valorCashback;
+    private BigDecimal percentualCashback;
     private LocalDateTime criadoEm;
 }

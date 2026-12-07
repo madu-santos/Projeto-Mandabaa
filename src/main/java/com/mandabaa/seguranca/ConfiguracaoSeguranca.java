@@ -74,6 +74,10 @@ public class ConfiguracaoSeguranca {
                         ).permitAll()
 
                         // 5. Rotas administrativas / gestão de ofertas, portal da empresa e confirmação de resgates/cashback (Perfil EMPRESA)
+                        // A rota antiga de ofertas não identifica o dono: escrita bloqueada (a tela usa /api/empresa/ofertas)
+                        .requestMatchers(HttpMethod.POST, "/api/empresas/*/ofertas/**").denyAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/empresas/*/ofertas/**").denyAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/empresas/*/ofertas/**").denyAll()
                         .requestMatchers("/api/empresas/**").hasRole("EMPRESA")
                         .requestMatchers("/api/empresa/**").hasRole("EMPRESA")
                         .requestMatchers(HttpMethod.GET, "/api/resgates/cashback/**").hasRole("EMPRESA")

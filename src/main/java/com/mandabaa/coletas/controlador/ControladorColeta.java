@@ -27,13 +27,15 @@ public class ControladorColeta {
 
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<HistoricoColetasDTO> consultarHistorico(@PathVariable Long usuarioId) {
-        HistoricoColetasDTO historico = servicoColeta.consultarHistorico(usuarioId);
+        com.mandabaa.seguranca.ContextoSeguranca.exigirProprioUsuario(usuarioId);
+        HistoricoColetasDTO historico =servicoColeta.consultarHistorico(usuarioId);
         return ResponseEntity.ok(historico);
     }
 
     @PostMapping
     public ResponseEntity<ColetaDTO> registrarEntrega(@RequestBody SolicitacaoColetaDTO solicitacao) {
-        ColetaDTO coletaSalva = servicoColeta.registrarEntregaValidada(
+        com.mandabaa.seguranca.ContextoSeguranca.exigirProprioUsuario(solicitacao.getUsuarioId());
+        ColetaDTO coletaSalva =servicoColeta.registrarEntregaValidada(
                 solicitacao.getUsuarioId(),
                 solicitacao.getPontoColeta(),
                 solicitacao.getPesoKg(),

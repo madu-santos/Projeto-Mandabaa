@@ -36,6 +36,10 @@ INSERT INTO oferta (id, parceiro, titulo, descricao, condicoes, tipo, valor_cash
 VALUES (30, 'EcoLuz Solar', 'Desconto na Conta de Energia', 'Desconto especial na tarifa de energia sustentável.', 'Oferta temporariamente esgotada.', 'CUPOM', NULL, 1500, 0, '2026-12-31', true)
 ON CONFLICT (id) DO NOTHING;
 
+-- Dono de cada oferta no Portal B2B (1 = Supermercado Verde, 3 = EcoLuz Solar)
+UPDATE oferta SET empresa_portal_id = 1 WHERE id IN (10, 20);
+UPDATE oferta SET empresa_portal_id = 3 WHERE id = 30;
+
 -- Empresas parceiras de demonstração (US04 / Portal B2B / ESG) - senha padrão: 123456 (BCrypt)
 INSERT INTO empresa (id, nome_fantasia, razao_social, cnpj, email, senha, ramo_atuacao, descricao, criado_em)
 VALUES (1, 'Supermercado Verde', 'Rede Supermercado Verde Ltda', '12345678000199', 'verde@empresa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', 'Supermercado e Alimentos', 'Rede de supermercados comprometida com a redução de resíduos plásticos.', '2026-01-10')

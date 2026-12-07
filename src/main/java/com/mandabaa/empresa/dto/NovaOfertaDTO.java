@@ -25,4 +25,7 @@ public class NovaOfertaDTO {
     private Integer custoPontos;
     private Integer estoque;
     private LocalDate validade;
+    private BigDecimal percentualCashback;
+    private Boolean promocional;
+    private LocalDate inicioValidade;
 }

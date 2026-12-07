@@ -71,9 +71,18 @@ public class ControladorEmpresa {
         return ResponseEntity.ok(servicoEmpresa.listarOfertasPorEmpresa(idEfetivo));
     }
 
+    @org.springframework.web.bind.annotation.PatchMapping("/api/empresa/ofertas/{ofertaId}/ativacao")
+    public ResponseEntity<Oferta> alterarAtivacao(
+            @org.springframework.web.bind.annotation.PathVariable Long ofertaId, @RequestParam boolean ativa) {
+        Long empresaId = ContextoSeguranca.getUsuarioIdAutenticado().orElse(null);
+        return ResponseEntity.ok(servicoEmpresa.alterarAtivacao(empresaId, ofertaId, ativa));
+    }
+
     @PostMapping("/api/empresa/cupons/validar")
     public ResponseEntity<RespostaValidacaoCupomDTO> validarCupom(@RequestBody ValidacaoCupomDTO dto) {
-        RespostaValidacaoCupomDTO resposta = servicoEmpresa.validarCupom(dto);
+        RespostaValidacaoCupomDTO resposta = ContextoSeguranca.getUsuarioIdAutenticado()
+                .map(empresaId -> servicoEmpresa.validarCupom(dto, empresaId))
+                .orElseGet(() -> servicoEmpresa.validarCupom(dto));
         return ResponseEntity.ok(resposta);
     }
 

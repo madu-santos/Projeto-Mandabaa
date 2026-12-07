@@ -13,6 +13,7 @@ import com.mandabaa.parceiros.repositorio.RepositorioOferta;
 import com.mandabaa.usuarios.entidade.Usuario;
 import com.mandabaa.usuarios.repositorio.RepositorioUsuario;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -95,6 +96,26 @@ public class ServicoResgate {
                 .stream()
                 .map(this::converterParaDTO)
                 .toList();
+    }
+
+    /** Cashbacks pendentes apenas das ofertas da empresa informada. */
+    @Transactional(readOnly = true)
+    public List<ItemResgateDTO> listarCashbacksPendentes(Long empresaId) {
+        return repositorioResgate.findByTipoAndSituacaoOrderByCriadoEmDesc(TIPO_CASHBACK, SITUACAO_PAGAMENTO_PENDENTE)
+                .stream()
+                .filter(resgate -> empresaId.equals(resgate.getOferta().getEmpresaPortalId()))
+                .map(this::converterParaDTO)
+                .toList();
+    }
+
+    /** Recusa a operação quando o resgate é de uma oferta de outra empresa. */
+    @Transactional(readOnly = true)
+    public void exigirOfertaDaEmpresa(Long resgateId, Long empresaId) {
+        Resgate resgate = repositorioResgate.findById(resgateId)
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Resgate não encontrado: " + resgateId));
+        if (!empresaId.equals(resgate.getOferta().getEmpresaPortalId())) {
+            throw new AccessDeniedException("Resgate de outra empresa.");
+        }
     }
 
     /** Atualiza a situação de um cupom (UTILIZADO / EXPIRADO) ou solicitação de cashback (PAGAMENTO_CONFIRMADO). */
@@ -214,6 +235,9 @@ public class ServicoResgate {
         if (oferta.getValidade() != null && oferta.getValidade().isBefore(LocalDate.now())) {
             throw new OfertaIndisponivelExcecao("Esta oferta está vencida.");
         }
+        if (oferta.getInicioValidade() != null && oferta.getInicioValidade().isAfter(LocalDate.now())) {
+            throw new OfertaIndisponivelExcecao("Esta promoção ainda não começou.");
+        }
         if (oferta.getCustoPontos() == null || oferta.getCustoPontos() <= 0) {
             throw new OfertaIndisponivelExcecao("O custo da oferta está inválido.");
         }
@@ -273,6 +297,10 @@ public class ServicoResgate {
         if (normalizarTipo(tipo).equals(TIPO_CUPOM)) {
             return "Resgate realizado com sucesso! Seu cupom está disponível. Saldo: " + novoSaldo + " pontos.";
         }
+        if (oferta.getValorCashback() == null && oferta.getPercentualCashback() != null) {
+            return "Cashback de " + oferta.getPercentualCashback().stripTrailingZeros().toPlainString()
+                    + "% solicitado! O pagamento via PIX está pendente de confirmação. Saldo: " + novoSaldo + " pontos.";
+        }
         BigDecimal valor = oferta.getValorCashback() != null
                 ? oferta.getValorCashback()
                 : calcularValorCashbackEmReais(oferta.getCustoPontos());
@@ -282,10 +310,16 @@ public class ServicoResgate {
 
     private ItemResgateDTO converterParaDTO(Resgate resgate) {
         BigDecimal valorCashback = null;
+        BigDecimal percentualCashback = null;
         if (TIPO_CASHBACK.equalsIgnoreCase(resgate.getTipo())) {
-            valorCashback = (resgate.getOferta() != null && resgate.getOferta().getValorCashback() != null)
-                    ? resgate.getOferta().getValorCashback()
-                    : calcularValorCashbackEmReais(resgate.getPontosDescontados());
+            Oferta oferta = resgate.getOferta();
+            if (oferta.getValorCashback() != null) {
+                valorCashback = oferta.getValorCashback();
+            } else if (oferta.getPercentualCashback() != null) {
+                percentualCashback = oferta.getPercentualCashback();
+            } else {
+                valorCashback = calcularValorCashbackEmReais(resgate.getPontosDescontados());
+            }
         }
 
         return ItemResgateDTO.builder()
@@ -298,6 +332,7 @@ public class ServicoResgate {
                 .formaRecebimento(resgate.getFormaRecebimento())
                 .pontosDescontados(resgate.getPontosDescontados())
                 .valorCashback(valorCashback)
+                .percentualCashback(percentualCashback)
                 .criadoEm(resgate.getCriadoEm())
                 .build();
     }

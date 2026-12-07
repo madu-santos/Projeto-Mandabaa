@@ -22,7 +22,8 @@ public class ControladorCarteira {
 
     @GetMapping("/{usuarioId}")
     public ResponseEntity<CarteiraDTO> consultarCarteira(@PathVariable Long usuarioId) {
-        CarteiraDTO carteira = servicoCarteira.consultarCarteira(usuarioId);
+        com.mandabaa.seguranca.ContextoSeguranca.exigirProprioUsuario(usuarioId);
+        CarteiraDTO carteira =servicoCarteira.consultarCarteira(usuarioId);
         return ResponseEntity.ok(carteira);
     }
 }
