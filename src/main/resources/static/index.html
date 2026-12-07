@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="estilo.css">
     <link rel="stylesheet" href="pontos.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="distribuicao.css">
 </head>
 <body>
 
@@ -23,28 +24,28 @@
         <!-- Navegação para quando o usuário ESTÁ logado -->
         <nav id="nav-logado" class="nav-abas oculto">
             <button class="botao-aba ativa" onclick="mostrarAba('carteira')">
-                <span class="icone-aba">💚</span>
+                <span class="icone-aba"></span>
                 <span>Minha Carteira</span>
             </button>
             <button class="botao-aba" onclick="mostrarAba('beneficios')">
-                <span class="icone-aba">🎁</span>
+                <span class="icone-aba"></span>
                 <span>Benefícios</span>
             </button>
             <button class="botao-aba" onclick="mostrarAba('resgates')">
-                <span class="icone-aba">📋</span>
+                <span class="icone-aba"></span>
                 <span>Meus Resgates</span>
             </button>
             <button class="botao-aba" onclick="mostrarAba('empresas')">
-                <span class="icone-aba">🏢</span>
+                <span class="icone-aba"></span>
                 <span>Empresas Parceiras</span>
             </button>
         </nav>
 
         <!-- Área de Perfil / Ações de Sessão -->
         <div class="area-usuario-header">
-            <button type="button" class="botao-link-header" onclick="mostrarPontos()">📍 Pontos de Coleta</button>
+            <button type="button" class="botao-link-header" onclick="mostrarPontos()">Pontos de Coleta</button>
             <a href="empresa.html" class="botao-link-header" style="text-decoration: none;" title="Acessar o Painel B2B para Empresas e Recicladoras">
-                🏢 Sou Empresa
+                Sou Empresa
             </a>
             <!-- Quando DESLOGADO -->
             <div id="acoes-deslogado" class="acoes-auth-header">
@@ -55,10 +56,10 @@
             <!-- Quando LOGADO -->
             <div id="acoes-logado" class="perfil-logado-header oculto">
                 <div class="chip-usuario">
-                    <span class="avatar-icone">🌱</span>
+                    <span class="avatar-icone"></span>
                     <span id="header-nome-usuario" class="nome-usuario-header">Usuário</span>
                 </div>
-                <button class="botao-sair-header" onclick="fazerLogout()" title="Sair da conta">Sair 🚪</button>
+                <button class="botao-sair-header" onclick="fazerLogout()" title="Sair da conta">Sair </button>
             </div>
         </div>
     </header>
@@ -80,7 +81,7 @@
                         </p>
                         <div class="hero-acoes">
                             <button class="botao-primario botao-hero" onclick="mostrarVisaoVisitante('cadastro')">
-                                🚀 Começar a Reciclar Agora
+                                Começar a Reciclar Agora
                             </button>
                             <button class="botao-secundario botao-hero" onclick="mostrarVisaoVisitante('login')">
                                 Já tenho conta • Entrar
@@ -90,7 +91,7 @@
 
                     <div class="hero-card-impacto">
                         <div class="card-cotacao-pet">
-                            <div class="cotacao-icone">⚖️</div>
+                            <div class="cotacao-icone"></div>
                             <h3>Regra de Recompensas</h3>
                             <div class="cotacao-destaque">
                                 <span class="cotacao-peso">1 kg de PET</span>
@@ -99,7 +100,7 @@
                             </div>
                             <p class="cotacao-equivalente">100 pontos = R$ 2,00 em descontos ou cashback</p>
                             <div class="dica-demo">
-                                <strong>💡 Contas para teste rápido:</strong>
+                                <strong>Contas para teste rápido:</strong>
                                 <ul>
                                     <li><code>alex@mandabaa.com</code> (1.250 pontos)</li>
                                     <li><code>maria@mandabaa.com</code> (0 pontos)</li>
@@ -115,7 +116,7 @@
             <div id="visao-login" class="visao-visitante oculto">
                 <div class="card-formulario-auth">
                     <div class="auth-cabecalho">
-                        <div class="auth-icone">🔐</div>
+                        <div class="auth-icone"></div>
                         <h2>Acesse sua Conta</h2>
                         <p>Entre para consultar seu saldo de pontos e resgatar benefícios.</p>
                     </div>
@@ -145,7 +146,7 @@
             <div id="visao-cadastro" class="visao-visitante oculto">
                 <div class="card-formulario-auth">
                     <div class="auth-cabecalho">
-                        <div class="auth-icone">🌱</div>
+                        <div class="auth-icone"></div>
                         <h2>Crie sua Conta de Reciclador</h2>
                         <p>Comece a pontuar com a entrega de garrafas PET.</p>
                     </div>
@@ -192,7 +193,7 @@
                 <div class="cartao-carteira">
                     <div class="carteira-topo">
                         <span class="carteira-label">Saldo Disponível</span>
-                        <span id="carteira-usuario-chip" class="carteira-usuario">👤 Usuário</span>
+                        <span id="carteira-usuario-chip" class="carteira-usuario">Usuário</span>
                     </div>
                     <div class="saldo-destaque">
                         <span id="saldo-pontos" class="pontos">0</span>
@@ -202,16 +203,16 @@
                         Equivalente a <strong id="saldo-reais">R$ 0,00</strong>
                     </div>
                     <div class="regra-pill">
-                        <span>🌿</span>
+                        <span></span>
                         <span id="regra-calculo">1 kg de PET = 50 pontos &nbsp;•&nbsp; 100 pontos = R$ 2,00</span>
                     </div>
                     <div id="aviso-sem-saldo" class="aviso-sem-saldo oculto">
-                        <span class="aviso-icone">🌱</span>
+                        <span class="aviso-icone"></span>
                         <span>Você ainda não tem pontos. Entregue garrafas PET em um ponto de coleta para começar!</span>
-                        <button type="button" class="botao-registrar" onclick="mostrarPontos()">📍 Buscar pontos de coleta</button>
+                        <button type="button" class="botao-registrar" onclick="mostrarPontos()">Buscar pontos de coleta</button>
                     </div>
                     <button class="botao-primario botao-carteira" onclick="mostrarAba('beneficios')">
-                        🎁 Ver Benefícios Disponíveis
+                        Ver Benefícios Disponíveis
                     </button>
                 </div>
 
@@ -219,14 +220,14 @@
                 <div class="bloco-historico">
                     <div class="cabecalho-historico">
                         <div>
-                            <h2>♻️ Histórico de Coletas</h2>
+                            <h2>Histórico de Coletas</h2>
                             <p>Total de PET entregue por você: <strong id="total-pet-kg" class="destaque-verde">0,0 kg</strong></p>
                         </div>
                         <button class="botao-registrar" onclick="abrirModalColeta()">+ Registrar Entrega</button>
                     </div>
                     <div id="lista-coletas" class="lista-registros">
                         <div class="estado-vazio">
-                            <span>🌿</span>
+                            <span></span>
                             <p>Nenhuma coleta registrada para este usuário ainda.</p>
                         </div>
                     </div>
@@ -236,12 +237,12 @@
             <!-- Aba 2: Benefícios (US03) -->
             <section id="aba-beneficios" class="aba-conteudo">
                 <div class="cabecalho-secao">
-                    <h2>🎁 Benefícios Disponíveis</h2>
+                    <h2>Benefícios Disponíveis</h2>
                     <p>Seu saldo atual: <strong id="saldo-area-beneficios" class="destaque-verde">0 pontos</strong> — troque por descontos ou cashback.</p>
                 </div>
                 <div id="grade-ofertas" class="grade-cartoes">
                     <div class="estado-vazio">
-                        <span>⏳</span>
+                        <span></span>
                         <p>Carregando ofertas...</p>
                     </div>
                 </div>
@@ -250,12 +251,12 @@
             <!-- Aba 3: Meus Resgates (US03) -->
             <section id="aba-resgates" class="aba-conteudo">
                 <div class="cabecalho-secao">
-                    <h2>📋 Meus Benefícios Resgatados</h2>
+                    <h2>Meus Benefícios Resgatados</h2>
                     <p>Consulte seus cupons e acompanhe suas solicitações de cashback.</p>
                 </div>
                 <div id="lista-resgates" class="lista-registros">
                     <div class="estado-vazio">
-                        <span>🎟️</span>
+                        <span></span>
                         <p>Você ainda não resgatou nenhum benefício nesta conta.</p>
                     </div>
                 </div>
@@ -264,12 +265,12 @@
             <!-- Aba 4: Empresas Parceiras -->
             <section id="aba-empresas" class="aba-conteudo">
                 <div class="cabecalho-secao">
-                    <h2>🏢 Empresas Parceiras da Iniciativa</h2>
+                    <h2>Empresas Parceiras da Iniciativa</h2>
                     <p>Conheça as empresas e recicladoras que apoiam a logística reversa do PET e financiam benefícios para a comunidade.</p>
                 </div>
                 <div id="grade-empresas" class="grade-cartoes">
                     <div class="estado-vazio">
-                        <span>⏳</span>
+                        <span></span>
                         <p>Carregando empresas parceiras...</p>
                     </div>
                 </div>
@@ -280,12 +281,12 @@
         <!-- ============================================================== -->
         <section id="secao-pontos" class="oculto">
             <div class="cabecalho-secao">
-                <h2>📍 Pontos de Coleta</h2>
+                <h2>Pontos de Coleta</h2>
                 <p>Encontre onde entregar suas garrafas PET. Dados de demonstração fictícios.</p>
             </div>
             <div class="painel-busca">
                 <div class="acoes-localizacao">
-                    <button type="button" class="botao-primario" onclick="usarMinhaLocalizacao()">📡 Usar minha localização</button>
+                    <button type="button" class="botao-primario" onclick="usarMinhaLocalizacao()">Usar minha localização</button>
                     <button type="button" class="link-acao-auth" onclick="usarLocalizacaoDeExemplo()">Usar localização de exemplo (Rio Tinto)</button>
                 </div>
                 <form class="form-busca-pontos" onsubmit="pesquisarPorLocalidade(event)">
@@ -305,19 +306,19 @@
     <!-- ===== MODAL: REGISTRAR COLETA (US01) ===== -->
     <div id="modal-coleta" class="fundo-modal oculto">
         <div class="cartao-modal">
-            <div class="modal-icone">♻️</div>
+            <div class="modal-icone"></div>
             <h3>Registrar Nova Entrega</h3>
             <p>Informe os dados da entrega validada pelo ponto de coleta.</p>
             <div class="campo-formulario">
-                <label for="input-ponto-coleta">📍 Ponto de Coleta</label>
+                <label for="input-ponto-coleta">Ponto de Coleta</label>
                 <input id="input-ponto-coleta" type="text" placeholder="Ex.: Cooperativa Verde">
             </div>
             <div class="campo-formulario">
-                <label for="input-peso-kg">⚖️ Peso entregue (kg)</label>
+                <label for="input-peso-kg">Peso entregue (kg)</label>
                 <input id="input-peso-kg" type="number" step="0.1" min="0.1" max="100" placeholder="Ex.: 2.5">
             </div>
             <div class="campo-formulario">
-                <label for="input-bonus">🌟 Pontos de Bônus (opcional)</label>
+                <label for="input-bonus">Pontos de Bônus (opcional)</label>
                 <input id="input-bonus" type="number" min="0" max="500" placeholder="0">
             </div>
             <div class="acoes-modal">
@@ -330,11 +331,11 @@
     <!-- ===== MODAL: CONFIRMAR RESGATE (US03) ===== -->
     <div id="modal-resgate" class="fundo-modal oculto">
         <div class="cartao-modal">
-            <div class="modal-icone">🎁</div>
+            <div class="modal-icone"></div>
             <h3>Confirmar Resgate</h3>
             <p id="texto-modal-resgate">Deseja resgatar esta oferta?</p>
             <div id="campo-pix-container" class="campo-formulario oculto">
-                <label for="input-chave-pix">🔑 Chave PIX para recebimento</label>
+                <label for="input-chave-pix">Chave PIX para recebimento</label>
                 <input id="input-chave-pix" type="text" placeholder="Ex.: seuemail@exemplo.com">
             </div>
             <div class="acoes-modal">
@@ -347,12 +348,12 @@
     <!-- ===== MODAL: COMPROVANTE DE RESGATE (US03) ===== -->
     <div id="modal-comprovante" class="fundo-modal oculto">
         <div class="cartao-modal cartao-comprovante">
-            <div class="icone-sucesso">🎉</div>
+            <div class="icone-sucesso"></div>
             <h3>Resgate Confirmado!</h3>
             <p id="descricao-comprovante">Apresente o código abaixo na loja parceira:</p>
             <div id="codigo-comprovante" class="caixa-codigo">MANDABAA-XXXX</div>
             <div id="pontos-descontados-comprovante" class="pontos-comprovante"></div>
-            <button class="botao-primario" onclick="fecharModalComprovante()">✅ Fechar e Atualizar</button>
+            <button class="botao-primario" onclick="fecharModalComprovante()">Fechar e Atualizar</button>
         </div>
     </div>
 

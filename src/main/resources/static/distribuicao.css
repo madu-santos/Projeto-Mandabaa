@@ -1,0 +1,90 @@
+/* Desenho das telas: usa as cores de estilo.css */
+
+.icone-aba, .avatar-icone, .modal-icone, .auth-icone, .cotacao-icone, .aviso-icone, .estado-vazio > span { display: none !important; }
+
+body { background: #f3f7f5; }
+
+/* ---------- Cabeçalho ---------- */
+.barra-navegacao { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: 0.7rem max(1rem, calc((100% - 1000px) / 2)); border-bottom: 1px solid #e3ebe7; box-shadow: none; }
+.barra-navegacao button, .barra-navegacao a, .marca-nome { white-space: nowrap; }
+.marca-slogan { display: none; }
+.logo-circulo { width: 40px; height: 40px; font-size: 1.25rem; box-shadow: none; }
+.marca-nome { font-size: 1.25rem; }
+.area-usuario-header { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.25rem; }
+.area-usuario-header .botao-link-header, .area-usuario-header a { font-size: 0.85rem; padding: 0.4rem 0.7rem; }
+.chip-usuario { padding: 0.3rem 0.7rem; font-size: 0.82rem; }
+.botao-sair-header { border: 0; }
+.nav-abas { border: 0; background: transparent; padding: 0; gap: 0.25rem; }
+.botao-aba { border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem; }
+.botao-aba.ativa { background: var(--verde-pastel); color: var(--verde-escuro); box-shadow: none; }
+@media (max-width: 1180px) {
+    .barra-navegacao nav { order: 3; width: 100%; justify-content: center; border-top: 1px solid #eef3f0; padding-top: 0.5rem; }
+}
+
+.conteudo-principal { max-width: 1040px; margin: 1.75rem auto 3rem; }
+
+/* ---------- Carteira ---------- */
+#aba-carteira .cartao-carteira {
+    max-width: none; margin: 0 0 1.5rem; padding: 1.75rem 2rem; border-radius: 20px;
+    background: linear-gradient(120deg, #1b4332 0%, #2d6a4f 60%, #40916c 100%);
+    box-shadow: 0 12px 28px rgba(27, 67, 50, .18);
+    display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; align-items: center;
+}
+#aba-carteira .cartao-carteira::after { display: none; }
+#aba-carteira .cartao-carteira > * { grid-column: 1; }
+#aba-carteira .carteira-topo { justify-content: flex-start; gap: 0.75rem; margin-bottom: 0.5rem; }
+#aba-carteira .saldo-destaque { margin-bottom: 0; }
+#aba-carteira .equivalente-reais { margin-bottom: 0.75rem; }
+#aba-carteira .regra-pill { margin: 0; justify-self: start; }
+#aba-carteira .aviso-sem-saldo { margin: 0.75rem 0 0; }
+#aba-carteira .botao-carteira { grid-column: 2; grid-row: 1 / span 4; width: auto; padding: 0.85rem 1.4rem; border-radius: 10px; }
+
+#aba-carteira .bloco-historico { max-width: none; background: #fff; border: 1px solid #e3ebe7; border-radius: 16px; padding: 1.25rem 1.5rem 0.5rem; }
+#aba-carteira .cabecalho-historico { padding-bottom: 1rem; border-bottom: 1px solid #eef3f0; margin-bottom: 0; }
+#lista-coletas { gap: 0; }
+#lista-coletas .linha-registro { border: 0; border-bottom: 1px solid #eef3f0; border-radius: 0; box-shadow: none; padding: 1rem 0; transform: none; }
+#lista-coletas .linha-registro:last-child { border-bottom: 0; }
+#lista-coletas .linha-registro .info { position: relative; padding-left: 1.4rem; }
+#lista-coletas .linha-registro .info::before { content: ''; position: absolute; left: 0; top: 0.45rem; width: 10px; height: 10px; border-radius: 50%; background: var(--verde-claro); }
+
+/* ---------- Demais listas e cartões ---------- */
+.grade-cartoes { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+.cartao-item, .linha-registro, .cartao-ponto, .painel-busca { border: 1px solid #e3ebe7; }
+@media (min-width: 900px) {
+    #lista-pontos { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 680px) {
+    #aba-carteira .cartao-carteira { grid-template-columns: 1fr; padding: 1.5rem; }
+    #aba-carteira .botao-carteira { grid-column: 1; grid-row: auto; width: 100%; margin-top: 1rem; }
+    .botao-aba span:last-child { display: inline; font-size: 0.8rem; }
+    .botao-aba { padding: 0.45rem 0.6rem; }
+    .barra-navegacao nav { flex-wrap: wrap; }
+}
+
+/* ---------- Emojis (poucos e com propósito) ---------- */
+#aba-carteira .botao-carteira::before { content: '🎁  '; }
+#aba-carteira .regra-pill::before { content: '💡'; }
+#aba-carteira .cabecalho-historico h2::before { content: '🌿 '; }
+#lista-coletas .linha-registro .info { padding-left: 3rem; }
+#lista-coletas .linha-registro .info::before { content: '♻️'; top: 0.2rem; width: 2.2rem; height: 2.2rem; display: flex; align-items: center; justify-content: center; background: var(--verde-pastel); font-size: 1.1rem; }
+.hero-card-impacto h3::before { content: '🏆 '; }
+
+/* ---------- Cabeçalho final: marca e conta em cima, abas embaixo (em qualquer largura) ---------- */
+.barra-navegacao { padding-top: 0.7rem; padding-bottom: 0; }
+.barra-navegacao .marca { order: 1; }
+.barra-navegacao .area-usuario-header { order: 2; gap: 0.75rem; }
+.barra-navegacao nav { order: 3; width: 100%; justify-content: flex-start; gap: 1.5rem; margin: 0; padding: 0; border: 0; border-top: 1px solid #eef3f0; border-radius: 0; background: transparent; }
+.barra-navegacao:has(nav.oculto), .barra-navegacao:not(:has(nav)) { padding-bottom: 0.7rem; }
+.barra-navegacao .botao-aba { background: transparent; border-radius: 0; padding: 0.75rem 0.1rem; border-bottom: 3px solid transparent; color: var(--texto-suave); }
+.barra-navegacao .botao-aba.ativa { background: transparent; color: var(--verde-escuro); border-bottom-color: var(--verde-primario); }
+.barra-navegacao .botao-aba:hover { background: transparent; color: var(--verde-primario); }
+
+/* ---------- Tabelas do portal da empresa: todas as colunas visíveis ---------- */
+.tabela-container { overflow-x: auto; }
+.tabela-dados th, .tabela-dados td { padding: 0.75rem 0.6rem; font-size: 0.85rem; }
+.tabela-dados th { font-size: 0.72rem; text-transform: uppercase; color: var(--texto-suave); }
+#aba-ofertas .tabela-dados td:first-child { min-width: 190px; }
+#aba-ofertas .cabecalho-historico .botao-primario { white-space: nowrap; }
+@media (max-width: 900px) { #aba-ofertas .tabela-dados th:nth-child(4), #aba-ofertas .tabela-dados td:nth-child(4) { display: none; } }
