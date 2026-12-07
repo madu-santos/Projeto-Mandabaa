@@ -4,6 +4,7 @@ import com.mandabaa.carteira.dto.ItemResgateDTO;
 import com.mandabaa.carteira.dto.RespostaResgateDTO;
 import com.mandabaa.carteira.dto.SolicitacaoResgateDTO;
 import com.mandabaa.carteira.servico.ServicoResgate;
+import com.mandabaa.seguranca.ContextoSeguranca;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,36 +32,49 @@ public class ControladorResgate {
 
     @PostMapping
     public ResponseEntity<RespostaResgateDTO> solicitarResgate(@RequestBody SolicitacaoResgateDTO solicitacao) {
+        ContextoSeguranca.exigirProprioUsuario(solicitacao.getUsuarioId());
         RespostaResgateDTO resposta = servicoResgate.realizarResgate(solicitacao);
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<ItemResgateDTO>> listarMeusResgates(@PathVariable Long usuarioId) {
-        List<ItemResgateDTO> resgates = servicoResgate.listarResgatesDoUsuario(usuarioId);
+        ContextoSeguranca.exigirProprioUsuario(usuarioId);
+        List<ItemResgateDTO> resgates =servicoResgate.listarResgatesDoUsuario(usuarioId);
         return ResponseEntity.ok(resgates);
     }
 
     @GetMapping("/cashback/pendentes")
     public ResponseEntity<List<ItemResgateDTO>> listarCashbacksPendentes() {
-        return ResponseEntity.ok(servicoResgate.listarCashbacksPendentes());
+        return ResponseEntity.ok(ContextoSeguranca.getUsuarioIdAutenticado()
+                .map(servicoResgate::listarCashbacksPendentes)
+                .orElseGet(servicoResgate::listarCashbacksPendentes));
+    }
+
+    /** A empresa só pode alterar resgates das próprias ofertas. */
+    private void exigirResgateDaEmpresa(Long resgateId) {
+        ContextoSeguranca.getUsuarioIdAutenticado()
+                .ifPresent(empresaId -> servicoResgate.exigirOfertaDaEmpresa(resgateId, empresaId));
     }
 
     @PatchMapping("/{resgateId}/situacao")
     public ResponseEntity<ItemResgateDTO> atualizarSituacao(
             @PathVariable Long resgateId,
             @RequestBody Map<String, String> corpo) {
+        exigirResgateDaEmpresa(resgateId);
         String situacao = corpo != null ? corpo.get("situacao") : null;
         return ResponseEntity.ok(servicoResgate.atualizarSituacao(resgateId, situacao));
     }
 
     @PatchMapping("/{resgateId}/utilizar")
     public ResponseEntity<ItemResgateDTO> marcarCupomUtilizado(@PathVariable Long resgateId) {
+        exigirResgateDaEmpresa(resgateId);
         return ResponseEntity.ok(servicoResgate.atualizarSituacao(resgateId, ServicoResgate.SITUACAO_UTILIZADO));
     }
 
     @PatchMapping("/{resgateId}/confirmar-pagamento")
     public ResponseEntity<ItemResgateDTO> confirmarPagamentoCashback(@PathVariable Long resgateId) {
+        exigirResgateDaEmpresa(resgateId);
         return ResponseEntity.ok(servicoResgate.atualizarSituacao(resgateId, ServicoResgate.SITUACAO_PAGAMENTO_CONFIRMADO));
     }
 }

@@ -9,9 +9,10 @@ INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
 VALUES (2, 'Maria Souza', 'maria@mandabaa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', '98765432100', 0, 'USUARIO')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
--- Empresa de demonstração para acesso ao painel de gestão de ofertas (Perfil EMPRESA)
+-- Conta antiga de demonstração. Empresas entram pelo Portal B2B (tabela empresa): esta fica como cidadão para não
+-- herdar o acesso da empresa que tiver o mesmo número.
 INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
-VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', NULL, 0, 'EMPRESA')
+VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', NULL, 0, 'USUARIO')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
 -- Coletas validadas (US01)
@@ -35,6 +36,10 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO oferta (id, parceiro, titulo, descricao, condicoes, tipo, valor_cashback, custo_pontos, estoque, validade, ativa)
 VALUES (30, 'EcoLuz Solar', 'Desconto na Conta de Energia', 'Desconto especial na tarifa de energia sustentável.', 'Oferta temporariamente esgotada.', 'CUPOM', NULL, 1500, 0, '2026-12-31', true)
 ON CONFLICT (id) DO NOTHING;
+
+-- Dono de cada oferta no Portal B2B (1 = Supermercado Verde, 3 = EcoLuz Solar)
+UPDATE oferta SET empresa_portal_id = 1 WHERE id IN (10, 20);
+UPDATE oferta SET empresa_portal_id = 3 WHERE id = 30;
 
 -- Empresas parceiras de demonstração (US04 / Portal B2B / ESG) - senha padrão: 123456 (BCrypt)
 INSERT INTO empresa (id, nome_fantasia, razao_social, cnpj, email, senha, ramo_atuacao, descricao, criado_em)

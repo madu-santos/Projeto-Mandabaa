@@ -198,47 +198,42 @@ class EmpresasEOfertasIntegracaoTest {
     }
 
     @Test
-    @DisplayName("Integração US04 - Gestão de ofertas em /api/empresas/{id}/ofertas deve cadastrar, listar e desativar no banco")
-    void deveGerenciarOfertasViaRotasDeParceiros() throws Exception {
-        // Cadastra empresa parceira (POST /api/empresas é público)
-        MvcResult empresaRes = mockMvc.perform(post("/api/empresas")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nome\":\"Farmácia Vida\",\"email\":\"vida@farmacia.com\",\"cnpj\":\"33444555000199\"}"))
-                .andExpect(status().isCreated())
-                .andReturn();
-        long empresaParceiraId = objectMapper.readTree(empresaRes.getResponse().getContentAsString()).get("id").asLong();
-
-        // Obtém token ROLE_EMPRESA via cadastro no portal de empresas
+    @DisplayName("Integração US04 - Rota antiga bloqueada para escrita; ativação feita pela empresa dona no portal")
+    void deveBloquearRotaAntigaEAtivarPeloPortal() throws Exception {
         MvcResult authEmpresa = mockMvc.perform(post("/api/empresa/auth/cadastro")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nomeFantasia\":\"Farmácia Vida\",\"razaoSocial\":\"Farmácia Vida Ltda\",\"cnpj\":\"33444555000199\",\"email\":\"auth@farmacia.com\",\"senha\":\"123456\",\"ramoAtuacao\":\"Saúde\"}"))
+                        .content("{\"nomeFantasia\":\"Farmacia Vida\",\"razaoSocial\":\"Farmacia Vida Ltda\",\"cnpj\":\"33444555000199\",\"email\":\"auth@farmacia.com\",\"senha\":\"123456\"}"))
                 .andExpect(status().isCreated())
                 .andReturn();
         String tokenEmpresa = objectMapper.readTree(authEmpresa.getResponse().getContentAsString()).get("token").asText();
+        String oferta = "{\"titulo\":\"Desconto 20%\",\"descricao\":\"Higiene\",\"tipo\":\"CUPOM\",\"custoPontos\":300,\"estoque\":10,\"validade\":\""
+                + LocalDate.now().plusDays(20) + "\",\"condicoes\":\"No caixa\"}";
 
-        String validade = LocalDate.now().plusDays(20).toString();
-        MvcResult ofertaRes = mockMvc.perform(post("/api/empresas/" + empresaParceiraId + "/ofertas")
-                        .header("Authorization", "Bearer " + tokenEmpresa)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"titulo\":\"Desconto 20%\",\"descricao\":\"Itens de higiene\",\"tipo\":\"DESCONTO\",\"custoPontos\":300,\"estoque\":10,\"validade\":\"" + validade + "\",\"condicoes\":\"Apresentar cupom no caixa\"}"))
+        mockMvc.perform(post("/api/empresas/1/ofertas").header("Authorization", "Bearer " + tokenEmpresa)
+                        .contentType(MediaType.APPLICATION_JSON).content(oferta))
+                .andExpect(status().isForbidden());
+
+        MvcResult criada = mockMvc.perform(post("/api/empresa/ofertas").header("Authorization", "Bearer " + tokenEmpresa)
+                        .contentType(MediaType.APPLICATION_JSON).content(oferta))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.ativa").value(true))
                 .andReturn();
-        long ofertaId = objectMapper.readTree(ofertaRes.getResponse().getContentAsString()).get("id").asLong();
+        long ofertaId = objectMapper.readTree(criada.getResponse().getContentAsString()).get("id").asLong();
 
-        // Listar ofertas da empresa
-        mockMvc.perform(get("/api/empresas/" + empresaParceiraId + "/ofertas")
-                        .header("Authorization", "Bearer " + tokenEmpresa))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)));
-
-        // Desativar oferta e confirmar no banco
-        mockMvc.perform(patch("/api/empresas/" + empresaParceiraId + "/ofertas/" + ofertaId + "/ativacao")
-                        .header("Authorization", "Bearer " + tokenEmpresa)
-                        .param("ativa", "false"))
+        mockMvc.perform(patch("/api/empresa/ofertas/" + ofertaId + "/ativacao")
+                        .header("Authorization", "Bearer " + tokenEmpresa).param("ativa", "false"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ativa").value(false));
 
         assertEquals(false, repositorioOferta.findById(ofertaId).orElseThrow().getAtiva());
+
+        MvcResult outra = mockMvc.perform(post("/api/empresa/auth/cadastro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nomeFantasia\":\"Outra\",\"razaoSocial\":\"Outra Ltda\",\"cnpj\":\"99444555000199\",\"email\":\"outra@x.com\",\"senha\":\"123456\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        mockMvc.perform(patch("/api/empresa/ofertas/" + ofertaId + "/ativacao")
+                        .header("Authorization", "Bearer " + objectMapper.readTree(outra.getResponse().getContentAsString()).get("token").asText())
+                        .param("ativa", "true"))
+                .andExpect(status().isForbidden());
     }
 }

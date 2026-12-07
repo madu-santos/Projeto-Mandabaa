@@ -192,7 +192,7 @@ public class ServicoEmpresa {
 
         return empresas.stream().map(emp -> {
             long totalOfertas = todasOfertas.stream()
-                    .filter(o -> o.getParceiro().equalsIgnoreCase(emp.getNomeFantasia()) && Boolean.TRUE.equals(o.getAtiva()))
+                    .filter(o -> pertenceNosRelatorios(o, emp) && Boolean.TRUE.equals(o.getAtiva()))
                     .count();
 
             // PET viabilizado pela empresa
@@ -225,7 +225,7 @@ public class ServicoEmpresa {
 
         // 1. Busca ofertas daquela empresa
         List<Oferta> ofertasEmpresa = repositorioOferta.findAll().stream()
-                .filter(o -> o.getParceiro().equalsIgnoreCase(nomeEmpresa))
+                .filter(o -> pertenceNosRelatorios(o, empresa))
                 .collect(Collectors.toList());
 
         List<Long> ofertaIds = ofertasEmpresa.stream().map(Oferta::getId).collect(Collectors.toList());
@@ -326,6 +326,8 @@ public class ServicoEmpresa {
             throw new IllegalArgumentException("Estoque inicial deve ser zero ou positivo.");
         }
 
+        validarDetalhesDaOferta(dto);
+
         String nomeParceiro = "Empresa Parceira";
         if (dto.getEmpresaId() != null) {
             Optional<Empresa> emp = repositorioEmpresa.findById(dto.getEmpresaId());
@@ -348,25 +350,84 @@ public class ServicoEmpresa {
                 .valorCashback(dto.getValorCashback())
                 .custoPontos(dto.getCustoPontos())
                 .estoque(dto.getEstoque())
-                .validade(dto.getValidade() != null ? dto.getValidade() : LocalDate.now().plusDays(60))
+                .validade(dto.getValidade())
+                .percentualCashback("CASHBACK".equals(tipo) ? dto.getPercentualCashback() : null)
+                .promocional(Boolean.TRUE.equals(dto.getPromocional()))
+                .inicioValidade(Boolean.TRUE.equals(dto.getPromocional()) ? dto.getInicioValidade() : null)
+                .empresaPortalId(dto.getEmpresaId())
                 .ativa(true)
                 .build();
 
         return repositorioOferta.save(nova);
     }
 
+    /** Ofertas da própria empresa, com a quantidade de benefícios resgatados e utilizados (US04). */
     @Transactional(readOnly = true)
     public List<Oferta> listarOfertasPorEmpresa(Long empresaId) {
-        if (empresaId != null) {
-            Optional<Empresa> emp = repositorioEmpresa.findById(empresaId);
-            if (emp.isPresent()) {
-                String nome = emp.get().getNomeFantasia();
-                return repositorioOferta.findAll().stream()
-                        .filter(o -> o.getParceiro().equalsIgnoreCase(nome))
-                        .collect(Collectors.toList());
+        if (empresaId == null) {
+            return repositorioOferta.findAll();
+        }
+        // As ofertas são carregadas antes: assim vêm como objetos completos, e não como proxies dos resgates.
+        List<Oferta> ofertas = repositorioOferta.findAll().stream()
+                .filter(o -> empresaId.equals(o.getEmpresaPortalId()))
+                .toList();
+        List<Resgate> resgates = repositorioResgate.findAll();
+        return ofertas.stream()
+                .peek(o -> {
+                    List<Resgate> daOferta = resgates.stream()
+                            .filter(r -> r.getOferta().getId().equals(o.getId()))
+                            .toList();
+                    o.setQuantidadeResgatada((long) daOferta.size());
+                    o.setQuantidadeUtilizada(daOferta.stream()
+                            .filter(r -> "UTILIZADO".equalsIgnoreCase(r.getSituacao()))
+                            .count());
+                })
+                .collect(Collectors.toList());
+    }
+
+    /** Ativa ou desativa uma oferta da própria empresa. */
+    @Transactional
+    public Oferta alterarAtivacao(Long empresaId, Long ofertaId, boolean ativa) {
+        Oferta oferta = repositorioOferta.findById(ofertaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Oferta não encontrada: " + ofertaId));
+        if (empresaId == null || !empresaId.equals(oferta.getEmpresaPortalId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Oferta de outra empresa.");
+        }
+        oferta.setAtiva(ativa);
+        return repositorioOferta.save(oferta);
+    }
+
+    /** Campos exigidos pela US04: descrição, validade, cashback com valor ou percentual e período da promoção. */
+    private void validarDetalhesDaOferta(NovaOfertaDTO dto) {
+        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
+            throw new IllegalArgumentException("Descrição da oferta é obrigatória.");
+        }
+        if (dto.getValidade() == null || dto.getValidade().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Informe uma validade a partir de hoje.");
+        }
+        if ("CASHBACK".equalsIgnoreCase(dto.getTipo())) {
+            boolean temValor = dto.getValorCashback() != null && dto.getValorCashback().signum() > 0;
+            boolean temPercentual = dto.getPercentualCashback() != null && dto.getPercentualCashback().signum() > 0
+                    && dto.getPercentualCashback().intValue() <= 100;
+            if (!temValor && !temPercentual) {
+                throw new IllegalArgumentException("Para cashback, informe o valor em reais ou o percentual (até 100%).");
             }
         }
-        return repositorioOferta.findAll();
+        if (Boolean.TRUE.equals(dto.getPromocional())
+                && (dto.getInicioValidade() == null || dto.getInicioValidade().isAfter(dto.getValidade()))) {
+            throw new IllegalArgumentException("Promoção exige uma data de início anterior à validade.");
+        }
+    }
+
+    /**
+     * Usado só em totais e certificados: ofertas sem dono definido (dados antigos) são atribuídas pelo nome.
+     * O controle de acesso nunca usa o nome.
+     */
+    private boolean pertenceNosRelatorios(Oferta oferta, Empresa empresa) {
+        if (oferta.getEmpresaPortalId() != null) {
+            return oferta.getEmpresaPortalId().equals(empresa.getId());
+        }
+        return oferta.getParceiro().equalsIgnoreCase(empresa.getNomeFantasia());
     }
 
     /* ================================================================
@@ -374,6 +435,12 @@ public class ServicoEmpresa {
        ================================================================ */
     @Transactional
     public RespostaValidacaoCupomDTO validarCupom(ValidacaoCupomDTO dto) {
+        return validarCupom(dto, null);
+    }
+
+    /** Dá baixa em um cupom. Com {@code empresaId}, só aceita cupons das ofertas daquela empresa. */
+    @Transactional
+    public RespostaValidacaoCupomDTO validarCupom(ValidacaoCupomDTO dto, Long empresaId) {
         if (dto == null || dto.getCodigoComprovante() == null || dto.getCodigoComprovante().trim().isEmpty()) {
             return RespostaValidacaoCupomDTO.builder()
                     .valido(false)
@@ -394,6 +461,22 @@ public class ServicoEmpresa {
 
         Resgate resgate = resgateOpt.get();
         String situacaoAnterior = resgate.getSituacao();
+
+        if (empresaId != null && !empresaId.equals(resgate.getOferta().getEmpresaPortalId())) {
+            return RespostaValidacaoCupomDTO.builder()
+                    .valido(false)
+                    .codigoComprovante(codigoLimpo)
+                    .mensagem("Este cupom não é de uma oferta da sua empresa.")
+                    .build();
+        }
+
+        if (!"CUPOM".equalsIgnoreCase(resgate.getTipo())) {
+            return RespostaValidacaoCupomDTO.builder()
+                    .valido(false)
+                    .codigoComprovante(codigoLimpo)
+                    .mensagem("Este código é de um cashback. Confirme o pagamento na lista de cashbacks pendentes.")
+                    .build();
+        }
 
         if ("UTILIZADO".equalsIgnoreCase(situacaoAnterior)) {
             return RespostaValidacaoCupomDTO.builder()

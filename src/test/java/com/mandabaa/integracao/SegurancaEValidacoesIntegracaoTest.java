@@ -123,6 +123,7 @@ class SegurancaEValidacoesIntegracaoTest {
                 .andExpect(status().isCreated())
                 .andReturn();
         String token = objectMapper.readTree(cadastro.getResponse().getContentAsString()).get("token").asText();
+        long meuId = objectMapper.readTree(cadastro.getResponse().getContentAsString()).get("usuarioId").asLong();
 
         // Cadastro com e-mail duplicado -> 400
         mockMvc.perform(post("/api/auth/cadastro")
@@ -142,7 +143,7 @@ class SegurancaEValidacoesIntegracaoTest {
         mockMvc.perform(post("/api/coletas")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"usuarioId\":1,\"pontoColeta\":\"Centro\",\"pesoKg\":-5.0,\"bonus\":0}"))
+                        .content("{\"usuarioId\":" + meuId + ",\"pontoColeta\":\"Centro\",\"pesoKg\":-5.0,\"bonus\":0}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value("ERRO"));
 
@@ -150,7 +151,7 @@ class SegurancaEValidacoesIntegracaoTest {
         mockMvc.perform(post("/api/coletas")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"usuarioId\":1,\"pontoColeta\":\"Centro\",\"pesoKg\":\"invalido\"}"))
+                        .content("{\"usuarioId\":" + meuId + ",\"pontoColeta\":\"Centro\",\"pesoKg\":\"invalido\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value("ERRO"));
 

@@ -22,6 +22,8 @@ import java.util.List;
 public class ServicoColeta {
 
     public static final int PONTOS_POR_KG = 50;
+    public static final double PESO_MAXIMO_POR_ENTREGA_KG = 100.0;
+    public static final int BONUS_MAXIMO_POR_ENTREGA = 500;
 
     private final RepositorioColeta repositorioColeta;
     private final RepositorioUsuario repositorioUsuario;
@@ -29,6 +31,7 @@ public class ServicoColeta {
     @Transactional
     public ColetaDTO registrarEntregaValidada(Long usuarioId, String pontoColeta, Double pesoKg, Integer bonus) {
         validarParametrosEntrega(usuarioId, pesoKg);
+        validarLimites(pesoKg, bonus);
 
         Usuario usuario = buscarUsuarioOuFalhar(usuarioId);
 
@@ -73,6 +76,15 @@ public class ServicoColeta {
         }
         if (pesoKg == null || !Double.isFinite(pesoKg) || pesoKg <= 0.0) {
             throw new IllegalArgumentException("O peso da entrega deve ser um número válido maior que zero.");
+        }
+    }
+
+    private void validarLimites(Double pesoKg, Integer bonus) {
+        if (pesoKg > PESO_MAXIMO_POR_ENTREGA_KG) {
+            throw new IllegalArgumentException("Cada entrega aceita no máximo 100 kg.");
+        }
+        if (bonus != null && bonus > BONUS_MAXIMO_POR_ENTREGA) {
+            throw new IllegalArgumentException("O bônus por entrega é de no máximo 500 pontos.");
         }
     }
 
