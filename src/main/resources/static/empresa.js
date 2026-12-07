@@ -142,7 +142,7 @@ async function executarLoginEmpresa(evento) {
         if (resposta.ok && dados && dados.empresaId) {
             salvarSessaoEmpresa(dados);
             aplicarEstadoSessaoEmpresa();
-            exibirAviso(`Bem-vinda, ${dados.nomeFantasia}! 🌱`, 'sucesso');
+            exibirAviso(`Bem-vinda, ${dados.nomeFantasia}! `, 'sucesso');
         } else {
             const msg = (dados && dados.mensagem) || 'E-mail, CNPJ ou senha inválidos.';
             exibirAviso(msg, 'erro');
@@ -184,7 +184,7 @@ async function executarCadastroEmpresa(evento) {
         if (resposta.ok && dados && dados.empresaId) {
             salvarSessaoEmpresa(dados);
             aplicarEstadoSessaoEmpresa();
-            exibirAviso(`Empresa cadastrada! Bem-vinda, ${dados.nomeFantasia}! 🎉`, 'sucesso');
+            exibirAviso(`Empresa cadastrada! Bem-vinda, ${dados.nomeFantasia}! `, 'sucesso');
         } else {
             const msg = (dados && dados.mensagem) || 'Erro ao realizar cadastro da empresa.';
             exibirAviso(msg, 'erro');
@@ -296,8 +296,8 @@ async function carregarOfertasEmpresa() {
     ofertas.forEach(o => {
         const tr = document.createElement('tr');
         const badgeTipo = o.tipo === 'CASHBACK'
-            ? '<span class="selo selo-cashback">💰 Cashback</span>'
-            : '<span class="selo selo-cupom">🏷️ Cupom</span>';
+            ? '<span class="selo selo-cashback">Cashback</span>'
+            : '<span class="selo selo-cupom">Cupom</span>';
 
         const statusBadge = !o.ativa
             ? '<span class="selo selo-expirado">Inativa</span>'
@@ -400,7 +400,7 @@ async function salvarNovaOferta(evento) {
 
         if (resposta.ok) {
             fecharModalNovaOferta();
-            exibirAviso('🎉 Oferta cadastrada com sucesso!', 'sucesso');
+            exibirAviso('Oferta cadastrada com sucesso!', 'sucesso');
             carregarOfertasEmpresa();
         } else {
             // O formulário continua aberto para a empresa corrigir o que o servidor apontou.
@@ -441,7 +441,7 @@ async function executarValidacaoCupom() {
 
         if (dados.valido) {
             boxRes.className = 'resultado-validacao';
-            resTitulo.textContent = '✅ Cupom Válido — Desconto Aplicado!';
+            resTitulo.textContent = 'Cupom Válido — Desconto Aplicado!';
             resTitulo.style.color = 'var(--verde-primario)';
             resMsg.textContent = `${dados.tituloOferta} (${dados.parceiro || 'Parceiro'})`;
             resDet.textContent = `Código: ${dados.codigoComprovante} • ${dados.pontosDescontados} pontos • Status: UTILIZADO.`;
@@ -450,7 +450,7 @@ async function executarValidacaoCupom() {
             carregarRelatorioEsg(); // Atualiza métricas
         } else {
             boxRes.className = 'resultado-validacao invalido';
-            resTitulo.textContent = '❌ Cupom Inválido ou Já Utilizado';
+            resTitulo.textContent = 'Cupom Inválido ou Já Utilizado';
             resTitulo.style.color = 'var(--vermelho)';
             resMsg.textContent = dados.mensagem;
             resDet.textContent = dados.tituloOferta ? `Oferta vinculada: ${dados.tituloOferta}` : '';
@@ -500,7 +500,7 @@ async function carregarCashbacksPendentes() {
             <td>${item.pontosDescontados} pts</td>
             <td>
                 <button class="botao-primario" style="padding:0.45rem 0.8rem; font-size:0.82rem; width:auto;" onclick="confirmarPagamentoCashbackEmpresa(${item.resgateId})">
-                    ✅ Confirmar PIX
+                    Confirmar PIX
                 </button>
             </td>
         `;
@@ -520,7 +520,7 @@ async function confirmarPagamentoCashbackEmpresa(resgateId) {
         const dados = texto ? JSON.parse(texto) : null;
 
         if (resposta.ok && dados) {
-            exibirAviso(`✅ Pagamento de cashback #${resgateId} confirmado!`, 'sucesso');
+            exibirAviso(`Pagamento de cashback #${resgateId} confirmado!`, 'sucesso');
             carregarCashbacksPendentes();
         } else {
             exibirAviso((dados && dados.mensagem) || 'Erro ao confirmar pagamento.', 'erro');
@@ -562,10 +562,10 @@ async function carregarLotes() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>#${l.id}</td>
-            <td>📍 ${l.pontoColeta}</td>
+            <td>${l.pontoColeta}</td>
             <td><strong>${l.pesoKg} kg</strong></td>
             <td>${l.dataPrevista || 'A definir'}</td>
-            <td>🚚 ${l.transportadora}</td>
+            <td>${l.transportadora}</td>
             <td><span class="selo selo-pendente">${l.status}</span></td>
         `;
         corpo.appendChild(tr);
@@ -600,7 +600,7 @@ async function salvarSolicitacaoLote(evento) {
         if (tratarSessaoExpiradaSeNecessario(resposta)) return;
 
         if (resposta.ok) {
-            exibirAviso('🚚 Ordem de coleta de lote criada com sucesso!', 'sucesso');
+            exibirAviso('Ordem de coleta de lote criada com sucesso!', 'sucesso');
             carregarLotes();
         } else {
             exibirAviso('Erro ao criar ordem de lote.', 'erro');

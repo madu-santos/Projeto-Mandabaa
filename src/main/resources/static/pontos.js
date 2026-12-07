@@ -137,7 +137,7 @@ function criarCartaoDoPonto(ponto) {
     }[ponto.statusFuncionamento];
     selos.appendChild(elemento('span', `selo ${status[1]}`, status[0]));
     selos.appendChild(ponto.verificado
-        ? elemento('span', 'selo selo-cashback', `✔ Verificado em ${formatarData(ponto.dataVerificacao)}`)
+        ? elemento('span', 'selo selo-cashback', `Verificado em ${formatarData(ponto.dataVerificacao)}`)
         : elemento('span', 'selo selo-expirado', 'Não verificado'));
     if (ponto.dadosDesatualizados) {
         selos.appendChild(elemento('span', 'selo selo-pendente', 'Dados desatualizados'));
@@ -153,7 +153,7 @@ function criarCartaoDoPonto(ponto) {
     cartao.appendChild(linhaDeDado('Atualizado em',
         ponto.dataAtualizacao ? formatarData(ponto.dataAtualizacao) : 'Indisponível'));
 
-    const rota = elemento('a', 'botao-rota', '🧭 Como chegar');
+    const rota = elemento('a', 'botao-rota', 'Como chegar');
     rota.href = ponto.linkRota;
     rota.target = '_blank';
     rota.rel = 'noopener noreferrer';
@@ -161,7 +161,7 @@ function criarCartaoDoPonto(ponto) {
 
     // US08: Informações detalhadas de verificação do ponto
     const blocoVerif = elemento('div', `bloco-verificacao ${ponto.verificado && !ponto.dadosDesatualizados ? '' : 'alerta'}`);
-    const tituloVerif = elemento('h4', '', ponto.verificado ? '🛡️ Auditoria e Verificação Técnica (US08)' : 'ℹ️ Situação Cadastral (US08)');
+    const tituloVerif = elemento('h4', '', ponto.verificado ? 'Auditoria e Verificação Técnica (US08)' : 'ℹ️ Situação Cadastral (US08)');
     blocoVerif.appendChild(tituloVerif);
 
     if (ponto.significadoVerificacao) {
@@ -174,7 +174,7 @@ function criarCartaoDoPonto(ponto) {
         blocoVerif.appendChild(linhaDeDado('Responsável', ponto.responsavelVerificacao));
     }
     if (ponto.canalContato && ponto.canalContato !== 'Indisponível') {
-        const sinalizar = elemento('a', 'link-denuncia', `✉️ Sinalizar erro ou divergência (${ponto.canalContato})`);
+        const sinalizar = elemento('a', 'link-denuncia', `Sinalizar erro ou divergência (${ponto.canalContato})`);
         const assunto = encodeURIComponent(`Informação incorreta no ponto: ${ponto.nome}`);
         sinalizar.href = `mailto:${ponto.canalContato}?subject=${assunto}`;
         blocoVerif.appendChild(sinalizar);

@@ -74,7 +74,7 @@ function aplicarEstadoSessao() {
         acoesLogado.classList.remove('oculto');
 
         // Atualiza elementos visuais com dados do usuário
-        const iconePerfil = usuario.perfil === 'EMPRESA' ? '🏢' : '👤';
+        const iconePerfil = usuario.perfil === 'EMPRESA' ? '' : '';
         const rotuloPerfil = usuario.perfil === 'EMPRESA' ? ' (Empresa)' : '';
         document.getElementById('header-nome-usuario').textContent = `${usuario.nome || 'Reciclador'}${rotuloPerfil}`;
         document.getElementById('carteira-usuario-chip').textContent = `${iconePerfil} ${usuario.nome || 'Reciclador'}`;
@@ -286,7 +286,7 @@ async function carregarHistoricoColetas() {
     if (!historico.coletas || historico.coletas.length === 0) {
         lista.innerHTML = `
             <div class="estado-vazio">
-                <span>🌿</span>
+                <span></span>
                 <p>Nenhuma coleta registrada para este usuário ainda.</p>
             </div>`;
         return;
@@ -301,7 +301,7 @@ async function carregarHistoricoColetas() {
         linha.className = 'linha-registro';
         linha.innerHTML = `
             <div class="info">
-                <strong>♻️ PET entregue — ${coleta.pontoColeta}</strong>
+                <strong>PET entregue — ${coleta.pontoColeta}</strong>
                 <div class="detalhe">
                     ${Number(coleta.pesoKg).toFixed(1).replace('.', ',')} kg &nbsp;•&nbsp; ${dataFormatada}
                 </div>
@@ -364,7 +364,7 @@ async function confirmarColeta() {
         if (resposta.ok && dados) {
             const totalCreditado = (dados.pontosRecebidos || 0) + (dados.bonusRecebido || 0);
             const detalheBonus = dados.bonusRecebido > 0 ? ` (${dados.pontosRecebidos} base + ${dados.bonusRecebido} bônus)` : '';
-            exibirAviso(`✅ Coleta registrada! +${totalCreditado} pontos adicionados${detalheBonus}.`, 'sucesso');
+            exibirAviso(`Coleta registrada! +${totalCreditado} pontos adicionados${detalheBonus}.`, 'sucesso');
             carregarCarteira();
             carregarHistoricoColetas();
         } else {
@@ -396,7 +396,7 @@ async function carregarOfertas() {
     grade.innerHTML = '';
 
     if (!ofertas.length) {
-        grade.innerHTML = `<div class="estado-vazio"><span>🎁</span><p>Nenhuma oferta disponível no momento.</p></div>`;
+        grade.innerHTML = `<div class="estado-vazio"><span></span><p>Nenhuma oferta disponível no momento.</p></div>`;
         return;
     }
 
@@ -408,13 +408,13 @@ async function carregarOfertas() {
         cartao.className = `cartao-item${esgotada ? ' esgotada' : ''}`;
 
         const seloTipo = isCashback
-            ? '<span class="selo selo-cashback">💰 Cashback</span>'
-            : '<span class="selo selo-cupom">🏷️ Cupom</span>';
+            ? '<span class="selo selo-cashback">Cashback</span>'
+            : '<span class="selo selo-cupom">Cupom</span>';
 
         const infoEstoque = esgotada
             ? '<span class="selo selo-esgotada">Esgotado</span>'
             : (oferta.estoque <= 5
-                ? `<div class="estoque-info estoque-baixo">⚠️ Apenas ${oferta.estoque} disponíveis</div>`
+                ? `<div class="estoque-info estoque-baixo">Apenas ${oferta.estoque} disponíveis</div>`
                 : `<div class="estoque-info">${oferta.estoque} disponíveis</div>`);
 
         cartao.innerHTML = `
@@ -425,13 +425,13 @@ async function carregarOfertas() {
                 </div>
                 <h3>${textoSeguro(oferta.titulo)}</h3>
                 <p class="parceiro">${textoSeguro(oferta.descricao)}</p>
-                <p class="parceiro">🏢 ${textoSeguro(oferta.parceiro)}</p>
+                <p class="parceiro">${textoSeguro(oferta.parceiro)}</p>
                 <div class="etiqueta-pontos">${oferta.custoPontos.toLocaleString('pt-BR')}<small> pontos</small></div>
                 ${infoEstoque}
-                <p class="condicoes">📋 ${textoSeguro(oferta.condicoes)}</p>
+                <p class="condicoes">${textoSeguro(oferta.condicoes)}</p>
             </div>
             <button class="botao-primario" ${esgotada ? 'disabled' : ''}>
-                ${esgotada ? '🚫 Esgotado' : '🎁 Resgatar'}
+                ${esgotada ? 'Esgotado' : 'Resgatar'}
             </button>`;
 
         if (!esgotada) {
@@ -499,8 +499,8 @@ async function confirmarResgate() {
         if (resposta.ok && dados) {
             const isPix = dados.situacao === 'PAGAMENTO_PENDENTE';
             document.getElementById('descricao-comprovante').textContent = isPix
-                ? '✅ Solicitação de cashback registrada! Aguardando confirmação de pagamento:'
-                : '✅ Cupom disponível! Apresente o código abaixo na loja parceira:';
+                ? 'Solicitação de cashback registrada! Aguardando confirmação de pagamento:'
+                : 'Cupom disponível! Apresente o código abaixo na loja parceira:';
 
             document.getElementById('codigo-comprovante').textContent =
                 dados.codigoComprovante || dados.situacao;
@@ -509,7 +509,7 @@ async function confirmarResgate() {
                 `${ofertaAtual.custoPontos} pontos descontados • Novo saldo: ${dados.novoSaldo?.toLocaleString('pt-BR') ?? '—'} pts`;
 
             document.getElementById('modal-comprovante').classList.remove('oculto');
-            exibirAviso('🎉 Resgate realizado com sucesso!', 'sucesso');
+            exibirAviso('Resgate realizado com sucesso!', 'sucesso');
         } else {
             const msg = (dados && dados.mensagem) || 'Não foi possível concluir o resgate.';
             exibirAviso(msg, 'erro');
@@ -548,7 +548,7 @@ async function carregarMeusResgates() {
     if (!resgates.length) {
         lista.innerHTML = `
             <div class="estado-vazio">
-                <span>🎟️</span>
+                <span></span>
                 <p>Você ainda não resgatou nenhum benefício nesta conta.</p>
             </div>`;
         return;
@@ -569,7 +569,7 @@ async function carregarMeusResgates() {
             <div class="info">
                 <strong>${icone} ${item.tituloOferta || 'Benefício resgatado'}</strong>
                 <div class="detalhe">
-                    ${item.parceiro ? `🏢 ${item.parceiro} &nbsp;•&nbsp; ` : ''}
+                    ${item.parceiro ? `${item.parceiro} &nbsp;•&nbsp; ` : ''}
                     Código: <code>${item.codigoComprovante || '—'}</code>
                     &nbsp;•&nbsp; ${item.pontosDescontados} pts descontados${valorCashbackTxt}${pixTxt}
                 </div>
@@ -581,13 +581,13 @@ async function carregarMeusResgates() {
 
 function mapearSituacao(situacao) {
     const mapa = {
-        'DISPONIVEL':          { classeSelo: 'selo-disponivel', rotuloSelo: '✅ Disponível',          icone: '🏷️' },
-        'UTILIZADO':           { classeSelo: 'selo-expirado',   rotuloSelo: '☑️ Utilizado',           icone: '🏷️' },
-        'EXPIRADO':            { classeSelo: 'selo-expirado',   rotuloSelo: '⌛ Expirado',            icone: '🏷️' },
-        'PAGAMENTO_PENDENTE':  { classeSelo: 'selo-pendente',   rotuloSelo: '⏳ Pagamento Pendente',  icone: '💰' },
-        'PAGAMENTO_CONFIRMADO':{ classeSelo: 'selo-disponivel', rotuloSelo: '✅ Pago',                icone: '💰' }
+        'DISPONIVEL':          { classeSelo: 'selo-disponivel', rotuloSelo: 'Disponível',          icone: '' },
+        'UTILIZADO':           { classeSelo: 'selo-expirado',   rotuloSelo: 'Utilizado',           icone: '' },
+        'EXPIRADO':            { classeSelo: 'selo-expirado',   rotuloSelo: '⌛ Expirado',            icone: '' },
+        'PAGAMENTO_PENDENTE':  { classeSelo: 'selo-pendente',   rotuloSelo: 'Pagamento Pendente',  icone: '' },
+        'PAGAMENTO_CONFIRMADO':{ classeSelo: 'selo-disponivel', rotuloSelo: 'Pago',                icone: '' }
     };
-    return mapa[situacao] || { classeSelo: 'selo-expirado', rotuloSelo: situacao, icone: '📋' };
+    return mapa[situacao] || { classeSelo: 'selo-expirado', rotuloSelo: situacao, icone: '' };
 }
 
 /* ================================================================
@@ -595,7 +595,7 @@ function mapearSituacao(situacao) {
    ================================================================ */
 async function carregarEmpresasParceiras() {
     const grade = document.getElementById('grade-empresas');
-    grade.innerHTML = '<div class="estado-vazio"><span>⏳</span><p>Carregando parceiros...</p></div>';
+    grade.innerHTML = '<div class="estado-vazio"><span></span><p>Carregando parceiros...</p></div>';
 
     let empresas = [];
     try {
@@ -607,7 +607,7 @@ async function carregarEmpresasParceiras() {
     } catch (_) { /* fallback */ }
 
     if (!empresas.length) {
-        grade.innerHTML = '<div class="estado-vazio"><span>🏢</span><p>Nenhuma empresa parceira cadastrada ainda.</p></div>';
+        grade.innerHTML = '<div class="estado-vazio"><span></span><p>Nenhuma empresa parceira cadastrada ainda.</p></div>';
         return;
     }
 
@@ -621,14 +621,14 @@ async function carregarEmpresasParceiras() {
         cartao.innerHTML = `
             <div>
                 <div class="cartao-item-topo">
-                    <span class="selo selo-disponivel">🌱 Parceira Ativa</span>
+                    <span class="selo selo-disponivel">Parceira Ativa</span>
                     <span style="font-size:0.75rem; background:#e0f2fe; color:#0369a1; padding:0.2rem 0.5rem; border-radius:4px; font-weight:700;">${emp.ramoAtuacao || 'Varejo'}</span>
                 </div>
                 <h3 style="margin-top:0.5rem;">${emp.nomeFantasia}</h3>
                 <p class="condicoes" style="color:var(--texto-medio); margin-top:0.4rem;">${emp.descricao || 'Empresa comprometida com a economia circular e redução de resíduos plásticos.'}</p>
                 <div style="margin-top:1rem; padding-top:0.8rem; border-top:1px dashed var(--cinza-suave); font-size:0.85rem; color:var(--verde-escuro); font-weight:600; display:flex; flex-direction:column; gap:0.25rem;">
-                    <span>🎁 <strong>${ofertasAtivas}</strong> benefício(s) disponível(is)</span>
-                    <span>♻️ <strong>${petKg} kg</strong> de PET viabilizados</span>
+                    <span><strong>${ofertasAtivas}</strong> benefício(s) disponível(is)</span>
+                    <span><strong>${petKg} kg</strong> de PET viabilizados</span>
                 </div>
             </div>
             <button class="botao-secundario" style="margin-top:1rem;" onclick="mostrarAba('beneficios')">
