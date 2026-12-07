@@ -9,9 +9,10 @@ INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
 VALUES (2, 'Maria Souza', 'maria@mandabaa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', '98765432100', 0, 'USUARIO')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
--- Empresa de demonstração para acesso ao painel de gestão de ofertas (Perfil EMPRESA)
+-- Conta antiga de demonstração. Empresas entram pelo Portal B2B (tabela empresa): esta fica como cidadão para não
+-- herdar o acesso da empresa que tiver o mesmo número.
 INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
-VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', NULL, 0, 'EMPRESA')
+VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', NULL, 0, 'USUARIO')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
 -- Coletas validadas (US01)

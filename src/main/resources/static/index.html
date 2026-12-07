@@ -208,6 +208,7 @@
                     <div id="aviso-sem-saldo" class="aviso-sem-saldo oculto">
                         <span class="aviso-icone">🌱</span>
                         <span>Você ainda não tem pontos. Entregue garrafas PET em um ponto de coleta para começar!</span>
+                        <button type="button" class="botao-registrar" onclick="mostrarPontos()">📍 Buscar pontos de coleta</button>
                     </div>
                     <button class="botao-primario botao-carteira" onclick="mostrarAba('beneficios')">
                         🎁 Ver Benefícios Disponíveis
@@ -313,11 +314,11 @@
             </div>
             <div class="campo-formulario">
                 <label for="input-peso-kg">⚖️ Peso entregue (kg)</label>
-                <input id="input-peso-kg" type="number" step="0.1" min="0.1" placeholder="Ex.: 2.5">
+                <input id="input-peso-kg" type="number" step="0.1" min="0.1" max="100" placeholder="Ex.: 2.5">
             </div>
             <div class="campo-formulario">
                 <label for="input-bonus">🌟 Pontos de Bônus (opcional)</label>
-                <input id="input-bonus" type="number" min="0" placeholder="0">
+                <input id="input-bonus" type="number" min="0" max="500" placeholder="0">
             </div>
             <div class="acoes-modal">
                 <button class="botao-secundario" onclick="fecharModalColeta()">Cancelar</button>

@@ -174,8 +174,13 @@ function criarCartaoDoPonto(ponto) {
         blocoVerif.appendChild(linhaDeDado('Responsável', ponto.responsavelVerificacao));
     }
     if (ponto.canalContato && ponto.canalContato !== 'Indisponível') {
-        blocoVerif.appendChild(elemento('p', 'link-denuncia', `Sinalizar erro ou divergência: ${ponto.canalContato}`));
+        const sinalizar = elemento('a', 'link-denuncia', `✉️ Sinalizar erro ou divergência (${ponto.canalContato})`);
+        const assunto = encodeURIComponent(`Informação incorreta no ponto: ${ponto.nome}`);
+        sinalizar.href = `mailto:${ponto.canalContato}?subject=${assunto}`;
+        blocoVerif.appendChild(sinalizar);
     }
+    blocoVerif.appendChild(elemento('p', 'link-denuncia',
+        'A verificação registra o que foi conferido naquela data. Não é garantia de ausência de problemas.'));
     cartao.appendChild(blocoVerif);
 
     return cartao;

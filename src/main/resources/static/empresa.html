@@ -523,11 +523,14 @@
                                 <th>Tipo</th>
                                 <th>Custo em Pontos</th>
                                 <th>Estoque Disponível</th>
+                                <th>Resgatados</th>
+                                <th>Utilizados</th>
                                 <th>Status</th>
+                                <th>Ação</th>
                             </tr>
                         </thead>
                         <tbody id="tabela-ofertas-corpo">
-                            <tr><td colspan="5" style="text-align:center; color:var(--texto-suave);">Carregando ofertas da empresa...</td></tr>
+                            <tr><td colspan="8" style="text-align:center; color:var(--texto-suave);">Carregando ofertas da empresa...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -644,7 +647,7 @@
 
     <!-- ===== MODAL: CADASTRAR NOVA OFERTA ===== -->
     <div id="modal-nova-oferta" class="fundo-modal oculto">
-        <div class="cartao-modal" style="max-width: 500px; text-align: left;">
+        <div class="cartao-modal" style="max-width: 500px; text-align: left; max-height: 92vh; overflow-y: auto;">
             <div class="modal-icone" style="text-align: center;">🏷️</div>
             <h3 style="text-align: center;">Cadastrar Benefício para Clientes</h3>
             <p style="text-align: center;">Os cidadãos poderão resgatar este benefício trocando pontos acumulados.</p>
@@ -653,6 +656,11 @@
                 <div class="campo-formulario">
                     <label for="oferta-titulo">Título da Oferta</label>
                     <input id="oferta-titulo" type="text" placeholder="Ex.: 10% de Desconto em Hortifruti" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="oferta-descricao">Descrição do Benefício</label>
+                    <input id="oferta-descricao" type="text" placeholder="Ex.: Desconto em frutas e verduras" required>
                 </div>
 
                 <div class="campo-formulario">
@@ -667,6 +675,21 @@
                     <label for="oferta-valor-cashback">Valor do Cashback (R$)</label>
                     <input id="oferta-valor-cashback" type="number" step="0.50" min="1.00" placeholder="Ex.: 5.00">
                     <small style="color: var(--texto-suave); font-size: 0.78rem;">Regra oficial de conversão: 100 pontos = R$ 2,00 (ex.: R$ 5,00 = 250 pontos).</small>
+                    <label for="oferta-percentual" style="margin-top: 0.6rem;">Ou percentual do cashback (%)</label>
+                    <input id="oferta-percentual" type="number" step="1" min="1" max="100" placeholder="Ex.: 10">
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="oferta-validade">Válida até</label>
+                    <input id="oferta-validade" type="date" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label><input id="oferta-promocional" type="checkbox" style="width:auto; margin-right:0.4rem;" onchange="alternarCampoPromocao()">Oferta promocional</label>
+                    <div id="box-inicio-promocao" class="oculto">
+                        <label for="oferta-inicio">Início da promoção</label>
+                        <input id="oferta-inicio" type="date">
+                    </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem;">

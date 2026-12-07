@@ -423,11 +423,12 @@ async function carregarOfertas() {
                     ${seloTipo}
                     ${esgotada ? '<span class="selo selo-esgotada">Esgotado</span>' : ''}
                 </div>
-                <h3>${oferta.titulo}</h3>
-                <p class="parceiro">🏢 ${oferta.parceiro}</p>
+                <h3>${textoSeguro(oferta.titulo)}</h3>
+                <p class="parceiro">${textoSeguro(oferta.descricao)}</p>
+                <p class="parceiro">🏢 ${textoSeguro(oferta.parceiro)}</p>
                 <div class="etiqueta-pontos">${oferta.custoPontos.toLocaleString('pt-BR')}<small> pontos</small></div>
                 ${infoEstoque}
-                <p class="condicoes">📋 ${oferta.condicoes || ''}</p>
+                <p class="condicoes">📋 ${textoSeguro(oferta.condicoes)}</p>
             </div>
             <button class="botao-primario" ${esgotada ? 'disabled' : ''}>
                 ${esgotada ? '🚫 Esgotado' : '🎁 Resgatar'}
@@ -658,3 +659,9 @@ function exibirAviso(mensagem, tipo) {
 document.addEventListener('DOMContentLoaded', () => {
     aplicarEstadoSessao();
 });
+
+/* Textos cadastrados por empresas nunca são interpretados como HTML. */
+function textoSeguro(texto) {
+    return String(texto ?? '').replace(/[&<>"']/g,
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
