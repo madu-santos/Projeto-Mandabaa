@@ -51,4 +51,10 @@ public class Usuario {
     @Column(nullable = false)
     @Builder.Default
     private Perfil perfil = Perfil.USUARIO;
+
+    /** Impede que duas operações simultâneas sobrescrevam o mesmo registro. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @jakarta.persistence.Version
+    @Column(name = "versao", nullable = false, columnDefinition = "bigint default 0")
+    private Long versao;
 }

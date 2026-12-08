@@ -13,6 +13,7 @@ const ENDERECO_API = window.location.protocol.startsWith('http')
 
 const CHAVE_SESSAO = 'mandabaa_usuario_sessao';
 let ofertaSelecionada = null;
+let parceiroFiltrado = null;
 
 /* ================================================================
    GERENCIAMENTO DE SESSÃO / USUÁRIO ATIVO
@@ -51,6 +52,18 @@ function cabecalhosAutenticados(extras = {}) {
         cabecalhos['Authorization'] = `Bearer ${token}`;
     }
     return cabecalhos;
+}
+
+/* Token recusado (expirado ou servidor reiniciado): volta ao login em vez de mostrar saldo zerado. */
+function tratarSessaoExpirada(resposta) {
+    if (resposta.status !== 401) return false;
+    if (obterUsuarioLogado()) {
+        limparSessao();
+        aplicarEstadoSessao();
+        mostrarVisaoVisitante('login');
+        exibirAviso('Sua sessão expirou. Entre novamente.', 'erro');
+    }
+    return true;
 }
 
 /* ================================================================
@@ -224,7 +237,8 @@ function fazerLogout() {
 /* ================================================================
    NAVEGAÇÃO ENTRE ABAS DA ÁREA LOGADA
    ================================================================ */
-function mostrarAba(nomeAba) {
+function mostrarAba(nomeAba, parceiro = null) {
+    parceiroFiltrado = parceiro;
     if (typeof fecharPontos === 'function') fecharPontos();
     document.querySelectorAll('.aba-conteudo').forEach(a => a.classList.remove('ativa'));
     document.querySelectorAll('.botao-aba').forEach(b => b.classList.remove('ativa'));
@@ -236,7 +250,7 @@ function mostrarAba(nomeAba) {
     if (botaoAlvo) botaoAlvo.classList.add('ativa');
 
     if (nomeAba === 'carteira')   { carregarCarteira(); carregarHistoricoColetas(); }
-    if (nomeAba === 'beneficios') { carregarCarteira(); carregarOfertas(); }
+    if (nomeAba === 'beneficios') { carregarOfertas(); }
     if (nomeAba === 'resgates')   { carregarMeusResgates(); }
     if (nomeAba === 'empresas')   { carregarEmpresasParceiras(); }
 }
@@ -257,6 +271,7 @@ async function carregarCarteira() {
         const resposta = await fetch(`${ENDERECO_API}/carteira/${usuarioId}`, {
             headers: cabecalhosAutenticados()
         });
+        if (tratarSessaoExpirada(resposta)) return;
         if (resposta.ok) {
             const texto = await resposta.text();
             if (texto) dados = JSON.parse(texto);
@@ -279,6 +294,27 @@ async function carregarCarteira() {
     } else {
         avisoSemSaldo.classList.add('oculto');
     }
+    return dados.saldoPontos || 0;
+}
+
+function formatarReais(valor) {
+    return `R$ ${Number(valor).toFixed(2).replace('.', ',')}`;
+}
+
+function formatarDataCurta(iso) {
+    return new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR');
+}
+
+function contar(quantidade, singular, plural) {
+    return `${quantidade.toLocaleString('pt-BR')} ${quantidade === 1 ? singular : plural}`;
+}
+
+/* No percentual, o cashback é sobre a compra, até o valor equivalente aos pontos. */
+function descreverCashback(valor, percentual, pontos) {
+    if (percentual != null) {
+        return `${Number(percentual).toLocaleString('pt-BR')}% da compra (até ${formatarReais(pontos * 0.02)})`;
+    }
+    return formatarReais(valor != null ? valor : pontos * 0.02);
 }
 
 /* ================================================================
@@ -295,6 +331,7 @@ async function carregarHistoricoColetas() {
         const resposta = await fetch(`${ENDERECO_API}/coletas/usuario/${usuarioId}`, {
             headers: cabecalhosAutenticados()
         });
+        if (tratarSessaoExpirada(resposta)) return;
         if (resposta.ok) {
             const texto = await resposta.text();
             if (texto) historico = JSON.parse(texto);
@@ -360,7 +397,7 @@ function atualizarPreviaColeta() {
     const textoPeso = document.getElementById('input-peso-kg').value.trim();
     const pesoKg    = parseFloat(textoPeso);
 
-    if (!textoPeso || !Number.isFinite(pesoKg) || pesoKg <= 0) {
+    if (!textoPeso || !Number.isFinite(pesoKg) || pesoKg < 0.1) {
         previa.innerHTML = 'Informe o peso estimado em kg para simular seus pontos (<strong>1 kg = 50 pts</strong> · <strong>100 pts = R$ 2,00</strong>).';
         previa.classList.remove('previa-ativa', 'previa-erro');
         return;
@@ -375,12 +412,12 @@ function atualizarPreviaColeta() {
 
     const pontosEstimados = Math.round(pesoKg * 50);
     const valorEstimado   = (pontosEstimados * 0.02).toFixed(2).replace('.', ',');
-    const pesoFmt         = pesoKg.toFixed(1).replace('.', ',');
+    const pesoFmt         = pesoKg.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
     previa.innerHTML = `
         <div class="previa-resultado-principal">
             ${iconeSvg('calculator', 'icone-verde icone-inline')}
-            <span>Estimativa para <strong>${pesoFmt} kg</strong>: <strong>${pontosEstimados.toLocaleString('pt-BR')} pontos</strong> (equiv. a <strong>R$ ${valorEstimado}</strong> em benefícios)</span>
+            <span>Estimativa para <strong>${pesoFmt} kg</strong>: <strong>${contar(pontosEstimados, 'ponto', 'pontos')}</strong> (equiv. a <strong>R$ ${valorEstimado}</strong> em benefícios)</span>
         </div>
         <div class="previa-resultado-nota">
             Simulação ilustrativa — sujeita à validação presencial no ponto de coleta. Nenhum saldo é creditado aqui.
@@ -416,6 +453,16 @@ async function carregarOfertas() {
         }
     } catch (_) { /* fallback */ }
 
+    const saldo = await carregarCarteira();
+    if (saldo === undefined) return;
+
+    const filtro = parceiroFiltrado;
+    document.getElementById('filtro-parceiro').classList.toggle('oculto', !filtro);
+    if (filtro) {
+        document.getElementById('filtro-parceiro-texto').textContent = `Mostrando benefícios de ${filtro}.`;
+        ofertas = ofertas.filter(o => String(o.parceiro).toLowerCase() === filtro.toLowerCase());
+    }
+
     const grade = document.getElementById('grade-ofertas');
     grade.innerHTML = '';
 
@@ -438,8 +485,26 @@ async function carregarOfertas() {
         const infoEstoque = esgotada
             ? ''
             : (oferta.estoque <= 5
-                ? `<div class="estoque-info estoque-baixo">${iconeSvg('exclamation-triangle', 'icone-alerta icone-inline')} Apenas ${oferta.estoque} disponíveis</div>`
+                ? `<div class="estoque-info estoque-baixo">${iconeSvg('exclamation-triangle', 'icone-alerta icone-inline')} Apenas ${contar(oferta.estoque, 'disponível', 'disponíveis')}</div>`
                 : `<div class="estoque-info">${oferta.estoque} disponíveis</div>`);
+
+        const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso do navegador
+        const aindaNaoComecou = Boolean(oferta.inicioValidade && oferta.inicioValidade > hoje);
+        const faltam = Math.max(0, oferta.custoPontos - saldo);
+        const indisponivel = esgotada || aindaNaoComecou || faltam > 0;
+        const rotuloBotao = esgotada
+            ? 'Esgotado'
+            : (aindaNaoComecou
+                ? `Começa em ${new Date(oferta.inicioValidade + 'T00:00:00').toLocaleDateString('pt-BR')}`
+                : (faltam > 0 ? `Faltam ${contar(faltam, 'ponto', 'pontos')}` : 'Resgatar'));
+        const beneficio = !isCashback
+            ? ''
+            : (oferta.percentualCashback != null
+                ? `De volta: ${descreverCashback(null, oferta.percentualCashback, oferta.custoPontos)}`
+                : `${descreverCashback(oferta.valorCashback, null, oferta.custoPontos)} de volta`);
+        const validadeHtml = oferta.validade
+            ? `<p class="parceiro">Válido até ${formatarDataCurta(oferta.validade)}</p>`
+            : '';
 
         const descricaoHtml = oferta.descricao
             ? `<p class="descricao-oferta">${textoSeguro(oferta.descricao)}</p>`
@@ -453,16 +518,18 @@ async function carregarOfertas() {
                 </div>
                 <h3>${textoSeguro(oferta.titulo)}</h3>
                 ${descricaoHtml}
+                ${beneficio ? `<p class="parceiro"><strong>${beneficio}</strong></p>` : ''}
                 <p class="parceiro">${iconeSvg('building', 'icone-verde icone-inline')} ${textoSeguro(oferta.parceiro)}</p>
                 <div class="etiqueta-pontos">${oferta.custoPontos.toLocaleString('pt-BR')}<small> pontos</small></div>
+                ${validadeHtml}
                 ${infoEstoque}
                 <p class="condicoes">${textoSeguro(oferta.condicoes)}</p>
             </div>
-            <button class="botao-primario" ${esgotada ? 'disabled' : ''}>
-                ${esgotada ? 'Esgotado' : 'Resgatar'}
+            <button class="botao-primario" ${indisponivel ? 'disabled' : ''}>
+                ${rotuloBotao}
             </button>`;
 
-        if (!esgotada) {
+        if (!indisponivel) {
             cartao.querySelector('button').onclick = () => abrirModalResgate(oferta);
         }
         grade.appendChild(cartao);
@@ -477,7 +544,12 @@ function abrirModalResgate(oferta) {
 
     const textoCusto = `Você vai trocar ${oferta.custoPontos} pontos por "${oferta.titulo}".`;
     const textoCondicoes = oferta.condicoes ? ` ${oferta.condicoes}` : '';
-    document.getElementById('texto-modal-resgate').textContent = textoCusto + textoCondicoes;
+    const textoCashback = oferta.tipo === 'CASHBACK'
+        ? ` Cashback: ${descreverCashback(oferta.valorCashback, oferta.percentualCashback, oferta.custoPontos)}.`
+        : '';
+    const textoValidade = oferta.validade ? ` Válido até ${formatarDataCurta(oferta.validade)}.` : '';
+    document.getElementById('texto-modal-resgate').textContent =
+        textoCusto + textoCashback + textoValidade + textoCondicoes;
 
     const campoPix = document.getElementById('campo-pix-container');
     document.getElementById('input-chave-pix').value = '';
@@ -507,7 +579,8 @@ async function confirmarResgate() {
         return;
     }
 
-    fecharModalResgate();
+    const botaoConfirmar = document.getElementById('botao-confirmar-resgate');
+    botaoConfirmar.disabled = true; // evita resgate em dobro por clique repetido
 
     try {
         const resposta = await fetch(`${ENDERECO_API}/resgates`, {
@@ -521,10 +594,17 @@ async function confirmarResgate() {
             })
         });
 
+        if (tratarSessaoExpirada(resposta)) {
+            fecharModalResgate();
+            return;
+        }
+
         const texto = await resposta.text();
         const dados = texto ? JSON.parse(texto) : null;
 
         if (resposta.ok && dados) {
+            // A janela só fecha quando o servidor aceita: em caso de erro, nada é perdido
+            fecharModalResgate();
             const isPix = dados.situacao === 'PAGAMENTO_PENDENTE';
             document.getElementById('descricao-comprovante').textContent = isPix
                 ? 'Solicitação de cashback registrada. Aguardando confirmação do pagamento:'
@@ -544,12 +624,13 @@ async function confirmarResgate() {
         }
     } catch (_) {
         exibirAviso('Não foi possível conectar ao servidor do Mandabaa.', 'erro');
+    } finally {
+        botaoConfirmar.disabled = false;
     }
 }
 
 function fecharModalComprovante() {
     document.getElementById('modal-comprovante').classList.add('oculto');
-    carregarCarteira();
     carregarOfertas();
 }
 
@@ -564,6 +645,7 @@ async function carregarMeusResgates() {
         const resposta = await fetch(`${ENDERECO_API}/resgates/usuario/${usuarioId}`, {
             headers: cabecalhosAutenticados()
         });
+        if (tratarSessaoExpirada(resposta)) return;
         if (resposta.ok) {
             const texto = await resposta.text();
             if (texto) resgates = JSON.parse(texto);
@@ -585,11 +667,13 @@ async function carregarMeusResgates() {
     resgates.forEach(item => {
         const { classeSelo, rotuloSelo, icone, dica } = mapearSituacao(item.situacao);
         const valorCashbackTxt = item.tipo === 'CASHBACK'
-            ? (item.percentualCashback != null
-                ? ` &nbsp;·&nbsp; Cashback: <strong>${item.percentualCashback}%</strong>`
-                : (item.valorCashback != null
-                    ? ` &nbsp;·&nbsp; Valor: <strong>R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}</strong>`
-                    : ''))
+            ? ` &nbsp;·&nbsp; Cashback: <strong>${descreverCashback(item.valorCashback, item.percentualCashback, item.pontosDescontados)}</strong>`
+            : '';
+        const dataResgate = item.criadoEm
+            ? ` &nbsp;·&nbsp; Resgatado em ${new Date(item.criadoEm).toLocaleDateString('pt-BR')}`
+            : '';
+        const prazo = item.tipo !== 'CASHBACK' && item.validade && item.situacao !== 'UTILIZADO'
+            ? ` &nbsp;·&nbsp; <strong>Válido até ${formatarDataCurta(item.validade)}</strong>`
             : '';
         const pixTxt = (item.tipo === 'CASHBACK' && item.formaRecebimento)
             ? ` &nbsp;·&nbsp; PIX: <code>${textoSeguro(item.formaRecebimento)}</code>`
@@ -603,7 +687,7 @@ async function carregarMeusResgates() {
                 <div class="detalhe">
                     ${item.parceiro ? `${textoSeguro(item.parceiro)} &nbsp;·&nbsp; ` : ''}
                     Código: <code>${textoSeguro(item.codigoComprovante || '—')}</code>
-                    &nbsp;·&nbsp; ${item.pontosDescontados} pts descontados${valorCashbackTxt}${pixTxt}
+                    &nbsp;·&nbsp; ${item.pontosDescontados} pts descontados${valorCashbackTxt}${dataResgate}${prazo}${pixTxt}
                 </div>
                 ${dica ? `<div class="dica-status-resgate">${dica}</div>` : ''}
             </div>
@@ -651,23 +735,26 @@ async function carregarEmpresasParceiras() {
 
         const cartao = document.createElement('div');
         cartao.className = 'cartao-item';
+        // "Ativa" só para quem já oferece benefício ou já viabilizou PET
+        const ativa = ofertasAtivas > 0 || Number(emp.totalPetViabilizadoKg ?? 0) > 0;
         cartao.innerHTML = `
             <div>
                 <div class="cartao-item-topo">
-                    <span class="selo selo-disponivel">Parceira ativa</span>
+                    <span class="selo ${ativa ? 'selo-disponivel' : 'selo-expirado'}">${ativa ? 'Parceira ativa' : 'Parceira cadastrada'}</span>
                     <span class="selo-ramo">${textoSeguro(emp.ramoAtuacao || 'Varejo')}</span>
                 </div>
                 <h3 style="margin-top:0.5rem;">${textoSeguro(emp.nomeFantasia)}</h3>
                 <p class="condicoes" style="color:var(--texto-medio); margin-top:0.4rem;">${textoSeguro(emp.descricao || 'Empresa comprometida com a economia circular e redução de resíduos plásticos.')}</p>
                 <div class="metricas-empresa-card">
-                    <span>${iconeSvg('gift', 'icone-verde icone-inline')} <strong>${ofertasAtivas}</strong> benefício(s) disponível(is)</span>
+                    <span>${iconeSvg('gift', 'icone-verde icone-inline')} <strong>${ofertasAtivas}</strong> ${ofertasAtivas === 1 ? 'benefício disponível' : 'benefícios disponíveis'}</span>
                     <span>${iconeSvg('recycle', 'icone-verde icone-inline')} <strong>${petKg} kg</strong> de PET viabilizados</span>
                 </div>
             </div>
-            <button class="botao-secundario" style="margin-top:1rem;" onclick="mostrarAba('beneficios')">
-                Ver benefícios disponíveis
+            <button class="botao-secundario" style="margin-top:1rem;" ${ofertasAtivas ? '' : 'disabled'}>
+                ${ofertasAtivas ? 'Ver benefícios desta empresa' : 'Sem benefícios no momento'}
             </button>
         `;
+        cartao.querySelector('button').onclick = () => mostrarAba('beneficios', emp.nomeFantasia);
         grade.appendChild(cartao);
     });
 }

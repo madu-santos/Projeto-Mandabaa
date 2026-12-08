@@ -80,6 +80,9 @@ public class ServicoColeta {
     }
 
     private void validarLimites(Double pesoKg, Integer bonus) {
+        if (calcularPontosBase(pesoKg) < 1) {
+            throw new IllegalArgumentException("Peso muito baixo: a entrega precisa render ao menos 1 ponto.");
+        }
         if (pesoKg > PESO_MAXIMO_POR_ENTREGA_KG) {
             throw new IllegalArgumentException("Cada entrega aceita no máximo 100 kg.");
         }

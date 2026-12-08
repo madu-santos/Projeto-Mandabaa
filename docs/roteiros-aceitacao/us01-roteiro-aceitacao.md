@@ -8,6 +8,8 @@
 | **APIs** | `GET /api/coletas/usuario/1` (tela) • `POST /api/coletas` (**sem botão na tela**) |
 | **Regra** | 50 pontos por kg de PET (+ bônus, quando houver) |
 
+> **Atenção:** o registro de entrega pela API vem desligado, porque credita pontos. Para executar esses cenários, suba o sistema com `MANDABAA_COLETAS_REGISTRO_PELO_CIDADAO=true` e envie o token de login.
+
 ## 1. Antes de começar
 
 1. Aplicação e banco no ar (`docs/guia-demonstracao-pessoa4.md`).

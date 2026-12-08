@@ -45,12 +45,19 @@ public class ConfiguracaoSeguranca {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            FiltroAutenticacaoJwt filtroAutenticacaoJwt) throws Exception {
+            FiltroAutenticacaoJwt filtroAutenticacaoJwt,
+            @org.springframework.beans.factory.annotation.Value("${mandabaa.coletas.registro-pelo-cidadao:false}")
+            boolean registroDeColetaPeloCidadao) throws Exception {
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> {
+                    // Registrar entrega credita pontos: sem um perfil de ponto de coleta, fica fechado por padrão
+                    if (!registroDeColetaPeloCidadao) {
+                        auth.requestMatchers(HttpMethod.POST, "/api/coletas/**").denyAll();
+                    }
+                    auth
                         // 1. Rotas públicas de autenticação (Cidadão e Empresa)
                         .requestMatchers("/api/auth/**", "/api/empresa/auth/**").permitAll()
 
@@ -59,8 +66,8 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers(HttpMethod.GET, "/api/ofertas/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/empresas").permitAll()
 
-                        // 3. Cadastro público de empresas parceiras
-                        .requestMatchers(HttpMethod.POST, "/api/empresas").permitAll()
+                        // 3. Cadastro antigo de empresas, sem senha: fechado (o cadastro usa /api/empresa/auth/cadastro)
+                        .requestMatchers(HttpMethod.POST, "/api/empresas").denyAll()
 
                         // 4. Recursos estáticos da aplicação (frontend)
                         .requestMatchers(
@@ -70,6 +77,7 @@ public class ConfiguracaoSeguranca {
                                 "/*.css",
                                 "/*.js",
                                 "/favicon.ico",
+                                "/favicon.svg",
                                 "/error"
                         ).permitAll()
 
@@ -91,8 +99,8 @@ public class ConfiguracaoSeguranca {
                         ).authenticated()
 
                         // 7. Qualquer outra rota deve estar autenticada
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated();
+                })
                 .exceptionHandling(excecoes -> excecoes
                         .authenticationEntryPoint((request, response, authException) ->
                                 responderErroJson(response, HttpServletResponse.SC_UNAUTHORIZED, MENSAGEM_NAO_AUTORIZADO))

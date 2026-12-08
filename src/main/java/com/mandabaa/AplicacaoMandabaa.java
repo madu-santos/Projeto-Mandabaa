@@ -11,6 +11,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class AplicacaoMandabaa {
 
     public static void main(String[] args) {
+        // O contêiner roda em UTC: sem isto, depois das 21h o "hoje" já seria o dia seguinte
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/Fortaleza"));
         SpringApplication.run(AplicacaoMandabaa.class, args);
     }
 }

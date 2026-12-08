@@ -35,12 +35,12 @@ public class ControladorColeta {
     @PostMapping
     public ResponseEntity<ColetaDTO> registrarEntrega(@RequestBody SolicitacaoColetaDTO solicitacao) {
         com.mandabaa.seguranca.ContextoSeguranca.exigirProprioUsuario(solicitacao.getUsuarioId());
-        ColetaDTO coletaSalva =servicoColeta.registrarEntregaValidada(
+        ColetaDTO coletaSalva = com.mandabaa.comum.Repeticao.emCasoDeConflito(() -> servicoColeta.registrarEntregaValidada(
                 solicitacao.getUsuarioId(),
                 solicitacao.getPontoColeta(),
                 solicitacao.getPesoKg(),
                 solicitacao.getBonus()
-        );
+        ));
         return ResponseEntity.status(HttpStatus.CREATED).body(coletaSalva);
     }
 }

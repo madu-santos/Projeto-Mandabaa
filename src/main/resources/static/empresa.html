@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mandabaa Empresas — Portal B2B e Sustentabilidade ESG</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232d6a4f'/%3E%3Cg transform='translate(7,7) scale(1.125)' fill='%23ffffff'%3E%3Cpath d='M9.302 1.256a1.5 1.5 0 0 0-2.604 0l-1.704 2.98a.5.5 0 0 0 .869.497l1.703-2.981a.5.5 0 0 1 .868 0l2.54 4.444-1.256-.337a.5.5 0 1 0-.26.966l2.415.647a.5.5 0 0 0 .613-.353l.647-2.415a.5.5 0 1 0-.966-.259l-.333 1.242zM2.973 7.773l-1.255.337a.5.5 0 1 1-.26-.966l2.416-.647a.5.5 0 0 1 .612.353l.647 2.415a.5.5 0 0 1-.966.259l-.333-1.242-2.545 4.454a.5.5 0 0 0 .434.748H5a.5.5 0 0 1 0 1H1.723A1.5 1.5 0 0 1 .421 12.24zm10.89 1.463a.5.5 0 1 0-.868.496l1.716 3.004a.5.5 0 0 1-.434.748h-5.57l.647-.646a.5.5 0 1 0-.708-.707l-1.5 1.5a.5.5 0 0 0 0 .707l1.5 1.5a.5.5 0 1 0 .708-.707l-.647-.647h5.57a1.5 1.5 0 0 0 1.302-2.244z'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="stylesheet" href="estilo.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -257,7 +258,17 @@
             .linha-busca-cupom { flex-direction: column; }
             .certificado-acoes { align-items: flex-start; }
         }
+        /* Cabeçalho logado não pode empurrar o botão "Sair" para fora da tela */
+        .barra-conteudo { flex-wrap: wrap; row-gap: 0.5rem; }
+        .area-usuario-header { margin-left: auto; }
+        .perfil-logado-header { flex-wrap: wrap; justify-content: flex-end; }
+        @media (max-width: 640px) {
+            .nav-links-visitante { flex-wrap: wrap; justify-content: center; }
+            .perfil-logado-header .chip-rotulo-passivo { display: none; }
+            .tabela-container { overflow-x: auto; }
+        }
         @media print {
+            .aviso-flutuante { display: none !important; }
             .barra-navegacao, nav, .botoes-acao-tela, .painel-demo, .hero-acoes { display: none !important; }
             body { background: white; color: black; }
             .card-esg { border: 1px solid #ccc; box-shadow: none; }
@@ -632,8 +643,8 @@
                             <input id="cad-emp-desc" type="text" placeholder="Ex.: Supermercado comprometido com a sustentabilidade">
                         </div>
                         <div class="campo-formulario">
-                            <label for="cad-emp-senha">Senha de acesso (mínimo 4 caracteres)</label>
-                            <input id="cad-emp-senha" type="password" placeholder="Crie uma senha segura" required minlength="4">
+                            <label for="cad-emp-senha">Senha de acesso (mínimo 6 caracteres)</label>
+                            <input id="cad-emp-senha" type="password" placeholder="Crie uma senha segura" required minlength="6">
                         </div>
                         <button type="submit" class="botao-primario botao-submit-auth">
                             Cadastrar e acessar portal
@@ -686,7 +697,7 @@
                         </div>
                     </div>
                     <p class="certificado-nota">
-                        Métricas consolidadas de logística reversa e plástico reciclado viabilizado <strong>exclusivamente</strong> pela sua empresa na plataforma Mandabaa.
+                        Métricas consolidadas de logística reversa e plástico reciclado viabilizado pela sua empresa na plataforma Mandabaa.
                     </p>
                 </div>
 
@@ -741,7 +752,8 @@
                         <svg class="icone-svg icone-verde icone-titulo" aria-hidden="true"><use href="#bi-shield-check"></use></svg>
                         Conformidade com a Política Nacional de Resíduos Sólidos (PNRS)
                     </h2>
-                    <p>Todos os dados são rastreados desde o descarte pelo cidadão até a pesagem validada nos pontos de coleta autorizados, vinculados aos cupons da sua empresa.</p>
+                    <p>PET equivalente aos benefícios usados ou pagos (50 pontos = 1 kg): <strong id="esg-pet-beneficios">0,0 kg</strong>. PET em lotes com retirada confirmada, com peso declarado pela empresa: <strong id="esg-pet-lotes">0,0 kg</strong>.</p>
+                    <p>O total usa o maior dos dois valores, e não a soma, porque os lotes podem conter o mesmo PET que gerou os pontos. São estimativas e não substituem auditoria.</p>
                 </div>
             </div>
 
@@ -790,13 +802,13 @@
                         <svg class="icone-svg icone-verde icone-titulo" aria-hidden="true"><use href="#bi-patch-check"></use></svg>
                         Validador de cupons no caixa (PDV)
                     </h2>
-                    <p>O cliente apresentou um cupom Mandabaa na hora da compra? Digite o código para dar baixa (<code>DISPONIVEL</code> para <code>UTILIZADO</code>) e aplicar o desconto.</p>
+                    <p>O cliente apresentou um cupom Mandabaa na hora da compra? Digite o código para dar baixa e aplicar o desconto.</p>
                 </div>
 
                 <div class="card-validador">
                     <label for="codigo-validar-input" style="font-weight: 600; color: var(--texto-escuro); font-size: 0.9rem;">Código do comprovante</label>
                     <div class="linha-busca-cupom">
-                        <input id="codigo-validar-input" type="text" placeholder="Ex.: MANDABAA-1234-ABCD" autofocus>
+                        <input id="codigo-validar-input" type="text" placeholder="Ex.: 1A2B3C4D5E6F" onkeydown="if (event.key === 'Enter') executarValidacaoCupom()" autofocus>
                         <button type="button" class="botao-primario" onclick="executarValidacaoCupom()" style="width: auto;">
                             <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-check2-circle"></use></svg>
                             <span>Validar e baixar</span>
@@ -829,7 +841,7 @@
                                     <th># Resgate</th>
                                     <th>Oferta</th>
                                     <th>Chave PIX</th>
-                                    <th>Valor (R$)</th>
+                                    <th>Valor do cashback</th>
                                     <th>Pontos</th>
                                     <th>Ação</th>
                                 </tr>
@@ -859,28 +871,11 @@
                 </div>
 
                 <div class="banner-contexto-b2b">
-                    <strong>Logística reversa e financiamento do ciclo:</strong> esta área é voltada a <strong>indústrias recicladoras</strong> e compradoras de matéria-prima (ex.: <em>EcoPlast Reciclagem</em>). A retirada e compra dos lotes de PET nos pontos de coleta financia o cashback PIX do ecossistema e gera lastro rastreável para o Certificado ESG.
+                    <strong>Logística reversa e financiamento do ciclo:</strong> esta área é voltada a <strong>indústrias recicladoras</strong> e compradoras de matéria-prima (ex.: <em>EcoPlast Reciclagem</em>). A retirada e compra dos lotes de PET nos pontos de coleta financia o cashback PIX do ecossistema e entra no Certificado ESG depois de confirmada a retirada.
                 </div>
 
-                <!-- Resumo dos Pontos de Coleta -->
-                <div class="grade-cartoes" style="margin-bottom: 2rem;">
-                    <div class="cartao-item">
-                        <div>
-                            <span class="selo selo-disponivel">Ponto autorizado</span>
-                            <h3 style="margin-top: 0.6rem;">Cooperativa Verde</h3>
-                            <p class="parceiro">Estoque acumulado: <strong>2,5 kg</strong> de PET triado</p>
-                            <p class="condicoes">Local: Centro de Triagem Norte · Horário: 08h às 17h</p>
-                        </div>
-                    </div>
-                    <div class="cartao-item">
-                        <div>
-                            <span class="selo selo-disponivel">Ponto autorizado</span>
-                            <h3 style="margin-top: 0.6rem;">Ecoponto Central</h3>
-                            <p class="parceiro">Estoque acumulado: <strong>1,8 kg</strong> de PET triado</p>
-                            <p class="condicoes">Local: Ecoponto Municipal · Horário: 07h às 18h</p>
-                        </div>
-                    </div>
-                </div>
+                <!-- Pontos de coleta verificados (preenchidos pelo script) -->
+                <div id="grade-pontos-lote" class="grade-cartoes" style="margin-bottom: 2rem;"></div>
 
                 <h3 class="subtitulo-tabela titulo-com-icone">
                     <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-clipboard-check"></use></svg>
@@ -915,7 +910,7 @@
             <div class="modal-icone" style="text-align: center;">
                 <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-tag"></use></svg>
             </div>
-            <h3 style="text-align: center;">Cadastrar benefício para clientes</h3>
+            <h3 id="titulo-modal-oferta" style="text-align: center;">Cadastrar benefício para clientes</h3>
             <p style="text-align: center;">Os cidadãos poderão resgatar este benefício trocando pontos acumulados.</p>
 
             <form id="form-nova-oferta" onsubmit="salvarNovaOferta(event)">
@@ -941,14 +936,14 @@
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem;">
                         <div>
                             <label for="oferta-valor-cashback">Valor do cashback (R$)</label>
-                            <input id="oferta-valor-cashback" type="number" step="0.50" min="1.00" placeholder="Ex.: 5.00">
+                            <input id="oferta-valor-cashback" type="number" step="0.50" min="1.00" placeholder="Ex.: 5.00" oninput="sincronizarCustoComValor()">
                         </div>
                         <div>
                             <label for="oferta-percentual">Ou percentual (%)</label>
                             <input id="oferta-percentual" type="number" step="1" min="1" max="100" placeholder="Ex.: 10">
                         </div>
                     </div>
-                    <small style="color: var(--texto-suave); font-size: 0.78rem; display: block; margin-top: 0.35rem;">Regra oficial de conversão: 100 pontos = R$ 2,00 (ex.: R$ 5,00 = 250 pontos).</small>
+                    <small style="color: var(--texto-suave); font-size: 0.78rem; display: block; margin-top: 0.35rem;">Regra oficial: 100 pontos = R$ 2,00. O valor em reais define o custo em pontos. No percentual, o cashback é calculado sobre o valor da compra, até o limite equivalente aos pontos.</small>
                 </div>
 
                 <div class="campo-formulario">
@@ -970,11 +965,11 @@
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem;">
                     <div class="campo-formulario">
                         <label for="oferta-custo">Custo em pontos</label>
-                        <input id="oferta-custo" type="number" min="50" step="50" placeholder="Ex.: 500" required>
+                        <input id="oferta-custo" type="number" min="50" max="100000" step="50" placeholder="Ex.: 500" oninput="sincronizarValorComCusto()" required>
                     </div>
                     <div class="campo-formulario">
                         <label for="oferta-estoque">Estoque inicial</label>
-                        <input id="oferta-estoque" type="number" min="1" placeholder="Ex.: 20" required>
+                        <input id="oferta-estoque" type="number" min="1" max="100000" placeholder="Ex.: 20" required>
                     </div>
                 </div>
 
@@ -1003,15 +998,17 @@
             <form id="form-solicitar-lote" onsubmit="salvarSolicitacaoLote(event)">
                 <div class="campo-formulario">
                     <label for="lote-ponto">Ponto de coleta de origem</label>
-                    <select id="lote-ponto" class="select-formulario" required>
-                        <option value="Cooperativa Verde">Cooperativa Verde (Centro de Triagem Norte)</option>
-                        <option value="Ecoponto Central">Ecoponto Central (Municipal)</option>
-                    </select>
+                    <select id="lote-ponto" class="select-formulario" required></select>
                 </div>
 
                 <div class="campo-formulario">
                     <label for="lote-peso">Peso estimado da carga (kg)</label>
-                    <input id="lote-peso" type="number" step="0.5" min="1" placeholder="Ex.: 50" required>
+                    <input id="lote-peso" type="number" step="0.5" min="1" max="10000" placeholder="Ex.: 50" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="lote-data">Data prevista da retirada</label>
+                    <input id="lote-data" type="date" required>
                 </div>
 
                 <div class="campo-formulario">

@@ -21,6 +21,7 @@ import com.mandabaa.empresa.repositorio.RepositorioEmpresa;
 import com.mandabaa.empresa.repositorio.RepositorioOrdemColetaLote;
 import com.mandabaa.parceiros.entidade.Oferta;
 import com.mandabaa.parceiros.repositorio.RepositorioOferta;
+import com.mandabaa.pontos.repositorio.RepositorioPontoColeta;
 import com.mandabaa.seguranca.ProvedorTokenJwt;
 import com.mandabaa.usuarios.entidade.Perfil;
 import com.mandabaa.usuarios.entidade.Usuario;
@@ -28,6 +29,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,6 +41,16 @@ import java.util.stream.Collectors;
 public class ServicoEmpresa {
 
     private static final String TIPO_TOKEN_PADRAO = "Bearer";
+    private static final String LOTE_SOLICITADO = "SOLICITADO";
+    private static final String LOTE_RETIRADO = "RETIRADO";
+    private static final double PESO_MAXIMO_LOTE_KG = 10_000;
+    private static final int ESTOQUE_MAXIMO = 100_000;
+    private static final double PONTOS_POR_KG = 50.0;
+    private static final BigDecimal REAIS_POR_PONTO = new BigDecimal("0.02");
+    private static final int CUSTO_MINIMO_PONTOS = 50;
+    private static final int CUSTO_MAXIMO_PONTOS = 100_000;
+    private static final int VALIDADE_MAXIMA_ANOS = 5;
+    private static final int TAMANHO_MINIMO_SENHA = 6;
 
     private final RepositorioOferta repositorioOferta;
     private final RepositorioResgate repositorioResgate;
@@ -47,6 +59,7 @@ public class ServicoEmpresa {
     private final RepositorioEmpresa repositorioEmpresa;
     private final PasswordEncoder passwordEncoder;
     private final ProvedorTokenJwt provedorTokenJwt;
+    private final RepositorioPontoColeta repositorioPontoColeta;
 
     public ServicoEmpresa(RepositorioOferta repositorioOferta,
                           RepositorioResgate repositorioResgate,
@@ -54,7 +67,8 @@ public class ServicoEmpresa {
                           RepositorioOrdemColetaLote repositorioOrdemColetaLote,
                           RepositorioEmpresa repositorioEmpresa,
                           PasswordEncoder passwordEncoder,
-                          ProvedorTokenJwt provedorTokenJwt) {
+                          ProvedorTokenJwt provedorTokenJwt,
+                          RepositorioPontoColeta repositorioPontoColeta) {
         this.repositorioOferta = repositorioOferta;
         this.repositorioResgate = repositorioResgate;
         this.repositorioColeta = repositorioColeta;
@@ -62,6 +76,7 @@ public class ServicoEmpresa {
         this.repositorioEmpresa = repositorioEmpresa;
         this.passwordEncoder = passwordEncoder;
         this.provedorTokenJwt = provedorTokenJwt;
+        this.repositorioPontoColeta = repositorioPontoColeta;
     }
 
     /* ================================================================
@@ -97,14 +112,21 @@ public class ServicoEmpresa {
         if (solicitacao.getNomeFantasia() == null || solicitacao.getNomeFantasia().trim().length() < 2) {
             throw new IllegalArgumentException("Nome Fantasia deve ter pelo menos 2 caracteres.");
         }
-        if (solicitacao.getCnpj() == null || solicitacao.getCnpj().trim().length() < 8) {
-            throw new IllegalArgumentException("CNPJ inválido.");
+        if (solicitacao.getCnpj() == null || solicitacao.getCnpj().replaceAll("[^0-9]", "").length() != 14) {
+            throw new IllegalArgumentException("CNPJ inválido. Informe os 14 dígitos.");
         }
-        if (solicitacao.getEmail() == null || !solicitacao.getEmail().contains("@")) {
+        validarTamanho(solicitacao.getNomeFantasia(), "O nome fantasia");
+        validarTamanho(solicitacao.getRazaoSocial(), "A razão social");
+        validarTamanho(solicitacao.getRamoAtuacao(), "O ramo de atuação");
+        validarTamanho(solicitacao.getDescricao(), "A descrição");
+        if (!com.mandabaa.comum.Validacoes.emailValido(solicitacao.getEmail())) {
             throw new IllegalArgumentException("E-mail corporativo inválido.");
         }
-        if (solicitacao.getSenha() == null || solicitacao.getSenha().trim().length() < 4) {
-            throw new IllegalArgumentException("Senha deve ter pelo menos 4 caracteres.");
+        if (solicitacao.getSenha() == null || solicitacao.getSenha().trim().length() < TAMANHO_MINIMO_SENHA) {
+            throw new IllegalArgumentException("Senha deve ter pelo menos " + TAMANHO_MINIMO_SENHA + " caracteres.");
+        }
+        if (solicitacao.getNomeFantasia().toLowerCase().contains("mandabaa")) {
+            throw new IllegalArgumentException("O nome \"Mandabaa\" é reservado à plataforma.");
         }
 
         String emailLimpo = solicitacao.getEmail().trim().toLowerCase();
@@ -118,7 +140,7 @@ public class ServicoEmpresa {
         }
 
         Empresa nova = Empresa.builder()
-                .nomeFantasia(solicitacao.getNomeFantasia().trim())
+                .nomeFantasia(nomeSemRepeticao(solicitacao.getNomeFantasia().trim(), cnpjLimpo))
                 .razaoSocial(solicitacao.getRazaoSocial() != null ? solicitacao.getRazaoSocial().trim() : solicitacao.getNomeFantasia().trim())
                 .cnpj(cnpjLimpo)
                 .email(emailLimpo)
@@ -130,7 +152,17 @@ public class ServicoEmpresa {
 
         nova = repositorioEmpresa.save(nova);
 
-        return montarRespostaAuthEmpresa(nova, "Empresa parceira cadastrada com sucesso! Bem-vinda à rede Mandabaa.");
+        return montarRespostaAuthEmpresa(nova, "Empresa parceira cadastrada com sucesso! Boas-vindas à rede Mandabaa.");
+    }
+
+    /** Duas empresas não aparecem para o cidadão com o mesmo nome: a segunda leva o final do CNPJ. */
+    private String nomeSemRepeticao(String nome, String cnpj) {
+        if (!repositorioEmpresa.existsByNomeFantasiaIgnoreCase(nome)) {
+            return nome;
+        }
+        String sufixo = " (CNPJ final " + cnpj.substring(cnpj.length() - 6) + ")";
+        int limite = com.mandabaa.comum.Validacoes.TAMANHO_MAXIMO_TEXTO - sufixo.length();
+        return nome.substring(0, Math.min(nome.length(), limite)) + sufixo;
     }
 
     private void validarESincronizarSenhaEmpresa(Empresa empresa, String senhaInformada) {
@@ -195,8 +227,7 @@ public class ServicoEmpresa {
                     .filter(o -> pertenceNosRelatorios(o, emp) && Boolean.TRUE.equals(o.getAtiva()))
                     .count();
 
-            // PET viabilizado pela empresa
-            double petViabilizado = calcularPetViabilizadoPorEmpresa(emp.getNomeFantasia());
+            double petViabilizado = calcularPetKg(emp, resgatesDe(emp, todasOfertas));
 
             return EmpresaPublicaDTO.builder()
                     .id(emp.getId())
@@ -228,30 +259,12 @@ public class ServicoEmpresa {
                 .filter(o -> pertenceNosRelatorios(o, empresa))
                 .collect(Collectors.toList());
 
-        List<Long> ofertaIds = ofertasEmpresa.stream().map(Oferta::getId).collect(Collectors.toList());
-
         // 2. Busca resgates vinculados às ofertas dessa empresa
-        List<Resgate> resgatesEmpresa = repositorioResgate.findAll().stream()
-                .filter(r -> ofertaIds.contains(r.getOferta().getId()))
-                .collect(Collectors.toList());
+        List<Resgate> resgatesEmpresa = resgatesDe(empresa, ofertasEmpresa);
 
-        // PET viabilizado = (soma dos pontos resgatados / 50) + lotes retirados
-        double petViaCupons = resgatesEmpresa.stream()
-                .mapToInt(r -> r.getPontosDescontados() != null ? r.getPontosDescontados() : 0)
-                .sum() / 50.0;
-
-        // Lotes de PET retirados pela empresa (se for recicladora)
-        double petViaLotes = repositorioOrdemColetaLote.findAll().stream()
-                .filter(l -> l.getEmpresaNome().equalsIgnoreCase(nomeEmpresa))
-                .mapToDouble(l -> l.getPesoKg() != null ? l.getPesoKg() : 0.0)
-                .sum();
-
-        double totalPetKg = petViaCupons + petViaLotes;
-
-        // Se for uma das empresas iniciais da demo e ainda não teve resgate, atribui baseline inicial de demonstração
-        if (totalPetKg == 0.0 && ("Supermercado Verde".equalsIgnoreCase(nomeEmpresa) || "EcoPlast Reciclagem".equalsIgnoreCase(nomeEmpresa))) {
-            totalPetKg = 15.5;
-        }
+        double petBeneficiosKg = calcularPetViaBeneficios(resgatesEmpresa);
+        double petLotesKg = calcularPetViaLotes(empresa);
+        double totalPetKg = Math.max(petBeneficiosKg, petLotesKg);
 
         // Fórmulas ambientais oficiais
         double co2Evitado = totalPetKg * 1.5;
@@ -276,6 +289,8 @@ public class ServicoEmpresa {
                 .codigoAutenticidadeCertificado(hashCertificado)
                 .dataEmissao(LocalDate.now())
                 .totalPetRecolhidoKg(Math.round(totalPetKg * 10.0) / 10.0)
+                .petViaBeneficiosKg(Math.round(petBeneficiosKg * 10.0) / 10.0)
+                .petViaLotesKg(Math.round(petLotesKg * 10.0) / 10.0)
                 .co2EvitadoKg(Math.round(co2Evitado * 10.0) / 10.0)
                 .energiaPoupadaKwh(Math.round(energiaKwh * 10.0) / 10.0)
                 .aguaEconomizadaLitros(Math.round(aguaLitros * 10.0) / 10.0)
@@ -287,25 +302,39 @@ public class ServicoEmpresa {
                 .build();
     }
 
-    private double calcularPetViabilizadoPorEmpresa(String nomeEmpresa) {
-        List<Oferta> ofertas = repositorioOferta.findAll().stream()
-                .filter(o -> o.getParceiro().equalsIgnoreCase(nomeEmpresa))
-                .collect(Collectors.toList());
-
-        List<Long> ids = ofertas.stream().map(Oferta::getId).collect(Collectors.toList());
-
-        double petCupons = repositorioResgate.findAll().stream()
+    private List<Resgate> resgatesDe(Empresa empresa, List<Oferta> ofertas) {
+        List<Long> ids = ofertas.stream()
+                .filter(o -> pertenceNosRelatorios(o, empresa))
+                .map(Oferta::getId)
+                .toList();
+        return repositorioResgate.findAll().stream()
                 .filter(r -> ids.contains(r.getOferta().getId()))
-                .mapToInt(r -> r.getPontosDescontados() != null ? r.getPontosDescontados() : 0)
-                .sum() / 50.0;
+                .toList();
+    }
 
-        double petLotes = repositorioOrdemColetaLote.findAll().stream()
-                .filter(l -> l.getEmpresaNome().equalsIgnoreCase(nomeEmpresa))
+    /**
+     * Estimativa de PET. Os pontos usados nos benefícios nascem do PET entregue nos pontos de coleta,
+     * e os lotes retiram esse mesmo PET: somar os dois contaria o material duas vezes. Vale o maior.
+     */
+    private double calcularPetKg(Empresa empresa, List<Resgate> resgates) {
+        return Math.max(calcularPetViaBeneficios(resgates), calcularPetViaLotes(empresa));
+    }
+
+    /** Pontos dos benefícios efetivamente usados ou pagos (50 pontos = 1 kg). */
+    private double calcularPetViaBeneficios(List<Resgate> resgates) {
+        return resgates.stream()
+                .filter(r -> "UTILIZADO".equalsIgnoreCase(r.getSituacao())
+                        || "PAGAMENTO_CONFIRMADO".equalsIgnoreCase(r.getSituacao()))
+                .mapToInt(r -> r.getPontosDescontados() != null ? r.getPontosDescontados() : 0)
+                .sum() / PONTOS_POR_KG;
+    }
+
+    /** Lotes com retirada confirmada. Lote só solicitado não conta. */
+    private double calcularPetViaLotes(Empresa empresa) {
+        return repositorioOrdemColetaLote.findAll().stream()
+                .filter(l -> empresa.getId().equals(l.getEmpresaId()) && LOTE_RETIRADO.equals(l.getStatus()))
                 .mapToDouble(l -> l.getPesoKg() != null ? l.getPesoKg() : 0.0)
                 .sum();
-
-        double total = petCupons + petLotes;
-        return total > 0.0 ? total : 5.0; // baseline demonstrativo
     }
 
     /* ================================================================
@@ -319,12 +348,8 @@ public class ServicoEmpresa {
         if (dto.getTitulo() == null || dto.getTitulo().trim().isEmpty()) {
             throw new IllegalArgumentException("Título da oferta é obrigatório.");
         }
-        if (dto.getCustoPontos() == null || dto.getCustoPontos() <= 0) {
-            throw new IllegalArgumentException("Custo em pontos deve ser maior que zero.");
-        }
-        if (dto.getEstoque() == null || dto.getEstoque() < 0) {
-            throw new IllegalArgumentException("Estoque inicial deve ser zero ou positivo.");
-        }
+        validarCusto(dto.getCustoPontos());
+        validarQuantidade(dto.getEstoque());
 
         validarDetalhesDaOferta(dto);
 
@@ -347,7 +372,7 @@ public class ServicoEmpresa {
                 .descricao(dto.getDescricao())
                 .condicoes(dto.getCondicoes())
                 .tipo(tipo)
-                .valorCashback(dto.getValorCashback())
+                .valorCashback("CASHBACK".equals(tipo) ? dto.getValorCashback() : null)
                 .custoPontos(dto.getCustoPontos())
                 .estoque(dto.getEstoque())
                 .validade(dto.getValidade())
@@ -385,6 +410,77 @@ public class ServicoEmpresa {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Edita uma oferta da própria empresa. O estoque é alterado apenas pela reposição.
+     * Depois do primeiro resgate, o que o cidadão já contratou não muda: tipo, custo,
+     * valor do cashback e condições ficam travados, e a validade só pode ser estendida.
+     */
+    @Transactional
+    public Oferta editarOferta(Long empresaId, Long ofertaId, NovaOfertaDTO dto) {
+        Oferta oferta = repositorioOferta.findById(ofertaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Oferta não encontrada: " + ofertaId));
+        if (empresaId == null || !empresaId.equals(oferta.getEmpresaPortalId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Oferta de outra empresa.");
+        }
+        if (dto == null || dto.getTitulo() == null || dto.getTitulo().trim().isEmpty()) {
+            throw new IllegalArgumentException("Título da oferta é obrigatório.");
+        }
+        validarCusto(dto.getCustoPontos());
+        validarDetalhesDaOferta(dto);
+
+        String tipo = "CASHBACK".equalsIgnoreCase(dto.getTipo()) ? "CASHBACK" : "CUPOM";
+        BigDecimal valor = "CASHBACK".equals(tipo) ? dto.getValorCashback() : null;
+        BigDecimal percentual = "CASHBACK".equals(tipo) ? dto.getPercentualCashback() : null;
+
+        boolean jaResgatada = repositorioResgate.findAll().stream()
+                .anyMatch(r -> r.getOferta().getId().equals(oferta.getId()));
+        if (jaResgatada) {
+            boolean mudouContrato = !tipo.equalsIgnoreCase(oferta.getTipo())
+                    || !dto.getCustoPontos().equals(oferta.getCustoPontos())
+                    || mudou(valor, oferta.getValorCashback())
+                    || mudou(percentual, oferta.getPercentualCashback())
+                    || !textoOuVazio(dto.getCondicoes()).equals(textoOuVazio(oferta.getCondicoes()));
+            if (mudouContrato) {
+                throw new IllegalArgumentException(
+                        "Esta oferta já foi resgatada: tipo, custo, cashback e condições não podem mudar.");
+            }
+            if (oferta.getValidade() != null && dto.getValidade().isBefore(oferta.getValidade())) {
+                throw new IllegalArgumentException("Esta oferta já foi resgatada: a validade só pode ser estendida.");
+            }
+        }
+
+        oferta.setTitulo(dto.getTitulo().trim());
+        oferta.setDescricao(dto.getDescricao());
+        oferta.setCondicoes(dto.getCondicoes());
+        oferta.setTipo(tipo);
+        oferta.setValorCashback(valor);
+        oferta.setPercentualCashback(percentual);
+        oferta.setCustoPontos(dto.getCustoPontos());
+        oferta.setValidade(dto.getValidade());
+        oferta.setPromocional(Boolean.TRUE.equals(dto.getPromocional()));
+        oferta.setInicioValidade(Boolean.TRUE.equals(dto.getPromocional()) ? dto.getInicioValidade() : null);
+        return repositorioOferta.save(oferta);
+    }
+
+    private static boolean mudou(BigDecimal novo, BigDecimal atual) {
+        if (novo == null || atual == null) {
+            return novo != atual;
+        }
+        return novo.compareTo(atual) != 0;
+    }
+
+    private static String textoOuVazio(String texto) {
+        return texto == null ? "" : texto.trim();
+    }
+
+    private void validarCusto(Integer custo) {
+        if (custo == null || custo < CUSTO_MINIMO_PONTOS || custo > CUSTO_MAXIMO_PONTOS
+                || custo % CUSTO_MINIMO_PONTOS != 0) {
+            throw new IllegalArgumentException(
+                    "O custo deve ficar entre 50 e 100.000 pontos, em múltiplos de 50.");
+        }
+    }
+
     /** Ativa ou desativa uma oferta da própria empresa. */
     @Transactional
     public Oferta alterarAtivacao(Long empresaId, Long ofertaId, boolean ativa) {
@@ -397,6 +493,30 @@ public class ServicoEmpresa {
         return repositorioOferta.save(oferta);
     }
 
+    /** Soma unidades ao estoque de uma oferta da própria empresa. */
+    @Transactional
+    public Oferta reporEstoque(Long empresaId, Long ofertaId, Integer quantidade) {
+        validarQuantidade(quantidade);
+        Oferta oferta = repositorioOferta.findById(ofertaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Oferta não encontrada: " + ofertaId));
+        if (empresaId == null || !empresaId.equals(oferta.getEmpresaPortalId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Oferta de outra empresa.");
+        }
+        validarQuantidade(oferta.getEstoque() + quantidade);
+        oferta.setEstoque(oferta.getEstoque() + quantidade);
+        return repositorioOferta.save(oferta);
+    }
+
+    private void validarQuantidade(Integer quantidade) {
+        if (quantidade == null || quantidade < 1 || quantidade > ESTOQUE_MAXIMO) {
+            throw new IllegalArgumentException("O estoque deve ficar entre 1 e " + ESTOQUE_MAXIMO + " unidades.");
+        }
+    }
+
+    private void validarTamanho(String texto, String campo) {
+        com.mandabaa.comum.Validacoes.exigirTamanho(texto, campo);
+    }
+
     /** Campos exigidos pela US04: descrição, validade, cashback com valor ou percentual e período da promoção. */
     private void validarDetalhesDaOferta(NovaOfertaDTO dto) {
         if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
@@ -405,12 +525,36 @@ public class ServicoEmpresa {
         if (dto.getValidade() == null || dto.getValidade().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Informe uma validade a partir de hoje.");
         }
+        if (dto.getValidade().isAfter(LocalDate.now().plusYears(VALIDADE_MAXIMA_ANOS))) {
+            throw new IllegalArgumentException("A validade deve ser de no máximo " + VALIDADE_MAXIMA_ANOS + " anos.");
+        }
+        validarTamanho(dto.getTitulo(), "O título");
+        validarTamanho(dto.getDescricao(), "A descrição");
+        validarTamanho(dto.getCondicoes(), "O campo de condições");
+        if (dto.getTipo() != null && !dto.getTipo().equalsIgnoreCase("CUPOM")
+                && !dto.getTipo().equalsIgnoreCase("CASHBACK")) {
+            throw new IllegalArgumentException("Tipo de oferta inválido. Use CUPOM ou CASHBACK.");
+        }
         if ("CASHBACK".equalsIgnoreCase(dto.getTipo())) {
-            boolean temValor = dto.getValorCashback() != null && dto.getValorCashback().signum() > 0;
-            boolean temPercentual = dto.getPercentualCashback() != null && dto.getPercentualCashback().signum() > 0
-                    && dto.getPercentualCashback().intValue() <= 100;
-            if (!temValor && !temPercentual) {
-                throw new IllegalArgumentException("Para cashback, informe o valor em reais ou o percentual (até 100%).");
+            BigDecimal valor = dto.getValorCashback();
+            BigDecimal percentual = dto.getPercentualCashback();
+            if ((valor == null) == (percentual == null)) {
+                throw new IllegalArgumentException("Para cashback, informe o valor em reais ou o percentual, apenas um.");
+            }
+            if (valor != null && valor.signum() <= 0) {
+                throw new IllegalArgumentException("O valor do cashback deve ser maior que zero.");
+            }
+            if (valor != null) {
+                BigDecimal oficial = REAIS_POR_PONTO.multiply(BigDecimal.valueOf(dto.getCustoPontos()));
+                if (valor.compareTo(oficial) != 0) {
+                    throw new IllegalArgumentException("Pela regra oficial (100 pontos = R$ 2,00), "
+                            + dto.getCustoPontos() + " pontos valem R$ "
+                            + oficial.setScale(2).toPlainString().replace('.', ',') + ".");
+                }
+            }
+            if (percentual != null
+                    && (percentual.signum() <= 0 || percentual.compareTo(BigDecimal.valueOf(100)) > 0)) {
+                throw new IllegalArgumentException("O percentual do cashback deve ficar acima de 0 e até 100%.");
             }
         }
         if (Boolean.TRUE.equals(dto.getPromocional())
@@ -448,7 +592,7 @@ public class ServicoEmpresa {
                     .build();
         }
 
-        String codigoLimpo = dto.getCodigoComprovante().trim().toUpperCase();
+        String codigoLimpo = dto.getCodigoComprovante().replaceAll("\\s", "").toUpperCase();
         Optional<Resgate> resgateOpt = repositorioResgate.findByCodigoComprovante(codigoLimpo);
 
         if (resgateOpt.isEmpty()) {
@@ -533,9 +677,17 @@ public class ServicoEmpresa {
         if (dto == null) {
             throw new IllegalArgumentException("Dados da solicitação não informados.");
         }
-        if (dto.getPesoKg() == null || dto.getPesoKg() <= 0) {
-            throw new IllegalArgumentException("Peso do lote deve ser maior que zero.");
+        if (dto.getPesoKg() == null || !(dto.getPesoKg() > 0 && dto.getPesoKg() <= PESO_MAXIMO_LOTE_KG)) {
+            throw new IllegalArgumentException("O peso do lote deve ficar acima de 0 e até 10.000 kg.");
         }
+        if (dto.getDataPrevista() != null && dto.getDataPrevista().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("A data prevista não pode estar no passado.");
+        }
+        if (dto.getTransportadora() != null && dto.getTransportadora().isBlank()) {
+            throw new IllegalArgumentException("Informe a transportadora.");
+        }
+        validarTamanho(dto.getTransportadora(), "O nome da transportadora");
+        validarPontoDeColeta(dto.getPontoColeta());
 
         String nomeEmpresa = dto.getEmpresaNome() != null ? dto.getEmpresaNome().trim() : "Recicladora Parceira";
         if (dto.getEmpresaId() != null) {
@@ -545,51 +697,85 @@ public class ServicoEmpresa {
         }
 
         OrdemColetaLote ordem = OrdemColetaLote.builder()
+                .empresaId(dto.getEmpresaId())
                 .empresaNome(nomeEmpresa)
                 .pontoColeta(dto.getPontoColeta() != null ? dto.getPontoColeta().trim() : "Ponto Central")
                 .pesoKg(dto.getPesoKg())
                 .dataSolicitacao(LocalDate.now())
                 .dataPrevista(dto.getDataPrevista() != null ? dto.getDataPrevista() : LocalDate.now().plusDays(3))
                 .transportadora(dto.getTransportadora() != null ? dto.getTransportadora().trim() : "Transportadora Própria")
-                .status("SOLICITADO")
+                .status(LOTE_SOLICITADO)
                 .build();
 
         ordem = repositorioOrdemColetaLote.save(ordem);
 
-        return LoteColetaDTO.builder()
-                .id(ordem.getId())
-                .empresaNome(ordem.getEmpresaNome())
-                .pontoColeta(ordem.getPontoColeta())
-                .pesoKg(ordem.getPesoKg())
-                .dataSolicitacao(ordem.getDataSolicitacao())
-                .dataPrevista(ordem.getDataPrevista())
-                .transportadora(ordem.getTransportadora())
-                .status(ordem.getStatus())
-                .build();
+        return converterLote(ordem);
     }
 
     @Transactional(readOnly = true)
     public List<LoteColetaDTO> listarLotes(Long empresaId) {
-        String filtroNome = null;
-        if (empresaId != null) {
-            filtroNome = repositorioEmpresa.findById(empresaId)
-                    .map(Empresa::getNomeFantasia)
-                    .orElse(null);
-        }
-        final String nomeEmpresaFinal = filtroNome;
-
         return repositorioOrdemColetaLote.findAllByOrderByDataSolicitacaoDesc().stream()
-                .filter(o -> nomeEmpresaFinal == null || o.getEmpresaNome().equalsIgnoreCase(nomeEmpresaFinal))
-                .map(o -> LoteColetaDTO.builder()
-                        .id(o.getId())
-                        .empresaNome(o.getEmpresaNome())
-                        .pontoColeta(o.getPontoColeta())
-                        .pesoKg(o.getPesoKg())
-                        .dataSolicitacao(o.getDataSolicitacao())
-                        .dataPrevista(o.getDataPrevista())
-                        .transportadora(o.getTransportadora())
-                        .status(o.getStatus())
-                        .build())
+                .filter(o -> empresaId == null || empresaId.equals(o.getEmpresaId()))
+                .map(this::converterLote)
                 .collect(Collectors.toList());
+    }
+
+    /** A empresa declara que retirou o lote. Só a partir daí ele entra no relatório ESG. */
+    @Transactional
+    public LoteColetaDTO confirmarRetirada(Long empresaId, Long loteId) {
+        OrdemColetaLote ordem = repositorioOrdemColetaLote.findById(loteId)
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Lote não encontrado: " + loteId));
+        if (empresaId == null || !empresaId.equals(ordem.getEmpresaId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Lote de outra empresa.");
+        }
+        if (!LOTE_SOLICITADO.equals(ordem.getStatus())) {
+            throw new IllegalArgumentException("A retirada deste lote já foi confirmada.");
+        }
+        if (ordem.getDataPrevista() != null && ordem.getDataPrevista().isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("A retirada só pode ser confirmada a partir da data prevista.");
+        }
+        ordem.setStatus(LOTE_RETIRADO);
+        return converterLote(repositorioOrdemColetaLote.save(ordem));
+    }
+
+    /** Pontos onde é possível agendar retirada: apenas os verificados. */
+    @Transactional(readOnly = true)
+    public List<String> listarPontosParaLote() {
+        return repositorioPontoColeta.findAll().stream()
+                .filter(p -> Boolean.TRUE.equals(p.getVerificado()))
+                .map(p -> p.getNome())
+                .sorted()
+                .toList();
+    }
+
+    /** Recusa pontos inexistentes ou não verificados. Sem pontos cadastrados não há com o que comparar. */
+    private void validarPontoDeColeta(String nome) {
+        if (nome == null) {
+            return;
+        }
+        var pontos = repositorioPontoColeta.findAll();
+        if (pontos.isEmpty()) {
+            return;
+        }
+        var ponto = pontos.stream()
+                .filter(p -> p.getNome().equalsIgnoreCase(nome.trim()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Ponto de coleta não encontrado."));
+        if (!Boolean.TRUE.equals(ponto.getVerificado())) {
+            throw new IllegalArgumentException("Só é possível agendar retirada em pontos de coleta verificados.");
+        }
+    }
+
+    private LoteColetaDTO converterLote(OrdemColetaLote o) {
+        return LoteColetaDTO.builder()
+                .id(o.getId())
+                .empresaNome(o.getEmpresaNome())
+                .pontoColeta(o.getPontoColeta())
+                .pesoKg(o.getPesoKg())
+                .dataSolicitacao(o.getDataSolicitacao())
+                .dataPrevista(o.getDataPrevista())
+                .transportadora(o.getTransportadora())
+                .status(o.getStatus())
+                .build();
     }
 }

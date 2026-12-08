@@ -26,4 +26,6 @@ public class OfertaDTO {
     private Integer estoque;
     private LocalDate validade;
     private Boolean ativa;
+    private BigDecimal percentualCashback;
+    private LocalDate inicioValidade;
 }

@@ -27,6 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = ControladorGestaoOfertas.class)
 @Import({ConfiguracaoSeguranca.class, ProvedorTokenJwt.class})
 @ExtendWith(MockitoExtension.class)
+@org.springframework.test.context.TestPropertySource(properties =
+        "mandabaa.jwt.segredo=ChaveSuperSeguraMandabaaParaAssinaturaDeTokenJwtComMaisDe256Bits2026!")
 class ControleAcessoTokenTest {
 
     @Autowired

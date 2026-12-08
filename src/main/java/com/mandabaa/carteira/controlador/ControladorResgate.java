@@ -33,14 +33,14 @@ public class ControladorResgate {
     @PostMapping
     public ResponseEntity<RespostaResgateDTO> solicitarResgate(@RequestBody SolicitacaoResgateDTO solicitacao) {
         ContextoSeguranca.exigirProprioUsuario(solicitacao.getUsuarioId());
-        RespostaResgateDTO resposta = servicoResgate.realizarResgate(solicitacao);
+        RespostaResgateDTO resposta = com.mandabaa.comum.Repeticao.emCasoDeConflito(() -> servicoResgate.realizarResgate(solicitacao));
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<ItemResgateDTO>> listarMeusResgates(@PathVariable Long usuarioId) {
         ContextoSeguranca.exigirProprioUsuario(usuarioId);
-        List<ItemResgateDTO> resgates =servicoResgate.listarResgatesDoUsuario(usuarioId);
+        List<ItemResgateDTO> resgates = com.mandabaa.comum.Repeticao.emCasoDeConflito(() -> servicoResgate.listarResgatesDoUsuario(usuarioId));
         return ResponseEntity.ok(resgates);
     }
 
@@ -63,18 +63,24 @@ public class ControladorResgate {
             @RequestBody Map<String, String> corpo) {
         exigirResgateDaEmpresa(resgateId);
         String situacao = corpo != null ? corpo.get("situacao") : null;
-        return ResponseEntity.ok(servicoResgate.atualizarSituacao(resgateId, situacao));
+        if (ServicoResgate.SITUACAO_EXPIRADO.equalsIgnoreCase(situacao == null ? null : situacao.trim())
+                && ContextoSeguranca.getUsuarioIdAutenticado().isPresent()) {
+            servicoResgate.exigirOfertaVencida(resgateId);
+        }
+        return ResponseEntity.ok(com.mandabaa.comum.Repeticao.emCasoDeConflito(() -> servicoResgate.atualizarSituacao(resgateId, situacao)));
     }
 
     @PatchMapping("/{resgateId}/utilizar")
     public ResponseEntity<ItemResgateDTO> marcarCupomUtilizado(@PathVariable Long resgateId) {
         exigirResgateDaEmpresa(resgateId);
-        return ResponseEntity.ok(servicoResgate.atualizarSituacao(resgateId, ServicoResgate.SITUACAO_UTILIZADO));
+        return ResponseEntity.ok(com.mandabaa.comum.Repeticao.emCasoDeConflito(
+                () -> servicoResgate.atualizarSituacao(resgateId, ServicoResgate.SITUACAO_UTILIZADO)));
     }
 
     @PatchMapping("/{resgateId}/confirmar-pagamento")
     public ResponseEntity<ItemResgateDTO> confirmarPagamentoCashback(@PathVariable Long resgateId) {
         exigirResgateDaEmpresa(resgateId);
-        return ResponseEntity.ok(servicoResgate.atualizarSituacao(resgateId, ServicoResgate.SITUACAO_PAGAMENTO_CONFIRMADO));
+        return ResponseEntity.ok(com.mandabaa.comum.Repeticao.emCasoDeConflito(
+                () -> servicoResgate.atualizarSituacao(resgateId, ServicoResgate.SITUACAO_PAGAMENTO_CONFIRMADO)));
     }
 }

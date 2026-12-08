@@ -25,5 +25,6 @@ public class ItemResgateDTO {
     private Integer pontosDescontados;
     private BigDecimal valorCashback;
     private BigDecimal percentualCashback;
+    private java.time.LocalDate validade;
     private LocalDateTime criadoEm;
 }

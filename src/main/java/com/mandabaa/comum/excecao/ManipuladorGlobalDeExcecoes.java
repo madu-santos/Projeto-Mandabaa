@@ -81,6 +81,29 @@ public class ManipuladorGlobalDeExcecoes {
         return respostaDeErro(HttpStatus.FORBIDDEN, "Acesso negado. Seu perfil não tem permissão para acessar este recurso.");
     }
 
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, Object>> tratarOperacaoSimultanea(Exception excecao) {
+        return respostaDeErro(HttpStatus.CONFLICT,
+                "Outra operação alterou estes dados ao mesmo tempo. Confira e tente novamente.");
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> tratarDadosEmConflito(Exception excecao) {
+        log.warn("Gravação recusada pelo banco", excecao);
+        return respostaDeErro(HttpStatus.CONFLICT, "Já existe um registro com estes dados.");
+    }
+
+    @ExceptionHandler(MuitasTentativasExcecao.class)
+    public ResponseEntity<Map<String, Object>> tratarMuitasTentativas(MuitasTentativasExcecao excecao) {
+        return respostaDeErro(HttpStatus.TOO_MANY_REQUESTS, excecao.getMessage());
+    }
+
+    /** Arquivo inexistente é 404, e não erro interno. */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<Void> tratarArquivoInexistente() {
+        return ResponseEntity.notFound().build();
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> tratarErroInesperado(Exception excecao) {
         log.error("Erro inesperado no servidor", excecao);

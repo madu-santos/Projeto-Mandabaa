@@ -34,6 +34,7 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_SQL_INIT_MODE: always
       SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: "true"
+      MANDABAA_COLETAS_REGISTRO_PELO_CIDADAO: "${MANDABAA_COLETAS_REGISTRO_PELO_CIDADAO:-false}"
     depends_on:
       postgres-mandabaa:
         condition: service_healthy
