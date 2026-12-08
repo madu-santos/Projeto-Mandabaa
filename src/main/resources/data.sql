@@ -15,13 +15,21 @@ INSERT INTO usuario (id, nome, email, senha, cpf, saldo_pontos, perfil)
 VALUES (3, 'Supermercado Verde Ltda', 'empresa@verde.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', NULL, 0, 'USUARIO')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha, perfil = EXCLUDED.perfil;
 
--- Coletas validadas (US01)
+-- Coletas validadas pelo ponto de coleta (US01 — soma exata: 24,5 kg = 1.225 pts base + 25 bônus = 1.250 pts do Alex)
 INSERT INTO coleta (id, usuario_id, ponto_coleta, data_entrega, peso_kg, pontos_recebidos, bonus_recebido, validada)
 VALUES (1, 1, 'Cooperativa Verde', '2026-11-14', 2.5, 125, 25, true)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO coleta (id, usuario_id, ponto_coleta, data_entrega, peso_kg, pontos_recebidos, bonus_recebido, validada)
 VALUES (2, 1, 'Ecoponto Central', '2026-11-09', 1.8, 90, 0, true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO coleta (id, usuario_id, ponto_coleta, data_entrega, peso_kg, pontos_recebidos, bonus_recebido, validada)
+VALUES (3, 1, 'Recicla Capital', '2026-11-02', 8.2, 410, 0, true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO coleta (id, usuario_id, ponto_coleta, data_entrega, peso_kg, pontos_recebidos, bonus_recebido, validada)
+VALUES (4, 1, 'Cooperativa Verde', '2026-10-24', 12.0, 600, 0, true)
 ON CONFLICT (id) DO NOTHING;
 
 -- Catálogo de ofertas (US03) — alinhado à regra oficial: 100 pontos = R$ 2,00 (250 pts = R$ 5,00)

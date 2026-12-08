@@ -88,6 +88,13 @@ function aplicarEstadoSessao() {
             );
         }
 
+        const avisoDemo = document.getElementById('aviso-conta-demo');
+        if (avisoDemo) {
+            const emailAtual = String(usuario.email || '').toLowerCase();
+            const contaDemo = emailAtual === 'alex@mandabaa.com' || emailAtual === 'maria@mandabaa.com';
+            avisoDemo.classList.toggle('oculto', !contaDemo);
+        }
+
         // Carrega dados da conta
         mostrarAba('carteira');
     } else {
@@ -304,7 +311,7 @@ async function carregarHistoricoColetas() {
         lista.innerHTML = `
             <div class="estado-vazio">
                 ${iconeSvg('recycle', 'icone-vazio icone-verde')}
-                <p>Nenhuma coleta registrada para este usuário ainda.</p>
+                <p>Nenhuma coleta validada para este usuário ainda.</p>
             </div>`;
         return;
     }
@@ -313,14 +320,18 @@ async function carregarHistoricoColetas() {
         const dataFormatada = coleta.dataEntrega
             ? new Date(coleta.dataEntrega + 'T00:00:00').toLocaleDateString('pt-BR')
             : '—';
+        const seloValidacao = coleta.validada === false
+            ? `<span class="selo selo-pendente">${iconeSvg('clock', 'icone-inline')} Aguardando validação</span>`
+            : `<span class="selo selo-verificado">${iconeSvg('patch-check', 'icone-verde icone-inline')} Validado no ponto de coleta</span>`;
 
         const linha = document.createElement('div');
         linha.className = 'linha-registro';
         linha.innerHTML = `
             <div class="info">
-                <strong class="titulo-com-icone">${iconeSvg('recycle', 'icone-verde icone-inline')} PET entregue — ${coleta.pontoColeta}</strong>
-                <div class="detalhe">
-                    ${Number(coleta.pesoKg).toFixed(1).replace('.', ',')} kg &nbsp;·&nbsp; ${dataFormatada}
+                <strong class="titulo-com-icone">${iconeSvg('recycle', 'icone-verde icone-inline')} PET entregue — ${textoSeguro(coleta.pontoColeta)}</strong>
+                <div class="detalhe linha-detalhe-historico">
+                    <span>${Number(coleta.pesoKg).toFixed(1).replace('.', ',')} kg &nbsp;·&nbsp; ${dataFormatada}</span>
+                    ${seloValidacao}
                 </div>
             </div>
             <div class="valor-positivo">
@@ -332,61 +343,49 @@ async function carregarHistoricoColetas() {
 }
 
 /* ================================================================
-   US01 — REGISTRAR NOVA ENTREGA (modal)
+   SIMULADOR DE GANHOS (estimativa local — sem alteração de saldo)
    ================================================================ */
 function abrirModalColeta() {
-    const selectPonto = document.getElementById('input-ponto-coleta');
-    const campoOutro  = document.getElementById('campo-ponto-outro');
-    const inputOutro  = document.getElementById('input-ponto-coleta-outro');
-
-    if (selectPonto) selectPonto.value = 'Cooperativa Verde';
-    if (campoOutro)  campoOutro.classList.add('oculto');
-    if (inputOutro)  inputOutro.value = '';
-
-    document.getElementById('input-peso-kg').value = '';
-    document.getElementById('input-bonus').value = '';
+    const inputPeso = document.getElementById('input-peso-kg');
+    if (inputPeso) inputPeso.value = '';
     atualizarPreviaColeta();
     document.getElementById('modal-coleta').classList.remove('oculto');
-    document.getElementById('input-peso-kg').focus();
-}
-
-function alternarCampoOutroPonto() {
-    const selectPonto = document.getElementById('input-ponto-coleta');
-    const campoOutro  = document.getElementById('campo-ponto-outro');
-    const inputOutro  = document.getElementById('input-ponto-coleta-outro');
-    if (!selectPonto || !campoOutro) return;
-
-    if (selectPonto.value === 'OUTRO') {
-        campoOutro.classList.remove('oculto');
-        if (inputOutro) inputOutro.focus();
-    } else {
-        campoOutro.classList.add('oculto');
-        if (inputOutro) inputOutro.value = '';
-    }
+    if (inputPeso) inputPeso.focus();
 }
 
 function atualizarPreviaColeta() {
     const previa = document.getElementById('previa-pontos-coleta');
     if (!previa) return;
 
-    const pesoKg     = parseFloat(document.getElementById('input-peso-kg').value);
-    const bonusTexto = document.getElementById('input-bonus').value.trim();
-    const bonus      = bonusTexto === '' ? 0 : parseInt(bonusTexto, 10);
+    const textoPeso = document.getElementById('input-peso-kg').value.trim();
+    const pesoKg    = parseFloat(textoPeso);
 
-    if (!Number.isFinite(pesoKg) || pesoKg <= 0) {
-        previa.innerHTML = 'Informe o peso em kg para calcular automaticamente os pontos (<strong>1 kg = 50 pts</strong>).';
-        previa.classList.remove('previa-ativa');
+    if (!textoPeso || !Number.isFinite(pesoKg) || pesoKg <= 0) {
+        previa.innerHTML = 'Informe o peso estimado em kg para simular seus pontos (<strong>1 kg = 50 pts</strong> · <strong>100 pts = R$ 2,00</strong>).';
+        previa.classList.remove('previa-ativa', 'previa-erro');
         return;
     }
 
-    const pontosBase  = Math.round(pesoKg * 50);
-    const bonusValido = (Number.isFinite(bonus) && bonus > 0) ? bonus : 0;
-    const totalPts    = pontosBase + bonusValido;
-    const valorReais  = (totalPts * 0.02).toFixed(2).replace('.', ',');
-    const pesoFmt     = pesoKg.toFixed(1).replace('.', ',');
-    const txtBonus    = bonusValido > 0 ? ` + ${bonusValido} bônus` : '';
+    if (pesoKg > 100) {
+        previa.innerHTML = `${iconeSvg('exclamation-triangle', 'icone-erro icone-inline')} Cada entrega aceita no máximo <strong>100 kg</strong> por vez. Informe um valor até 100 kg para simular.`;
+        previa.classList.remove('previa-ativa');
+        previa.classList.add('previa-erro');
+        return;
+    }
 
-    previa.innerHTML = `${iconeSvg('check2-circle', 'icone-verde icone-inline')} <strong>${pesoFmt} kg</strong> (${pontosBase} pts${txtBonus}) = <strong>+${totalPts} pontos</strong> (equivalente a <strong>R$ ${valorReais}</strong>)`;
+    const pontosEstimados = Math.round(pesoKg * 50);
+    const valorEstimado   = (pontosEstimados * 0.02).toFixed(2).replace('.', ',');
+    const pesoFmt         = pesoKg.toFixed(1).replace('.', ',');
+
+    previa.innerHTML = `
+        <div class="previa-resultado-principal">
+            ${iconeSvg('calculator', 'icone-verde icone-inline')}
+            <span>Estimativa para <strong>${pesoFmt} kg</strong>: <strong>${pontosEstimados.toLocaleString('pt-BR')} pontos</strong> (equiv. a <strong>R$ ${valorEstimado}</strong> em benefícios)</span>
+        </div>
+        <div class="previa-resultado-nota">
+            Simulação ilustrativa — sujeita à validação presencial no ponto de coleta. Nenhum saldo é creditado aqui.
+        </div>`;
+    previa.classList.remove('previa-erro');
     previa.classList.add('previa-ativa');
 }
 
@@ -394,60 +393,10 @@ function fecharModalColeta() {
     document.getElementById('modal-coleta').classList.add('oculto');
 }
 
-async function confirmarColeta() {
-    const usuarioId   = obterUsuarioId();
-    const valorSelect = document.getElementById('input-ponto-coleta').value.trim();
-    const valorOutro  = document.getElementById('input-ponto-coleta-outro')?.value.trim() || '';
-    const pontoColeta = valorSelect === 'OUTRO' ? valorOutro : valorSelect;
-    const pesoKg      = parseFloat(document.getElementById('input-peso-kg').value);
-    const bonusTexto  = document.getElementById('input-bonus').value.trim();
-    const bonus       = bonusTexto === '' ? 0 : parseInt(bonusTexto, 10);
-
-    if (!pontoColeta) {
-        exibirAviso('Informe o ponto de coleta.', 'erro');
-        return;
-    }
-    if (!Number.isFinite(pesoKg) || pesoKg <= 0) {
-        exibirAviso('O peso deve ser um número válido maior que zero.', 'erro');
-        return;
-    }
-    if (pesoKg > 100) {
-        exibirAviso('Cada entrega aceita no máximo 100 kg.', 'erro');
-        return;
-    }
-    if (!Number.isFinite(bonus) || bonus < 0) {
-        exibirAviso('Os pontos de bônus não podem ser negativos.', 'erro');
-        return;
-    }
-    if (bonus > 500) {
-        exibirAviso('O bônus por entrega é de no máximo 500 pontos.', 'erro');
-        return;
-    }
-
+function irParaPontosDoSimulador() {
     fecharModalColeta();
-
-    try {
-        const resposta = await fetch(`${ENDERECO_API}/coletas`, {
-            method:  'POST',
-            headers: cabecalhosAutenticados({ 'Content-Type': 'application/json' }),
-            body:    JSON.stringify({ usuarioId, pontoColeta, pesoKg, bonus })
-        });
-
-        const texto = await resposta.text();
-        const dados = texto ? JSON.parse(texto) : null;
-
-        if (resposta.ok && dados) {
-            const totalCreditado = (dados.pontosRecebidos || 0) + (dados.bonusRecebido || 0);
-            const detalheBonus = dados.bonusRecebido > 0 ? ` (${dados.pontosRecebidos} base + ${dados.bonusRecebido} bônus)` : '';
-            exibirAviso(`Coleta registrada. +${totalCreditado} pontos adicionados${detalheBonus}.`, 'sucesso');
-            carregarCarteira();
-            carregarHistoricoColetas();
-        } else {
-            const msg = (dados && dados.mensagem) || 'Não foi possível registrar a coleta.';
-            exibirAviso(msg, 'erro');
-        }
-    } catch (_) {
-        exibirAviso('Não foi possível conectar ao servidor.', 'erro');
+    if (typeof mostrarPontos === 'function') {
+        mostrarPontos();
     }
 }
 
