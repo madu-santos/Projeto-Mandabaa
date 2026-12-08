@@ -56,8 +56,8 @@
 
 ## 5. Atualização Sprint 6 (02/12/2026 — Integração e Correções)
 
-* **Pendência da tela resolvida:** a interface do cidadão (`index.html` / `script.js`) agora possui o modal **`+ Registrar Entrega`** para registrar coletas diretamente pela tela, sem depender de chamada manual via API.
-* **Correções de regra de negócio (Pessoa 4):** corrigido o cálculo de pontos com `bonus` e a validação contra peso `NaN` / inválido (`ServicoColetaValidacaoPesoTest` e `ControladorColetaValidacaoTest`).
-* **Integração real com banco + JWT (Pessoa 5):** fluxo completo de coleta (autenticação JWT + gravação + atualização de saldo e histórico) coberto por `FluxoCidadaoIntegracaoTest`.
-* **Suíte consolidada atual:** **157/157 testes passando** (evidência em `docs/registros-ia/evidencias/sprint6-pessoa5-mvn-test.txt`).
+* **Simulador de ganhos na interface do cidadão (`index.html` / `script.js`):** o modal da carteira foi ajustado para **`Simulador de Ganhos`** (cálculo local puramente estimativo, sem chamada a `POST /api/coletas` e sem alterar o saldo do cidadão), evitando que o próprio usuário gere crédito sem validação do ponto de coleta. O endpoint `POST /api/coletas` permanece implementado e validado no backend para o futuro perfil de operador do ponto. O histórico inicial da conta de demonstração (Alex) foi sincronizado com 4 entregas validadas (`24,5 kg` = `1.250 pontos` exatos) exibindo o selo **`Validado no ponto de coleta`**.
+* **Correções de regra de negócio (Pessoa 4):** corrigido o cálculo de pontos com `bonus` e a validação contra peso `NaN` / inválido (`ServicoColetaValidacaoPesoTest` e `ControladorColetaValidacaoTest`), além dos limites máximos por entrega (`100 kg` e `500 pts` de bônus).
+* **Integração real com banco + JWT (Pessoa 5):** fluxo completo de coleta (autenticação JWT + gravação + atualização de saldo e histórico) coberto por `FluxoCidadaoIntegracaoTest` e `CorrecoesApresentacaoIntegracaoTest`.
+* **Suíte consolidada atual:** **165/165 testes passando**.
 

@@ -2,7 +2,7 @@
 
 .painel-busca {
     background: var(--superficie);
-    border: 1.5px solid var(--cinza-borda);
+    border: 1px solid var(--cinza-borda);
     border-radius: var(--raio-grande);
     padding: 1.25rem;
     box-shadow: var(--sombra-suave);
@@ -40,7 +40,7 @@
     padding: 0.7rem 1rem;
     border-radius: var(--raio-medio);
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
 }
 
 .mensagem-pontos:empty {
@@ -59,10 +59,17 @@
 
 .cartao-ponto {
     background: var(--superficie);
-    border: 1.5px solid var(--cinza-borda);
+    border: 1px solid var(--cinza-borda);
     border-radius: var(--raio-grande);
-    padding: 1.25rem;
+    padding: 1.3rem;
     box-shadow: var(--sombra-suave);
+    transition: var(--transicao);
+}
+
+.cartao-ponto:hover,
+.cartao-ponto-aberto {
+    border-color: var(--verde-claro);
+    box-shadow: var(--sombra-media);
 }
 
 .ponto-topo {
@@ -72,9 +79,36 @@
     align-items: baseline;
 }
 
+.ponto-titulo-clicavel {
+    margin: 0;
+}
+
+.botao-titulo-ponto {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--texto-escuro);
+    cursor: pointer;
+    text-align: left;
+    transition: var(--transicao);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.botao-titulo-ponto:hover {
+    color: var(--verde-primario);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 .ponto-distancia {
     color: var(--verde-primario);
-    font-weight: 800;
+    font-weight: 700;
     white-space: nowrap;
 }
 
@@ -82,50 +116,117 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin: 0.4rem 0 0.7rem;
+    margin: 0.45rem 0 0.75rem;
 }
 
 .ponto-dado {
     font-size: 0.88rem;
     color: var(--texto-medio);
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.22rem;
+}
+
+.ponto-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 0.8rem;
 }
 
 .botao-rota {
-    display: inline-block;
-    margin-top: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     color: var(--verde-primario);
-    font-weight: 700;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.botao-rota:hover {
+    color: var(--verde-escuro);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.botao-detalhes-us08 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--verde-pastel);
+    color: var(--verde-escuro);
+    border: 1px solid var(--verde-pill);
+    border-radius: var(--raio-pequeno);
+    padding: 0.4rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transicao);
+}
+
+.botao-detalhes-us08 .icone-svg {
+    color: var(--verde-primario);
+}
+
+.botao-detalhes-us08:hover {
+    background: var(--verde-primario);
+    color: #ffffff;
+    border-color: var(--verde-primario);
+}
+
+.botao-detalhes-us08:hover .icone-svg {
+    color: #ffffff;
 }
 
 /* US08 — Detalhes da verificação do ponto */
 .bloco-verificacao {
-    margin-top: 0.8rem;
-    padding: 0.75rem 0.9rem;
-    background: #f0fdf4;
+    margin-top: 0.85rem;
+    padding: 0.85rem 1rem;
+    background: var(--fundo-pagina);
+    border: 1px solid var(--verde-pill);
     border-left: 4px solid var(--verde-primario);
     border-radius: var(--raio-medio);
     font-size: 0.86rem;
+    animation: fadeIn 0.2s ease;
 }
 
 .bloco-verificacao.alerta {
-    border-left-color: #f59e0b;
+    border-color: #fde68a;
+    border-left-color: #d97706;
     background: #fffbeb;
 }
 
 .bloco-verificacao h4 {
-    margin: 0 0 0.35rem 0;
+    margin: 0 0 0.4rem 0;
     font-size: 0.92rem;
     color: var(--verde-escuro);
 }
 
 .bloco-verificacao.alerta h4 {
-    color: #b45309;
+    color: #92400e;
 }
 
 .link-denuncia {
-    margin-top: 0.4rem;
-    font-size: 0.82rem;
-    color: var(--texto-medio);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--verde-primario);
+    text-decoration: none;
+}
+
+.link-denuncia:hover {
+    color: var(--verde-escuro);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.nota-verificacao {
+    margin-top: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--texto-suave);
     font-style: italic;
 }

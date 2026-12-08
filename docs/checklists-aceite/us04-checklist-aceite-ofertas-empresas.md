@@ -20,7 +20,7 @@
 | # | Critério | Integração / API + Banco | Pré-validação na Tela (Roteiro) |
 | :-: | :--- | :---: | :---: |
 | 1 | Cadastro de empresa parceira e login B2B com JWT (`ROLE_EMPRESA`) | ✅ | ✅ |
-| 2 | Cadastro de oferta na aba **Gerenciar Cupons** (título, descrição, tipo, custo, validade, estoque e condições) | ✅ | ✅ |
+| 2 | Cadastro de oferta na aba **Ofertas e Cupons** (título, descrição, tipo, custo, validade, estoque e condições) | ✅ | ✅ |
 | 3 | Oferta de cashback com valor e condições configurados | ✅ | ✅ |
 | 4 | Validação de campos obrigatórios retornando HTTP 400 e aviso claro na tela | ✅ | ✅ |
 | 5 | Validação de cupom (`DISPONIVEL` → `UTILIZADO`) com bloqueio de reuso e confirmação de cashback (`PAGAMENTO_PENDENTE` → `PAGAMENTO_CONFIRMADO`) | ✅ | ✅ |
