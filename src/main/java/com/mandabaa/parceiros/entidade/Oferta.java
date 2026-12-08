@@ -80,4 +80,15 @@ public class Oferta {
 
     @Column(nullable = false)
     private Boolean ativa;
+
+    /** Empresa do Portal B2B dona da oferta. É por este id, e não pelo nome, que o acesso é controlado. */
+    @Column(name = "empresa_portal_id")
+    private Long empresaPortalId;
+
+    /** Preenchidos apenas na listagem do painel da empresa (US04). Não são gravados. */
+    @jakarta.persistence.Transient
+    private Long quantidadeResgatada;
+
+    @jakarta.persistence.Transient
+    private Long quantidadeUtilizada;
 }

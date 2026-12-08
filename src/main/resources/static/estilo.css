@@ -1120,14 +1120,43 @@ body {
 
 .aviso-sem-saldo {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 0.6rem;
+    gap: 0.7rem;
     background: rgba(255, 255, 255, 0.14);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    padding: 0.75rem 0.95rem;
+    padding: 0.85rem 1rem;
     border-radius: var(--raio-medio);
     font-size: 0.87rem;
     margin-bottom: 1rem;
+}
+
+.aviso-sem-saldo-texto {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+}
+
+.botao-aviso-pontos {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--raio-pequeno);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transicao);
+}
+
+.botao-aviso-pontos:hover {
+    background: #ffffff;
+    color: var(--verde-escuro);
+    border-color: #ffffff;
 }
 
 .aviso-icone {
@@ -1354,6 +1383,13 @@ body {
     color: var(--texto-escuro);
     margin-bottom: 0.3rem;
     line-height: 1.35;
+}
+
+.descricao-oferta {
+    font-size: 0.86rem;
+    color: var(--texto-medio);
+    line-height: 1.45;
+    margin-bottom: 0.45rem;
 }
 
 .cartao-item .parceiro {

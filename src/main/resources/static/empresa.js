@@ -280,7 +280,7 @@ async function carregarRelatorioEsg() {
 async function carregarOfertasEmpresa() {
     const empresaId = obterEmpresaId();
     const corpo = document.getElementById('tabela-ofertas-corpo');
-    corpo.innerHTML = '<tr><td colspan="5" style="text-align:center;">Carregando...</td></tr>';
+    corpo.innerHTML = '<tr><td colspan="8" style="text-align:center;">Carregando...</td></tr>';
 
     let ofertas = [];
     try {
@@ -298,10 +298,11 @@ async function carregarOfertasEmpresa() {
     } catch (_) { /* fallback */ }
 
     if (!ofertas.length) {
-        corpo.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--texto-suave);">Nenhum cupom cadastrado para esta empresa ainda.</td></tr>';
+        corpo.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--texto-suave);">Nenhum cupom cadastrado para esta empresa ainda.</td></tr>';
         return;
     }
 
+    ofertas.sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
     corpo.innerHTML = '';
     ofertas.forEach(o => {
         const tr = document.createElement('tr');
@@ -309,24 +310,64 @@ async function carregarOfertasEmpresa() {
             ? '<span class="selo selo-cashback">Cashback</span>'
             : '<span class="selo selo-cupom">Cupom</span>';
 
-        const statusBadge = o.estoque > 0
-            ? '<span class="selo selo-disponivel">Ativo</span>'
-            : '<span class="selo selo-esgotada">Esgotado</span>';
+        const statusBadge = !o.ativa
+            ? '<span class="selo selo-expirado">Inativa</span>'
+            : (o.estoque > 0
+                ? '<span class="selo selo-disponivel">Ativo</span>'
+                : '<span class="selo selo-esgotada">Esgotado</span>');
+
+        const validade = o.validade
+            ? ` · até ${new Date(o.validade + 'T00:00:00').toLocaleDateString('pt-BR')}`
+            : '';
+        const promocao = o.promocional ? ' · promoção' : '';
 
         tr.innerHTML = `
-            <td><strong>${o.titulo}</strong><div style="font-size:0.75rem;color:var(--texto-suave);">${o.condicoes || ''}</div></td>
+            <td><strong>${escaparHtml(o.titulo)}</strong><div style="font-size:0.76rem;color:var(--texto-suave);">${escaparHtml(o.descricao)}${validade}${promocao}</div></td>
             <td>${badgeTipo}</td>
-            <td><strong>${o.custoPontos}</strong> pts</td>
-            <td>${o.estoque} un.</td>
+            <td style="white-space:nowrap;"><strong>${o.custoPontos}</strong> pts</td>
+            <td style="white-space:nowrap;">${o.estoque} un.</td>
+            <td>${o.quantidadeResgatada ?? 0}</td>
+            <td>${o.quantidadeUtilizada ?? 0}</td>
             <td>${statusBadge}</td>
+            <td><button type="button" class="botao-secundario botao-acao-tabela">${o.ativa ? 'Desativar' : 'Ativar'}</button></td>
         `;
+        tr.querySelector('button').onclick = () => alterarAtivacaoOferta(o.id, !o.ativa);
         corpo.appendChild(tr);
     });
+}
+
+/* Textos digitados por empresas nunca são interpretados como HTML. */
+function escaparHtml(texto) {
+    return String(texto ?? '').replace(/[&<>"']/g,
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function alterarAtivacaoOferta(ofertaId, ativa) {
+    try {
+        const resposta = await fetch(`${ENDERECO_API}/empresa/ofertas/${ofertaId}/ativacao?ativa=${ativa}`, {
+            method: 'PATCH',
+            headers: cabecalhosAutenticadosEmpresa()
+        });
+        if (tratarSessaoExpiradaSeNecessario(resposta)) return;
+        exibirAviso(
+            resposta.ok ? (ativa ? 'Oferta ativada.' : 'Oferta desativada.') : 'Não foi possível alterar a oferta.',
+            resposta.ok ? 'sucesso' : 'erro'
+        );
+        carregarOfertasEmpresa();
+    } catch (_) {
+        exibirAviso('Não foi possível conectar ao servidor.', 'erro');
+    }
+}
+
+function alternarCampoPromocao() {
+    const marcada = document.getElementById('oferta-promocional').checked;
+    document.getElementById('box-inicio-promocao').classList.toggle('oculto', !marcada);
 }
 
 function abrirModalNovaOferta() {
     document.getElementById('form-nova-oferta').reset();
     document.getElementById('box-campo-cashback').classList.add('oculto');
+    document.getElementById('box-inicio-promocao').classList.add('oculto');
     document.getElementById('modal-nova-oferta').classList.remove('oculto');
 }
 
@@ -345,32 +386,43 @@ async function salvarNovaOferta(evento) {
     const empresa   = obterEmpresaLogada();
 
     const titulo        = document.getElementById('oferta-titulo').value.trim();
+    const descricao     = document.getElementById('oferta-descricao').value.trim();
     const tipo          = document.getElementById('oferta-tipo').value;
     const custoPontos   = parseInt(document.getElementById('oferta-custo').value);
     const estoque       = parseInt(document.getElementById('oferta-estoque').value);
     const condicoes     = document.getElementById('oferta-condicoes').value.trim();
+    const validade      = document.getElementById('oferta-validade').value || null;
     const valorCashback = tipo === 'CASHBACK'
         ? parseFloat(document.getElementById('oferta-valor-cashback').value) || null
         : null;
+    const percentualCashback = tipo === 'CASHBACK'
+        ? parseFloat(document.getElementById('oferta-percentual').value) || null
+        : null;
+    const promocional    = document.getElementById('oferta-promocional').checked;
+    const inicioValidade = promocional ? (document.getElementById('oferta-inicio').value || null) : null;
 
     // Usa o nome fantasia da empresa logada como parceiro
     const parceiro = empresa ? (empresa.nomeFantasia || 'Empresa Parceira') : 'Empresa Parceira';
-
-    fecharModalNovaOferta();
 
     try {
         const resposta = await fetch(`${ENDERECO_API}/empresa/ofertas`, {
             method: 'POST',
             headers: cabecalhosAutenticadosEmpresa({ 'Content-Type': 'application/json; charset=utf-8' }),
-            body: JSON.stringify({ empresaId, titulo, parceiro, tipo, custoPontos, estoque, condicoes, valorCashback })
+            body: JSON.stringify({
+                empresaId, titulo, descricao, parceiro, tipo, custoPontos, estoque, condicoes,
+                valorCashback, percentualCashback, validade, promocional, inicioValidade
+            })
         });
         if (tratarSessaoExpiradaSeNecessario(resposta)) return;
 
         if (resposta.ok) {
+            fecharModalNovaOferta();
             exibirAviso('Oferta cadastrada com sucesso.', 'sucesso');
             carregarOfertasEmpresa();
         } else {
-            exibirAviso('Erro ao cadastrar oferta.', 'erro');
+            // O formulário continua aberto para a empresa corrigir o que o servidor apontou.
+            const erro = await resposta.json().catch(() => null);
+            exibirAviso((erro && erro.mensagem) || 'Erro ao cadastrar oferta.', 'erro');
         }
     } catch (_) {
         exibirAviso('Não foi possível conectar ao servidor.', 'erro');
@@ -456,15 +508,17 @@ async function carregarCashbacksPendentes() {
 
     corpo.innerHTML = '';
     pendentes.forEach(item => {
-        const valorFormatado = item.valorCashback != null
-            ? `R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}`
-            : `R$ ${(Number(item.pontosDescontados || 0) * 0.02).toFixed(2).replace('.', ',')}`;
+        const valorFormatado = item.percentualCashback != null
+            ? `${item.percentualCashback}%`
+            : (item.valorCashback != null
+                ? `R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}`
+                : `R$ ${(Number(item.pontosDescontados || 0) * 0.02).toFixed(2).replace('.', ',')}`);
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>#${item.resgateId}</td>
-            <td><strong>${item.tituloOferta || 'Cashback'}</strong><div style="font-size:0.75rem; color:var(--texto-suave);">Cód: ${item.codigoComprovante || '—'}</div></td>
-            <td><code>${item.formaRecebimento || '—'}</code></td>
+            <td><strong>${escaparHtml(item.tituloOferta || 'Cashback')}</strong><div style="font-size:0.75rem; color:var(--texto-suave);">Cód: ${escaparHtml(item.codigoComprovante || '—')}</div></td>
+            <td><code>${escaparHtml(item.formaRecebimento || '—')}</code></td>
             <td><strong>${valorFormatado}</strong></td>
             <td>${item.pontosDescontados} pts</td>
             <td>
@@ -531,11 +585,11 @@ async function carregarLotes() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>#${l.id}</td>
-            <td><span class="celula-icone">${iconeSvg('geo-alt', 'icone-verde icone-inline')} ${l.pontoColeta}</span></td>
+            <td><span class="celula-icone">${iconeSvg('geo-alt', 'icone-verde icone-inline')} ${escaparHtml(l.pontoColeta)}</span></td>
             <td><strong>${l.pesoKg} kg</strong></td>
-            <td>${l.dataPrevista || 'A definir'}</td>
-            <td><span class="celula-icone">${iconeSvg('truck', 'icone-verde icone-inline')} ${l.transportadora}</span></td>
-            <td><span class="selo selo-pendente">${l.status}</span></td>
+            <td>${escaparHtml(l.dataPrevista || 'A definir')}</td>
+            <td><span class="celula-icone">${iconeSvg('truck', 'icone-verde icone-inline')} ${escaparHtml(l.transportadora)}</span></td>
+            <td><span class="selo selo-pendente">${escaparHtml(l.status)}</span></td>
         `;
         corpo.appendChild(tr);
     });

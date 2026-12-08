@@ -208,8 +208,25 @@
 }
 
 .link-denuncia {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--verde-primario);
+    text-decoration: none;
+}
+
+.link-denuncia:hover {
+    color: var(--verde-escuro);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.nota-verificacao {
     margin-top: 0.45rem;
-    font-size: 0.82rem;
-    color: var(--texto-medio);
+    font-size: 0.8rem;
+    color: var(--texto-suave);
     font-style: italic;
 }

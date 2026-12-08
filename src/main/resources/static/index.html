@@ -417,8 +417,14 @@
                         <span id="regra-calculo">1 kg de PET = 50 pontos &nbsp;·&nbsp; 100 pontos = R$ 2,00</span>
                     </div>
                     <div id="aviso-sem-saldo" class="aviso-sem-saldo oculto">
-                        <svg class="icone-svg aviso-icone" aria-hidden="true"><use href="#bi-info-circle"></use></svg>
-                        <span>Você ainda não tem pontos. Entregue garrafas PET em um ponto de coleta para começar.</span>
+                        <div class="aviso-sem-saldo-texto">
+                            <svg class="icone-svg aviso-icone" aria-hidden="true"><use href="#bi-info-circle"></use></svg>
+                            <span>Você ainda não tem pontos. Entregue garrafas PET em um ponto de coleta para começar.</span>
+                        </div>
+                        <button type="button" class="botao-aviso-pontos" onclick="mostrarPontos()">
+                            <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-geo-alt"></use></svg>
+                            <span>Buscar pontos de coleta</span>
+                        </button>
                     </div>
                     <button type="button" class="botao-primario botao-carteira" onclick="mostrarAba('beneficios')">
                         <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-gift"></use></svg>
@@ -579,12 +585,12 @@
                 <input id="input-ponto-coleta-outro" type="text" placeholder="Ex.: Cooperativa Bairro Sul">
             </div>
             <div class="campo-formulario">
-                <label for="input-peso-kg">Peso conferido na balança (kg)</label>
-                <input id="input-peso-kg" type="number" step="0.1" min="0.1" placeholder="Ex.: 2.5" oninput="atualizarPreviaColeta()">
+                <label for="input-peso-kg">Peso conferido na balança (kg · máx. 100 kg)</label>
+                <input id="input-peso-kg" type="number" step="0.1" min="0.1" max="100" placeholder="Ex.: 2.5" oninput="atualizarPreviaColeta()">
             </div>
             <div class="campo-formulario">
-                <label for="input-bonus">Bônus de campanha do ponto (opcional)</label>
-                <input id="input-bonus" type="number" min="0" placeholder="0" oninput="atualizarPreviaColeta()">
+                <label for="input-bonus">Bônus de campanha do ponto (opcional · máx. 500 pts)</label>
+                <input id="input-bonus" type="number" min="0" max="500" placeholder="0" oninput="atualizarPreviaColeta()">
             </div>
             <div id="previa-pontos-coleta" class="previa-coleta">
                 Informe o peso em kg para calcular automaticamente os pontos (<strong>1 kg = 50 pts</strong>).

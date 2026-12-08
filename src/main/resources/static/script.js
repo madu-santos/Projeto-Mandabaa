@@ -411,8 +411,16 @@ async function confirmarColeta() {
         exibirAviso('O peso deve ser um número válido maior que zero.', 'erro');
         return;
     }
+    if (pesoKg > 100) {
+        exibirAviso('Cada entrega aceita no máximo 100 kg.', 'erro');
+        return;
+    }
     if (!Number.isFinite(bonus) || bonus < 0) {
         exibirAviso('Os pontos de bônus não podem ser negativos.', 'erro');
+        return;
+    }
+    if (bonus > 500) {
+        exibirAviso('O bônus por entrega é de no máximo 500 pontos.', 'erro');
         return;
     }
 
@@ -484,17 +492,22 @@ async function carregarOfertas() {
                 ? `<div class="estoque-info estoque-baixo">${iconeSvg('exclamation-triangle', 'icone-alerta icone-inline')} Apenas ${oferta.estoque} disponíveis</div>`
                 : `<div class="estoque-info">${oferta.estoque} disponíveis</div>`);
 
+        const descricaoHtml = oferta.descricao
+            ? `<p class="descricao-oferta">${textoSeguro(oferta.descricao)}</p>`
+            : '';
+
         cartao.innerHTML = `
             <div>
                 <div class="cartao-item-topo">
                     ${seloTipo}
                     ${esgotada ? '<span class="selo selo-esgotada">Esgotado</span>' : ''}
                 </div>
-                <h3>${oferta.titulo}</h3>
-                <p class="parceiro">${iconeSvg('building', 'icone-verde icone-inline')} ${oferta.parceiro}</p>
+                <h3>${textoSeguro(oferta.titulo)}</h3>
+                ${descricaoHtml}
+                <p class="parceiro">${iconeSvg('building', 'icone-verde icone-inline')} ${textoSeguro(oferta.parceiro)}</p>
                 <div class="etiqueta-pontos">${oferta.custoPontos.toLocaleString('pt-BR')}<small> pontos</small></div>
                 ${infoEstoque}
-                <p class="condicoes">${oferta.condicoes || ''}</p>
+                <p class="condicoes">${textoSeguro(oferta.condicoes)}</p>
             </div>
             <button class="botao-primario" ${esgotada ? 'disabled' : ''}>
                 ${esgotada ? 'Esgotado' : 'Resgatar'}
@@ -622,21 +635,25 @@ async function carregarMeusResgates() {
 
     resgates.forEach(item => {
         const { classeSelo, rotuloSelo, icone, dica } = mapearSituacao(item.situacao);
-        const valorCashbackTxt = (item.tipo === 'CASHBACK' && item.valorCashback != null)
-            ? ` &nbsp;·&nbsp; Valor: <strong>R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}</strong>`
+        const valorCashbackTxt = item.tipo === 'CASHBACK'
+            ? (item.percentualCashback != null
+                ? ` &nbsp;·&nbsp; Cashback: <strong>${item.percentualCashback}%</strong>`
+                : (item.valorCashback != null
+                    ? ` &nbsp;·&nbsp; Valor: <strong>R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}</strong>`
+                    : ''))
             : '';
         const pixTxt = (item.tipo === 'CASHBACK' && item.formaRecebimento)
-            ? ` &nbsp;·&nbsp; PIX: <code>${item.formaRecebimento}</code>`
+            ? ` &nbsp;·&nbsp; PIX: <code>${textoSeguro(item.formaRecebimento)}</code>`
             : '';
 
         const linha = document.createElement('div');
         linha.className = 'linha-registro';
         linha.innerHTML = `
             <div class="info">
-                <strong class="titulo-com-icone">${iconeSvg(icone, 'icone-verde icone-inline')} ${item.tituloOferta || 'Benefício resgatado'}</strong>
+                <strong class="titulo-com-icone">${iconeSvg(icone, 'icone-verde icone-inline')} ${textoSeguro(item.tituloOferta || 'Benefício resgatado')}</strong>
                 <div class="detalhe">
-                    ${item.parceiro ? `${item.parceiro} &nbsp;·&nbsp; ` : ''}
-                    Código: <code>${item.codigoComprovante || '—'}</code>
+                    ${item.parceiro ? `${textoSeguro(item.parceiro)} &nbsp;·&nbsp; ` : ''}
+                    Código: <code>${textoSeguro(item.codigoComprovante || '—')}</code>
                     &nbsp;·&nbsp; ${item.pontosDescontados} pts descontados${valorCashbackTxt}${pixTxt}
                 </div>
                 ${dica ? `<div class="dica-status-resgate">${dica}</div>` : ''}
@@ -689,10 +706,10 @@ async function carregarEmpresasParceiras() {
             <div>
                 <div class="cartao-item-topo">
                     <span class="selo selo-disponivel">Parceira ativa</span>
-                    <span class="selo-ramo">${emp.ramoAtuacao || 'Varejo'}</span>
+                    <span class="selo-ramo">${textoSeguro(emp.ramoAtuacao || 'Varejo')}</span>
                 </div>
-                <h3 style="margin-top:0.5rem;">${emp.nomeFantasia}</h3>
-                <p class="condicoes" style="color:var(--texto-medio); margin-top:0.4rem;">${emp.descricao || 'Empresa comprometida com a economia circular e redução de resíduos plásticos.'}</p>
+                <h3 style="margin-top:0.5rem;">${textoSeguro(emp.nomeFantasia)}</h3>
+                <p class="condicoes" style="color:var(--texto-medio); margin-top:0.4rem;">${textoSeguro(emp.descricao || 'Empresa comprometida com a economia circular e redução de resíduos plásticos.')}</p>
                 <div class="metricas-empresa-card">
                     <span>${iconeSvg('gift', 'icone-verde icone-inline')} <strong>${ofertasAtivas}</strong> benefício(s) disponível(is)</span>
                     <span>${iconeSvg('recycle', 'icone-verde icone-inline')} <strong>${petKg} kg</strong> de PET viabilizados</span>
@@ -726,3 +743,9 @@ function exibirAviso(mensagem, tipo) {
 document.addEventListener('DOMContentLoaded', () => {
     aplicarEstadoSessao();
 });
+
+/* Textos cadastrados por empresas nunca são interpretados como HTML. */
+function textoSeguro(texto) {
+    return String(texto ?? '').replace(/[&<>"']/g,
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}

@@ -140,22 +140,44 @@
         .tabela-dados th {
             background: #f7fbf8;
             color: var(--texto-escuro);
-            padding: 0.9rem 1rem;
-            font-size: 0.82rem;
+            padding: 0.8rem 0.75rem;
+            font-size: 0.78rem;
             font-weight: 600;
             border-bottom: 1px solid var(--cinza-borda);
+            white-space: nowrap;
         }
         .tabela-dados td {
-            padding: 0.95rem 1rem;
-            font-size: 0.9rem;
+            padding: 0.85rem 0.75rem;
+            font-size: 0.87rem;
             border-bottom: 1px solid var(--cinza-suave);
             color: var(--texto-medio);
+            vertical-align: middle;
         }
         .tabela-dados tbody tr:last-child td {
             border-bottom: none;
         }
         .tabela-dados tbody tr:hover {
             background: #f7fbf8;
+        }
+        #aba-ofertas .tabela-dados td:first-child {
+            min-width: 210px;
+        }
+        .botao-acao-tabela {
+            padding: 0.34rem 0.7rem;
+            font-size: 0.8rem;
+            width: auto;
+            white-space: nowrap;
+        }
+        .checkbox-promocao {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            margin-bottom: 0.35rem !important;
+        }
+        .checkbox-promocao input[type="checkbox"] {
+            width: auto;
+            accent-color: var(--verde-primario);
         }
 
         /* ===== VALIDADOR PDV ===== */
@@ -745,13 +767,16 @@
                             <tr>
                                 <th>Título da oferta</th>
                                 <th>Tipo</th>
-                                <th>Custo em pontos</th>
-                                <th>Estoque disponível</th>
+                                <th>Custo</th>
+                                <th>Estoque</th>
+                                <th>Resgatados</th>
+                                <th>Utilizados</th>
                                 <th>Status</th>
+                                <th>Ação</th>
                             </tr>
                         </thead>
                         <tbody id="tabela-ofertas-corpo">
-                            <tr><td colspan="5" style="text-align:center; color:var(--texto-suave);">Carregando ofertas da empresa...</td></tr>
+                            <tr><td colspan="8" style="text-align:center; color:var(--texto-suave);">Carregando ofertas da empresa...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -886,7 +911,7 @@
 
     <!-- ===== MODAL: CADASTRAR NOVA OFERTA ===== -->
     <div id="modal-nova-oferta" class="fundo-modal oculto">
-        <div class="cartao-modal" style="max-width: 500px; text-align: left;">
+        <div class="cartao-modal" style="max-width: 500px; text-align: left; max-height: 92vh; overflow-y: auto;">
             <div class="modal-icone" style="text-align: center;">
                 <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-tag"></use></svg>
             </div>
@@ -900,6 +925,11 @@
                 </div>
 
                 <div class="campo-formulario">
+                    <label for="oferta-descricao">Descrição do benefício</label>
+                    <input id="oferta-descricao" type="text" placeholder="Ex.: Desconto em frutas e verduras" required>
+                </div>
+
+                <div class="campo-formulario">
                     <label for="oferta-tipo">Tipo de recompensa</label>
                     <select id="oferta-tipo" class="select-formulario" onchange="alternarCampoCashback()">
                         <option value="CUPOM">Cupom de desconto</option>
@@ -908,9 +938,33 @@
                 </div>
 
                 <div id="box-campo-cashback" class="campo-formulario oculto">
-                    <label for="oferta-valor-cashback">Valor do cashback (R$)</label>
-                    <input id="oferta-valor-cashback" type="number" step="0.50" min="1.00" placeholder="Ex.: 5.00">
-                    <small style="color: var(--texto-suave); font-size: 0.78rem;">Regra oficial de conversão: 100 pontos = R$ 2,00 (ex.: R$ 5,00 = 250 pontos).</small>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem;">
+                        <div>
+                            <label for="oferta-valor-cashback">Valor do cashback (R$)</label>
+                            <input id="oferta-valor-cashback" type="number" step="0.50" min="1.00" placeholder="Ex.: 5.00">
+                        </div>
+                        <div>
+                            <label for="oferta-percentual">Ou percentual (%)</label>
+                            <input id="oferta-percentual" type="number" step="1" min="1" max="100" placeholder="Ex.: 10">
+                        </div>
+                    </div>
+                    <small style="color: var(--texto-suave); font-size: 0.78rem; display: block; margin-top: 0.35rem;">Regra oficial de conversão: 100 pontos = R$ 2,00 (ex.: R$ 5,00 = 250 pontos).</small>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="oferta-validade">Válida até</label>
+                    <input id="oferta-validade" type="date" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label class="checkbox-promocao">
+                        <input id="oferta-promocional" type="checkbox" onchange="alternarCampoPromocao()">
+                        <span>Oferta promocional</span>
+                    </label>
+                    <div id="box-inicio-promocao" class="oculto" style="margin-top: 0.45rem;">
+                        <label for="oferta-inicio">Início da promoção</label>
+                        <input id="oferta-inicio" type="date">
+                    </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem;">
