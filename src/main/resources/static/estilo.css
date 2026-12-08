@@ -2008,3 +2008,22 @@ body {
         max-width: none;
     }
 }
+
+/* Cabeçalho: quebra em linhas em vez de empurrar botões para fora da tela */
+.area-usuario-header { max-width: 100%; }
+.perfil-logado-header,
+.acoes-auth-header { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 720px) {
+    .barra-conteudo > .area-usuario-header { flex-shrink: 1; }
+    .nav-links-visitante { flex-wrap: wrap; }
+}
+
+.filtro-parceiro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: var(--texto-medio);
+}
+.filtro-parceiro.oculto { display: none; }

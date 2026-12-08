@@ -45,6 +45,9 @@ INSERT INTO oferta (id, parceiro, titulo, descricao, condicoes, tipo, valor_cash
 VALUES (30, 'EcoLuz Solar', 'Desconto na Conta de Energia', 'Desconto especial na tarifa de energia sustentável.', 'Oferta temporariamente esgotada.', 'CUPOM', NULL, 1500, 0, '2026-12-31', true)
 ON CONFLICT (id) DO NOTHING;
 
+-- As ofertas de exemplo valem sempre pelos próximos seis meses, para a demonstração não ficar vazia
+UPDATE oferta SET validade = CURRENT_DATE + 180 WHERE id IN (10, 20, 30);
+
 -- Dono de cada oferta no Portal B2B (1 = Supermercado Verde, 3 = EcoLuz Solar)
 UPDATE oferta SET empresa_portal_id = 1 WHERE id IN (10, 20);
 UPDATE oferta SET empresa_portal_id = 3 WHERE id = 30;
@@ -61,6 +64,10 @@ ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha;
 INSERT INTO empresa (id, nome_fantasia, razao_social, cnpj, email, senha, ramo_atuacao, descricao, criado_em)
 VALUES (3, 'EcoLuz Solar', 'EcoLuz Energia Renovável do Brasil', '44555666000177', 'ecoluz@empresa.com', '$2a$10$BEHESQGLtYpJqA7Uvk8cn.NcLa.T1IQfY5HSmFugWmY4SDfdtYE0K', 'Energia Limpa', 'Pioneira em soluções de energia solar e compensação ambiental.', '2026-03-01')
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, senha = EXCLUDED.senha;
+
+-- Lotes antigos, gravados só com o nome, passam a pertencer à empresa mais antiga com aquele nome
+UPDATE ordem_coleta_lote SET empresa_id = (SELECT MIN(e.id) FROM empresa e WHERE LOWER(e.nome_fantasia) = LOWER(ordem_coleta_lote.empresa_nome))
+WHERE empresa_id IS NULL;
 
 -- Sincronização de sequências para novos cadastros via JPA
 SELECT setval(pg_get_serial_sequence('usuario', 'id'), COALESCE((SELECT MAX(id) FROM usuario), 1));

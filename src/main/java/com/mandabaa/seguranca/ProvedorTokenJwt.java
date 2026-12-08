@@ -30,12 +30,19 @@ public class ProvedorTokenJwt {
     private final long duracaoHoras;
 
     public ProvedorTokenJwt(
-            @Value("${mandabaa.jwt.segredo:ChaveSuperSeguraMandabaaParaAssinaturaDeTokenJwtComMaisDe256Bits2026!}") String segredo,
+            @Value("${mandabaa.jwt.segredo:}") String segredo,
             @Value("${mandabaa.jwt.duracao-horas:24}") long duracaoHoras) {
-        // Garante que o segredo tenha pelo menos 256 bits (32 bytes)
-        byte[] segredoBytes = segredo.getBytes(StandardCharsets.UTF_8);
+        // Sem segredo configurado, sorteia um a cada inicialização: nenhuma chave fica no código-fonte.
+        // Um segredo configurado precisa ter pelo menos 256 bits (32 bytes).
+        byte[] segredoBytes = segredo.isBlank() ? sortearSegredo() : segredo.getBytes(StandardCharsets.UTF_8);
         this.chaveAssinatura = Keys.hmacShaKeyFor(segredoBytes);
         this.duracaoHoras = duracaoHoras;
+    }
+
+    private static byte[] sortearSegredo() {
+        byte[] bytes = new byte[64];
+        new java.security.SecureRandom().nextBytes(bytes);
+        return bytes;
     }
 
     /** Gera um token JWT assinado contendo os dados e permissões do usuário. */

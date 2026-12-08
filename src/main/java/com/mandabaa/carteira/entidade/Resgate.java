@@ -67,4 +67,10 @@ public class Resgate {
 
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm;
+
+    /** Impede que duas operações simultâneas sobrescrevam o mesmo registro. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @jakarta.persistence.Version
+    @Column(name = "versao", nullable = false, columnDefinition = "bigint default 0")
+    private Long versao;
 }

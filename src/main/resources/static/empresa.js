@@ -49,13 +49,38 @@ function cabecalhosAutenticadosEmpresa(extras = {}) {
 }
 
 function tratarSessaoExpiradaSeNecessario(resposta) {
-    if (resposta && (resposta.status === 401 || resposta.status === 403)) {
+    if (resposta && resposta.status === 401) {
         limparSessaoEmpresa();
         aplicarEstadoSessaoEmpresa();
-        exibirAviso('Sessão expirada ou sem permissão. Faça login novamente.', 'erro');
+        exibirAviso('Sua sessão expirou. Faça login novamente.', 'erro');
+        return true;
+    }
+    if (resposta && resposta.status === 403) {
+        exibirAviso('Sua empresa não tem permissão para esta ação.', 'erro');
         return true;
     }
     return false;
+}
+
+function formatarReais(valor) {
+    return `R$ ${Number(valor).toFixed(2).replace('.', ',')}`;
+}
+
+function formatarData(iso) {
+    return iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : 'A definir';
+}
+
+/* Data de hoje no formato AAAA-MM-DD, no fuso do navegador. */
+function hojeIso() {
+    return new Date().toLocaleDateString('sv-SE');
+}
+
+/* Texto do benefício de uma oferta ou resgate de cashback. */
+function descreverCashback(valor, percentual, pontos) {
+    if (percentual != null) {
+        return `${Number(percentual).toLocaleString('pt-BR')}% da compra (até ${formatarReais(pontos * 0.02)})`;
+    }
+    return formatarReais(valor != null ? valor : pontos * 0.02);
 }
 
 /* ================================================================
@@ -154,7 +179,7 @@ async function executarLoginEmpresa(evento) {
         if (resposta.ok && dados && dados.empresaId) {
             salvarSessaoEmpresa(dados);
             aplicarEstadoSessaoEmpresa();
-            exibirAviso(`Bem-vinda, ${dados.nomeFantasia}.`, 'sucesso');
+            exibirAviso(`Olá, ${dados.nomeFantasia}.`, 'sucesso');
         } else {
             const msg = (dados && dados.mensagem) || 'E-mail, CNPJ ou senha inválidos.';
             exibirAviso(msg, 'erro');
@@ -196,7 +221,7 @@ async function executarCadastroEmpresa(evento) {
         if (resposta.ok && dados && dados.empresaId) {
             salvarSessaoEmpresa(dados);
             aplicarEstadoSessaoEmpresa();
-            exibirAviso(`Empresa cadastrada. Bem-vinda, ${dados.nomeFantasia}.`, 'sucesso');
+            exibirAviso(`Empresa cadastrada. Olá, ${dados.nomeFantasia}.`, 'sucesso');
         } else {
             const msg = (dados && dados.mensagem) || 'Erro ao realizar cadastro da empresa.';
             exibirAviso(msg, 'erro');
@@ -215,6 +240,9 @@ function mostrarAbaEmpresa(nomeAba) {
 
     const alvo = document.getElementById(`aba-${nomeAba}`);
     if (alvo) alvo.classList.add('ativa');
+
+    // O resultado de uma validação anterior não deve ficar na tela
+    document.getElementById('box-resultado-validacao').classList.add('oculto');
 
     const botao = document.querySelector(`#nav-empresa-logado .botao-aba[data-aba="${nomeAba}"]`);
     if (botao) botao.classList.add('ativa');
@@ -268,6 +296,8 @@ async function carregarRelatorioEsg() {
     document.getElementById('esg-agua').textContent              = `${Number(dados.aguaEconomizadaLitros).toFixed(0)} L`;
     document.getElementById('esg-arvores').textContent           = `${Number(dados.equivalenteArvoresSalvas).toFixed(1).replace('.', ',')} árvores`;
     document.getElementById('esg-cupons-validados').textContent  = dados.totalCuponsValidados || 0;
+    document.getElementById('esg-pet-beneficios').textContent    = `${Number(dados.petViaBeneficiosKg || 0).toFixed(1).replace('.', ',')} kg`;
+    document.getElementById('esg-pet-lotes').textContent         = `${Number(dados.petViaLotesKg || 0).toFixed(1).replace('.', ',')} kg`;
 
     if (dados.codigoAutenticidadeCertificado) {
         document.getElementById('cert-codigo').textContent = dados.codigoAutenticidadeCertificado;
@@ -297,6 +327,7 @@ async function carregarOfertasEmpresa() {
         }
     } catch (_) { /* fallback */ }
 
+    ofertasCarregadas = ofertas;
     if (!ofertas.length) {
         corpo.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--texto-suave);">Nenhum cupom cadastrado para esta empresa ainda.</td></tr>';
         return;
@@ -310,7 +341,9 @@ async function carregarOfertasEmpresa() {
             ? '<span class="selo selo-cashback">Cashback</span>'
             : '<span class="selo selo-cupom">Cupom</span>';
 
-        const statusBadge = !o.ativa
+        const statusBadge = (o.validade && o.validade < hojeIso())
+            ? '<span class="selo selo-expirado">Vencida</span>'
+            : !o.ativa
             ? '<span class="selo selo-expirado">Inativa</span>'
             : (o.estoque > 0
                 ? '<span class="selo selo-disponivel">Ativo</span>'
@@ -320,18 +353,27 @@ async function carregarOfertasEmpresa() {
             ? ` · até ${new Date(o.validade + 'T00:00:00').toLocaleDateString('pt-BR')}`
             : '';
         const promocao = o.promocional ? ' · promoção' : '';
+        const cashback = o.tipo === 'CASHBACK'
+            ? ` · ${descreverCashback(o.valorCashback, o.percentualCashback, o.custoPontos)}`
+            : '';
 
         tr.innerHTML = `
-            <td><strong>${escaparHtml(o.titulo)}</strong><div style="font-size:0.76rem;color:var(--texto-suave);">${escaparHtml(o.descricao)}${validade}${promocao}</div></td>
+            <td><strong>${escaparHtml(o.titulo)}</strong><div style="font-size:0.76rem;color:var(--texto-suave);">${escaparHtml(o.descricao)}${cashback}${validade}${promocao}</div></td>
             <td>${badgeTipo}</td>
             <td style="white-space:nowrap;"><strong>${o.custoPontos}</strong> pts</td>
             <td style="white-space:nowrap;">${o.estoque} un.</td>
             <td>${o.quantidadeResgatada ?? 0}</td>
             <td>${o.quantidadeUtilizada ?? 0}</td>
             <td>${statusBadge}</td>
-            <td><button type="button" class="botao-secundario botao-acao-tabela">${o.ativa ? 'Desativar' : 'Ativar'}</button></td>
+            <td style="white-space:nowrap;">
+                <button type="button" class="botao-secundario botao-acao-tabela acao-editar">Editar</button>
+                <button type="button" class="botao-secundario botao-acao-tabela acao-ativacao">${o.ativa ? 'Desativar' : 'Ativar'}</button>
+                <button type="button" class="botao-secundario botao-acao-tabela acao-estoque">Repor</button>
+            </td>
         `;
-        tr.querySelector('button').onclick = () => alterarAtivacaoOferta(o.id, !o.ativa);
+        tr.querySelector('.acao-editar').onclick = () => abrirModalEditarOferta(o.id);
+        tr.querySelector('.acao-ativacao').onclick = () => alterarAtivacaoOferta(o.id, !o.ativa);
+        tr.querySelector('.acao-estoque').onclick = () => reporEstoqueOferta(o.id);
         corpo.appendChild(tr);
     });
 }
@@ -359,16 +401,100 @@ async function alterarAtivacaoOferta(ofertaId, ativa) {
     }
 }
 
+async function reporEstoqueOferta(ofertaId) {
+    const resposta = window.prompt('Quantas unidades deseja acrescentar ao estoque?');
+    if (resposta === null) return;
+    const quantidade = Number(resposta);
+    if (!Number.isInteger(quantidade) || quantidade < 1) {
+        exibirAviso('Informe um número inteiro maior que zero.', 'erro');
+        return;
+    }
+    await enviarAlteracao(`/empresa/ofertas/${ofertaId}/estoque?quantidade=${quantidade}`,
+        'Estoque atualizado.', carregarOfertasEmpresa);
+}
+
+async function confirmarRetiradaLote(loteId) {
+    if (!window.confirm('Confirmar que este lote já foi retirado? Ele passará a contar no relatório ESG.')) return;
+    await enviarAlteracao(`/empresa/lotes/${loteId}/retirada`, 'Retirada confirmada.', carregarLotes);
+}
+
+async function enviarAlteracao(rota, mensagemSucesso, recarregar) {
+    try {
+        const resposta = await fetch(`${ENDERECO_API}${rota}`, {
+            method: 'PATCH',
+            headers: cabecalhosAutenticadosEmpresa()
+        });
+        if (tratarSessaoExpiradaSeNecessario(resposta)) return;
+        const dados = await resposta.json().catch(() => null);
+        exibirAviso(
+            resposta.ok ? mensagemSucesso : ((dados && dados.mensagem) || 'Não foi possível concluir.'),
+            resposta.ok ? 'sucesso' : 'erro'
+        );
+        recarregar();
+    } catch (_) {
+        exibirAviso('Não foi possível conectar ao servidor.', 'erro');
+    }
+}
+
 function alternarCampoPromocao() {
     const marcada = document.getElementById('oferta-promocional').checked;
     document.getElementById('box-inicio-promocao').classList.toggle('oculto', !marcada);
 }
 
+let ofertasCarregadas = [];
+let ofertaEmEdicao = null;
+
 function abrirModalNovaOferta() {
+    ofertaEmEdicao = null;
     document.getElementById('form-nova-oferta').reset();
+    document.getElementById('titulo-modal-oferta').textContent = 'Cadastrar benefício para clientes';
+    document.getElementById('oferta-estoque').disabled = false;
+    document.getElementById('oferta-validade').min = hojeIso();
     document.getElementById('box-campo-cashback').classList.add('oculto');
     document.getElementById('box-inicio-promocao').classList.add('oculto');
     document.getElementById('modal-nova-oferta').classList.remove('oculto');
+}
+
+/* Reaproveita o formulário de cadastro. O estoque muda apenas pelo botão "Repor". */
+function abrirModalEditarOferta(ofertaId) {
+    const oferta = ofertasCarregadas.find(o => o.id === ofertaId);
+    if (!oferta) return;
+    abrirModalNovaOferta();
+    ofertaEmEdicao = oferta;
+
+    const preencher = (id, valor) => { document.getElementById(id).value = valor ?? ''; };
+    document.getElementById('titulo-modal-oferta').textContent = 'Editar oferta';
+    preencher('oferta-titulo', oferta.titulo);
+    preencher('oferta-descricao', oferta.descricao);
+    preencher('oferta-tipo', oferta.tipo);
+    preencher('oferta-valor-cashback', oferta.valorCashback);
+    preencher('oferta-percentual', oferta.percentualCashback);
+    preencher('oferta-validade', oferta.validade);
+    preencher('oferta-inicio', oferta.inicioValidade);
+    preencher('oferta-custo', oferta.custoPontos);
+    preencher('oferta-estoque', Math.max(oferta.estoque, 1));
+    preencher('oferta-condicoes', oferta.condicoes);
+    document.getElementById('oferta-estoque').disabled = true;
+    document.getElementById('oferta-promocional').checked = Boolean(oferta.promocional);
+    alternarCampoCashback();
+    alternarCampoPromocao();
+}
+
+/* Cashback em reais: valor e custo andam juntos (100 pontos = R$ 2,00). */
+function sincronizarCustoComValor() {
+    const valor = parseFloat(document.getElementById('oferta-valor-cashback').value);
+    if (valor > 0) {
+        document.getElementById('oferta-percentual').value = '';
+        document.getElementById('oferta-custo').value = Math.round(valor * 50);
+    }
+}
+
+function sincronizarValorComCusto() {
+    const campoValor = document.getElementById('oferta-valor-cashback');
+    const custo = parseInt(document.getElementById('oferta-custo').value, 10);
+    if (document.getElementById('oferta-tipo').value === 'CASHBACK' && campoValor.value && custo > 0) {
+        campoValor.value = (custo * 0.02).toFixed(2);
+    }
 }
 
 function fecharModalNovaOferta() {
@@ -404,9 +530,15 @@ async function salvarNovaOferta(evento) {
     // Usa o nome fantasia da empresa logada como parceiro
     const parceiro = empresa ? (empresa.nomeFantasia || 'Empresa Parceira') : 'Empresa Parceira';
 
+    const idEditado = ofertaEmEdicao ? ofertaEmEdicao.id : null;
+    const repetida = ofertasCarregadas.some(o => o.id !== idEditado && o.ativa
+        && o.titulo.trim().toLowerCase() === titulo.toLowerCase());
+    if (repetida && !window.confirm('Já existe uma oferta ativa com este título. Salvar mesmo assim?')) return;
+
     try {
-        const resposta = await fetch(`${ENDERECO_API}/empresa/ofertas`, {
-            method: 'POST',
+        const rota = idEditado ? `${ENDERECO_API}/empresa/ofertas/${idEditado}` : `${ENDERECO_API}/empresa/ofertas`;
+        const resposta = await fetch(rota, {
+            method: idEditado ? 'PUT' : 'POST',
             headers: cabecalhosAutenticadosEmpresa({ 'Content-Type': 'application/json; charset=utf-8' }),
             body: JSON.stringify({
                 empresaId, titulo, descricao, parceiro, tipo, custoPontos, estoque, condicoes,
@@ -417,12 +549,12 @@ async function salvarNovaOferta(evento) {
 
         if (resposta.ok) {
             fecharModalNovaOferta();
-            exibirAviso('Oferta cadastrada com sucesso.', 'sucesso');
+            exibirAviso(idEditado ? 'Oferta atualizada.' : 'Oferta cadastrada com sucesso.', 'sucesso');
             carregarOfertasEmpresa();
         } else {
             // O formulário continua aberto para a empresa corrigir o que o servidor apontou.
             const erro = await resposta.json().catch(() => null);
-            exibirAviso((erro && erro.mensagem) || 'Erro ao cadastrar oferta.', 'erro');
+            exibirAviso((erro && erro.mensagem) || 'Erro ao salvar a oferta.', 'erro');
         }
     } catch (_) {
         exibirAviso('Não foi possível conectar ao servidor.', 'erro');
@@ -434,7 +566,7 @@ async function salvarNovaOferta(evento) {
    ================================================================ */
 async function executarValidacaoCupom() {
     const input     = document.getElementById('codigo-validar-input');
-    const codigo    = input.value.trim().toUpperCase();
+    const codigo    = input.value.replace(/\s/g, '').toUpperCase();
     const boxRes    = document.getElementById('box-resultado-validacao');
     const resTitulo = document.getElementById('res-val-titulo');
     const resMsg    = document.getElementById('res-val-msg');
@@ -472,7 +604,7 @@ async function executarValidacaoCupom() {
             boxRes.className = 'resultado-validacao invalido';
             resTitulo.replaceChildren(
                 criarIconeSvg('x-circle', 'icone-erro icone-inline'),
-                document.createTextNode(' Cupom inválido ou já utilizado')
+                document.createTextNode(' Não foi possível validar')
             );
             resTitulo.style.color = 'var(--vermelho)';
             resMsg.textContent = dados.mensagem;
@@ -508,11 +640,8 @@ async function carregarCashbacksPendentes() {
 
     corpo.innerHTML = '';
     pendentes.forEach(item => {
-        const valorFormatado = item.percentualCashback != null
-            ? `${item.percentualCashback}%`
-            : (item.valorCashback != null
-                ? `R$ ${Number(item.valorCashback).toFixed(2).replace('.', ',')}`
-                : `R$ ${(Number(item.pontosDescontados || 0) * 0.02).toFixed(2).replace('.', ',')}`);
+        const valorFormatado = descreverCashback(item.valorCashback, item.percentualCashback,
+            Number(item.pontosDescontados || 0));
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -532,6 +661,7 @@ async function carregarCashbacksPendentes() {
 }
 
 async function confirmarPagamentoCashbackEmpresa(resgateId) {
+    if (!window.confirm(`Confirmar que o PIX do resgate #${resgateId} já foi enviado? Não é possível desfazer.`)) return;
     try {
         const resposta = await fetch(`${ENDERECO_API}/resgates/${resgateId}/confirmar-pagamento`, {
             method: 'PATCH',
@@ -556,7 +686,26 @@ async function confirmarPagamentoCashbackEmpresa(resgateId) {
 /* ================================================================
    4. LOTES DE MATÉRIA-PRIMA (PET)
    ================================================================ */
+/* Só pontos verificados recebem retirada; a lista vem do servidor. */
+async function carregarPontosParaLote() {
+    let pontos = [];
+    try {
+        const resposta = await fetch(`${ENDERECO_API}/empresa/lotes/pontos`, {
+            headers: cabecalhosAutenticadosEmpresa()
+        });
+        if (resposta.ok) pontos = await resposta.json();
+    } catch (_) { /* sem pontos, o formulário não deixa enviar */ }
+
+    document.getElementById('lote-ponto').replaceChildren(...pontos.map(nome => new Option(nome, nome)));
+    document.getElementById('grade-pontos-lote').innerHTML = pontos.map(nome => `
+        <div class="cartao-item"><div>
+            <span class="selo selo-disponivel">Ponto verificado</span>
+            <h3 style="margin-top: 0.6rem;">${escaparHtml(nome)}</h3>
+        </div></div>`).join('');
+}
+
 async function carregarLotes() {
+    carregarPontosParaLote();
     const empresaId = obterEmpresaId();
     const corpo = document.getElementById('tabela-lotes-corpo');
     let lotes = [];
@@ -587,15 +736,25 @@ async function carregarLotes() {
             <td>#${l.id}</td>
             <td><span class="celula-icone">${iconeSvg('geo-alt', 'icone-verde icone-inline')} ${escaparHtml(l.pontoColeta)}</span></td>
             <td><strong>${l.pesoKg} kg</strong></td>
-            <td>${escaparHtml(l.dataPrevista || 'A definir')}</td>
+            <td>${formatarData(l.dataPrevista)}</td>
             <td><span class="celula-icone">${iconeSvg('truck', 'icone-verde icone-inline')} ${escaparHtml(l.transportadora)}</span></td>
-            <td><span class="selo selo-pendente">${escaparHtml(l.status)}</span></td>
+            <td><span class="selo ${l.status === 'SOLICITADO' ? 'selo-pendente' : 'selo-disponivel'}">${escaparHtml(l.status)}</span>
+                ${l.status !== 'SOLICITADO' ? ''
+                    : (l.dataPrevista > hojeIso()
+                        ? `<small>Confirmação a partir de ${formatarData(l.dataPrevista)}</small>`
+                        : '<button type="button" class="botao-secundario botao-acao-tabela">Confirmar retirada</button>')}</td>
         `;
+        const botaoRetirada = tr.querySelector('button');
+        if (botaoRetirada) botaoRetirada.onclick = () => confirmarRetiradaLote(l.id);
         corpo.appendChild(tr);
     });
 }
 
 function abrirModalSolicitarLote() {
+    document.getElementById('form-solicitar-lote').reset();
+    const campoData = document.getElementById('lote-data');
+    campoData.min = hojeIso();
+    campoData.value = hojeIso();
     document.getElementById('modal-solicitar-lote').classList.remove('oculto');
 }
 
@@ -611,22 +770,24 @@ async function salvarSolicitacaoLote(evento) {
     const pontoColeta = document.getElementById('lote-ponto').value;
     const pesoKg      = parseFloat(document.getElementById('lote-peso').value);
     const transportadora = document.getElementById('lote-transportadora').value.trim();
-
-    fecharModalSolicitarLote();
+    const dataPrevista = document.getElementById('lote-data').value || null;
 
     try {
         const resposta = await fetch(`${ENDERECO_API}/empresa/lotes`, {
             method: 'POST',
             headers: cabecalhosAutenticadosEmpresa({ 'Content-Type': 'application/json; charset=utf-8' }),
-            body: JSON.stringify({ empresaNome, empresaId, pontoColeta, pesoKg, transportadora })
+            body: JSON.stringify({ empresaNome, empresaId, pontoColeta, pesoKg, transportadora, dataPrevista })
         });
         if (tratarSessaoExpiradaSeNecessario(resposta)) return;
 
         if (resposta.ok) {
+            // A janela só fecha quando o servidor aceita: em caso de erro, nada é perdido
+            fecharModalSolicitarLote();
             exibirAviso('Ordem de coleta de lote criada com sucesso.', 'sucesso');
             carregarLotes();
         } else {
-            exibirAviso('Erro ao criar ordem de lote.', 'erro');
+            const erro = await resposta.json().catch(() => null);
+            exibirAviso((erro && erro.mensagem) || 'Erro ao criar ordem de lote.', 'erro');
         }
     } catch (_) {
         exibirAviso('Não foi possível conectar ao servidor.', 'erro');

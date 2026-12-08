@@ -98,7 +98,7 @@ class CorrecoesApresentacaoIntegracaoTest {
     }
 
     private long criarOferta(Conta empresa, String tipo) throws Exception {
-        String extra = tipo.equals("CASHBACK") ? ",\"valorCashback\":5.00" : "";
+        String extra = tipo.equals("CASHBACK") ? ",\"valorCashback\":2.00" : "";
         return corpo(enviar(post("/api/empresa/ofertas"), empresa, oferta(tipo, extra))
                 .andExpect(status().isCreated())).get("id").asLong();
     }

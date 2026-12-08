@@ -126,7 +126,7 @@ function criarCartaoDoPonto(ponto) {
     const titulo = elemento('h3', 'ponto-titulo-clicavel');
     const botaoTitulo = elemento('button', 'botao-titulo-ponto', ponto.nome);
     botaoTitulo.type = 'button';
-    botaoTitulo.title = 'Clique para ver ou ocultar os detalhes de verificação (US08)';
+    botaoTitulo.title = 'Clique para ver ou ocultar os detalhes de verificação';
     botaoTitulo.setAttribute('aria-expanded', 'false');
     titulo.appendChild(botaoTitulo);
     topo.appendChild(titulo);
@@ -170,11 +170,11 @@ function criarCartaoDoPonto(ponto) {
     acoesPonto.appendChild(rota);
 
     const textoAbrir = ponto.verificado
-        ? 'Ver detalhes da verificação (US08)'
-        : 'Ver situação cadastral (US08)';
+        ? 'Ver detalhes da verificação'
+        : 'Ver situação cadastral';
     const textoFechar = ponto.verificado
-        ? 'Ocultar detalhes da verificação (US08)'
-        : 'Ocultar situação cadastral (US08)';
+        ? 'Ocultar detalhes da verificação'
+        : 'Ocultar situação cadastral';
 
     const preencherBotaoDetalhes = (botao, aberto) => {
         botao.replaceChildren(
@@ -199,7 +199,7 @@ function criarCartaoDoPonto(ponto) {
         ponto.verificado ? 'icone-verde icone-inline' : 'icone-alerta icone-inline'
     ));
     tituloVerif.appendChild(document.createTextNode(
-        ponto.verificado ? ' Auditoria e Verificação Técnica (US08)' : ' Situação Cadastral (US08)'
+        ponto.verificado ? ' Auditoria e Verificação Técnica' : ' Situação Cadastral'
     ));
     blocoVerif.appendChild(tituloVerif);
 

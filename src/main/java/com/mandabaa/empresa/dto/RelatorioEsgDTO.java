@@ -23,6 +23,8 @@ public class RelatorioEsgDTO {
 
     // Métricas ecológicas exclusivas da empresa
     private Double totalPetRecolhidoKg;
+    private Double petViaBeneficiosKg;
+    private Double petViaLotesKg;
     private Double co2EvitadoKg;
     private Double energiaPoupadaKwh;
     private Double aguaEconomizadaLitros;

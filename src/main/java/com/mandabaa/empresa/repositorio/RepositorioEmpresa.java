@@ -11,5 +11,6 @@ public interface RepositorioEmpresa extends JpaRepository<Empresa, Long> {
     Optional<Empresa> findByEmailOrCnpj(String email, String cnpj);
     Optional<Empresa> findByNomeFantasiaIgnoreCase(String nomeFantasia);
     boolean existsByEmail(String email);
+    boolean existsByNomeFantasiaIgnoreCase(String nomeFantasia);
     boolean existsByCnpj(String cnpj);
 }

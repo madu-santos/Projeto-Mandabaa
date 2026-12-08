@@ -104,11 +104,12 @@ public class ServicoAutenticacao {
         if (solicitacao.getNome() == null || solicitacao.getNome().trim().length() < 3) {
             throw new IllegalArgumentException("Nome completo deve ter pelo menos 3 caracteres.");
         }
-        if (solicitacao.getEmail() == null || !solicitacao.getEmail().contains("@")) {
+        com.mandabaa.comum.Validacoes.exigirTamanho(solicitacao.getNome(), "O nome");
+        if (!com.mandabaa.comum.Validacoes.emailValido(solicitacao.getEmail())) {
             throw new IllegalArgumentException("E-mail inválido.");
         }
-        if (solicitacao.getSenha() == null || solicitacao.getSenha().trim().length() < 4) {
-            throw new IllegalArgumentException("Senha deve ter pelo menos 4 caracteres.");
+        if (solicitacao.getSenha() == null || solicitacao.getSenha().trim().length() < 6) {
+            throw new IllegalArgumentException("Senha deve ter pelo menos 6 caracteres.");
         }
 
         String emailLimpo = solicitacao.getEmail().trim().toLowerCase();

@@ -190,8 +190,8 @@
                         <div class="diferencial-icone">
                             <svg class="icone-svg icone-verde" aria-hidden="true"><use href="#bi-recycle"></use></svg>
                         </div>
-                        <h3>Ciclo rastreável</h3>
-                        <p>Histórico completo das entregas, dos resgates e do destino final do material.</p>
+                        <h3>Histórico na carteira</h3>
+                        <p>Acompanhe suas entregas validadas e os benefícios que você resgatou.</p>
                     </div>
                 </div>
 
@@ -221,7 +221,7 @@
                                 <span class="passo-numero">02</span>
                             </div>
                             <h3>Pesagem validada</h3>
-                            <p>O responsável pelo ponto pesa o material (<strong>1 kg = 50 pts</strong>) e credita na carteira. <em>(No MVP, simulável na carteira.)</em></p>
+                            <p>O responsável pelo ponto pesa o material (<strong>1 kg = 50 pts</strong>) e credita na carteira. <em>(A carteira tem um simulador de ganhos, que não gera saldo.)</em></p>
                         </div>
                         <div class="card-passo-logistica">
                             <div class="passo-topo">
@@ -368,8 +368,8 @@
                             <input id="cadastro-cpf" type="text" placeholder="Opcional — Ex.: 12345678900" maxlength="14">
                         </div>
                         <div class="campo-formulario">
-                            <label for="cadastro-senha">Senha (mínimo 4 caracteres)</label>
-                            <input id="cadastro-senha" type="password" placeholder="Crie uma senha de acesso" required minlength="4">
+                            <label for="cadastro-senha">Senha (mínimo 6 caracteres)</label>
+                            <input id="cadastro-senha" type="password" placeholder="Crie uma senha de acesso" required minlength="6">
                         </div>
                         <button type="submit" class="botao-primario botao-submit-auth">
                             Criar conta
@@ -446,6 +446,7 @@
                             </h2>
                             <p>Total de PET validado nos pontos: <strong id="total-pet-kg" class="destaque-verde">0,0 kg</strong></p>
                             <p class="subtitulo-historico-nota">Entregas são registradas exclusivamente após pesagem e validação presencial no ponto de coleta.</p>
+                            <p class="subtitulo-historico-nota">Bônus são pontos extras registrados junto com a entrega, além dos 50 pontos por kg.</p>
                         </div>
                         <button type="button" class="botao-registrar" onclick="abrirModalColeta()" title="Simulador estimativo de pontos — não gera saldo real">
                             <svg class="icone-svg icone-inline" aria-hidden="true"><use href="#bi-calculator"></use></svg>
@@ -476,15 +477,19 @@
                             <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-tag"></use></svg>
                             Como funciona o cupom de desconto
                         </strong>
-                        <p>Você troca seus pontos por um código exclusivo e apresenta no caixa da loja parceira para ganhar o desconto (<code>Disponível</code> para <code>Utilizado</code>).</p>
+                        <p>Você troca seus pontos por um código exclusivo e apresenta no caixa da loja parceira para ganhar o desconto. Depois de validado no caixa, ele aparece como utilizado.</p>
                     </div>
                     <div class="card-tipo-beneficio">
                         <strong class="titulo-com-icone">
                             <svg class="icone-svg icone-verde icone-inline" aria-hidden="true"><use href="#bi-cash-coin"></use></svg>
                             Como funciona o cashback via PIX
                         </strong>
-                        <p>Financiado pela venda dos lotes de PET às recicladoras: informe sua chave PIX e acompanhe a confirmação (<code>Pagamento pendente</code> para <code>Pago</code>).</p>
+                        <p>Financiado pela venda dos lotes de PET às recicladoras: informe sua chave PIX e acompanhe a solicitação até o pagamento ser confirmado.</p>
                     </div>
+                </div>
+                <div id="filtro-parceiro" class="filtro-parceiro oculto">
+                    <span id="filtro-parceiro-texto"></span>
+                    <button type="button" class="link-acao-auth" onclick="mostrarAba('beneficios')">Mostrar todos</button>
                 </div>
                 <div id="grade-ofertas" class="grade-cartoes">
                     <div class="estado-vazio">
@@ -579,7 +584,7 @@
             <div class="campo-formulario">
                 <label for="input-peso-kg">Peso estimado de garrafas PET (kg · máx. 100 kg)</label>
                 <input id="input-peso-kg" type="number" step="0.1" min="0.1" max="100" placeholder="Ex.: 2.5" oninput="atualizarPreviaColeta()">
-                <small class="dica-campo-simulador">Referência: 1 kg equivale a cerca de 20 a 25 garrafas PET de 2 litros.</small>
+                <small class="dica-campo-simulador">Referência: 1 kg equivale a cerca de 20 a 25 garrafas PET de 2 litros. Cada ponto de coleta pode ter um limite menor por entrega.</small>
             </div>
             <div id="previa-pontos-coleta" class="previa-coleta">
                 Informe o peso estimado em kg para simular seus pontos (<strong>1 kg = 50 pts</strong> · <strong>100 pts = R$ 2,00</strong>).

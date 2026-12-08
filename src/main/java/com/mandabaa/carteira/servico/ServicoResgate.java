@@ -118,6 +118,17 @@ public class ServicoResgate {
         }
     }
 
+    /** Um cupom só pode ser marcado como expirado depois que a validade da oferta passou. */
+    @Transactional(readOnly = true)
+    public void exigirOfertaVencida(Long resgateId) {
+        Resgate resgate = repositorioResgate.findById(resgateId)
+                .orElseThrow(() -> new RecursoNaoEncontradoExcecao("Resgate não encontrado: " + resgateId));
+        LocalDate validade = resgate.getOferta().getValidade();
+        if (validade == null || !validade.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Este cupom ainda está na validade e não pode ser expirado.");
+        }
+    }
+
     /** Atualiza a situação de um cupom (UTILIZADO / EXPIRADO) ou solicitação de cashback (PAGAMENTO_CONFIRMADO). */
     @Transactional
     public ItemResgateDTO atualizarSituacao(Long resgateId, String novaSituacao) {
@@ -258,6 +269,13 @@ public class ServicoResgate {
         if (normalizarTipo(tipo).equals(TIPO_CASHBACK) && (chavePix == null || chavePix.isBlank())) {
             throw new IllegalArgumentException("Informe a chave PIX para solicitar cashback.");
         }
+        if (normalizarTipo(tipo).equals(TIPO_CASHBACK)) {
+            com.mandabaa.comum.Validacoes.exigirTamanho(chavePix, "A chave PIX");
+            if (!com.mandabaa.comum.Validacoes.chavePixValida(chavePix)) {
+                throw new IllegalArgumentException(
+                        "Chave PIX inválida. Use e-mail, CPF, CNPJ, telefone ou chave aleatória.");
+            }
+        }
     }
 
     private void validarSaldo(Usuario usuario, Oferta oferta) {
@@ -299,7 +317,9 @@ public class ServicoResgate {
         }
         if (oferta.getValorCashback() == null && oferta.getPercentualCashback() != null) {
             return "Cashback de " + oferta.getPercentualCashback().stripTrailingZeros().toPlainString()
-                    + "% solicitado! O pagamento via PIX está pendente de confirmação. Saldo: " + novoSaldo + " pontos.";
+                    + "% da compra (até R$ "
+                    + String.format("%.2f", calcularValorCashbackEmReais(oferta.getCustoPontos())).replace(".", ",")
+                    + ") solicitado! O pagamento via PIX está pendente de confirmação. Saldo: " + novoSaldo + " pontos.";
         }
         BigDecimal valor = oferta.getValorCashback() != null
                 ? oferta.getValorCashback()
@@ -333,6 +353,7 @@ public class ServicoResgate {
                 .pontosDescontados(resgate.getPontosDescontados())
                 .valorCashback(valorCashback)
                 .percentualCashback(percentualCashback)
+                .validade(resgate.getOferta().getValidade())
                 .criadoEm(resgate.getCriadoEm())
                 .build();
     }

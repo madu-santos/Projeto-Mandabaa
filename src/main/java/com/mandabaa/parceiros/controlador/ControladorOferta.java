@@ -26,6 +26,7 @@ public class ControladorOferta {
     public ResponseEntity<List<OfertaDTO>> listarOfertas() {
         List<OfertaDTO> ofertas = repositorioOferta.findByAtivaTrueOrderByCustoPontosAsc()
                 .stream()
+                .filter(o -> o.getValidade() == null || !o.getValidade().isBefore(java.time.LocalDate.now()))
                 .map(this::converterParaDTO)
                 .toList();
         return ResponseEntity.ok(ofertas);
@@ -44,6 +45,8 @@ public class ControladorOferta {
                 .estoque(oferta.getEstoque())
                 .validade(oferta.getValidade())
                 .ativa(oferta.getAtiva())
+                .percentualCashback(oferta.getPercentualCashback())
+                .inicioValidade(oferta.getInicioValidade())
                 .build();
     }
 }

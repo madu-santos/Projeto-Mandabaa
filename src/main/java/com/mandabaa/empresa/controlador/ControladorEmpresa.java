@@ -27,6 +27,8 @@ import java.util.List;
 public class ControladorEmpresa {
 
     private final ServicoEmpresa servicoEmpresa;
+    private final com.mandabaa.seguranca.LimitadorTentativasLogin limitador =
+            new com.mandabaa.seguranca.LimitadorTentativasLogin();
 
     public ControladorEmpresa(ServicoEmpresa servicoEmpresa) {
         this.servicoEmpresa = servicoEmpresa;
@@ -37,7 +39,8 @@ public class ControladorEmpresa {
        ================================================================ */
     @PostMapping("/api/empresa/auth/login")
     public ResponseEntity<RespostaAuthEmpresaDTO> login(@RequestBody SolicitacaoLoginEmpresaDTO solicitacao) {
-        RespostaAuthEmpresaDTO resposta = servicoEmpresa.autenticarEmpresa(solicitacao);
+        RespostaAuthEmpresaDTO resposta = limitador.proteger(solicitacao.getLogin(),
+                () -> servicoEmpresa.autenticarEmpresa(solicitacao));
         return ResponseEntity.ok(resposta);
     }
 
@@ -71,18 +74,40 @@ public class ControladorEmpresa {
         return ResponseEntity.ok(servicoEmpresa.listarOfertasPorEmpresa(idEfetivo));
     }
 
+    @org.springframework.web.bind.annotation.PutMapping("/api/empresa/ofertas/{ofertaId}")
+    public ResponseEntity<Oferta> editarOferta(
+            @org.springframework.web.bind.annotation.PathVariable Long ofertaId, @RequestBody NovaOfertaDTO dto) {
+        Long empresaId = ContextoSeguranca.getUsuarioIdAutenticado().orElse(null);
+        return ResponseEntity.ok(com.mandabaa.comum.Repeticao.emCasoDeConflito(
+                () -> servicoEmpresa.editarOferta(empresaId, ofertaId, dto)));
+    }
+
+    @GetMapping("/api/empresa/lotes/pontos")
+    public ResponseEntity<List<String>> listarPontosParaLote() {
+        return ResponseEntity.ok(servicoEmpresa.listarPontosParaLote());
+    }
+
     @org.springframework.web.bind.annotation.PatchMapping("/api/empresa/ofertas/{ofertaId}/ativacao")
     public ResponseEntity<Oferta> alterarAtivacao(
             @org.springframework.web.bind.annotation.PathVariable Long ofertaId, @RequestParam boolean ativa) {
         Long empresaId = ContextoSeguranca.getUsuarioIdAutenticado().orElse(null);
-        return ResponseEntity.ok(servicoEmpresa.alterarAtivacao(empresaId, ofertaId, ativa));
+        return ResponseEntity.ok(com.mandabaa.comum.Repeticao.emCasoDeConflito(
+                () -> servicoEmpresa.alterarAtivacao(empresaId, ofertaId, ativa)));
+    }
+
+    @org.springframework.web.bind.annotation.PatchMapping("/api/empresa/ofertas/{ofertaId}/estoque")
+    public ResponseEntity<Oferta> reporEstoque(
+            @org.springframework.web.bind.annotation.PathVariable Long ofertaId, @RequestParam Integer quantidade) {
+        Long empresaId = ContextoSeguranca.getUsuarioIdAutenticado().orElse(null);
+        return ResponseEntity.ok(com.mandabaa.comum.Repeticao.emCasoDeConflito(
+                () -> servicoEmpresa.reporEstoque(empresaId, ofertaId, quantidade)));
     }
 
     @PostMapping("/api/empresa/cupons/validar")
     public ResponseEntity<RespostaValidacaoCupomDTO> validarCupom(@RequestBody ValidacaoCupomDTO dto) {
-        RespostaValidacaoCupomDTO resposta = ContextoSeguranca.getUsuarioIdAutenticado()
+        RespostaValidacaoCupomDTO resposta = com.mandabaa.comum.Repeticao.emCasoDeConflito(() -> ContextoSeguranca.getUsuarioIdAutenticado()
                 .map(empresaId -> servicoEmpresa.validarCupom(dto, empresaId))
-                .orElseGet(() -> servicoEmpresa.validarCupom(dto));
+                .orElseGet(() -> servicoEmpresa.validarCupom(dto)));
         return ResponseEntity.ok(resposta);
     }
 
@@ -104,6 +129,13 @@ public class ControladorEmpresa {
         ContextoSeguranca.getUsuarioIdAutenticado().ifPresent(dto::setEmpresaId);
         LoteColetaDTO lote = servicoEmpresa.solicitarLote(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(lote);
+    }
+
+    @org.springframework.web.bind.annotation.PatchMapping("/api/empresa/lotes/{loteId}/retirada")
+    public ResponseEntity<LoteColetaDTO> confirmarRetirada(
+            @org.springframework.web.bind.annotation.PathVariable Long loteId) {
+        Long empresaId = ContextoSeguranca.getUsuarioIdAutenticado().orElse(null);
+        return ResponseEntity.ok(servicoEmpresa.confirmarRetirada(empresaId, loteId));
     }
 
     @GetMapping("/api/empresa/lotes")

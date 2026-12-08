@@ -85,6 +85,12 @@ public class Oferta {
     @Column(name = "empresa_portal_id")
     private Long empresaPortalId;
 
+    /** Impede que duas operações simultâneas sobrescrevam o mesmo registro. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @jakarta.persistence.Version
+    @Column(name = "versao", nullable = false, columnDefinition = "bigint default 0")
+    private Long versao;
+
     /** Preenchidos apenas na listagem do painel da empresa (US04). Não são gravados. */
     @jakarta.persistence.Transient
     private Long quantidadeResgatada;

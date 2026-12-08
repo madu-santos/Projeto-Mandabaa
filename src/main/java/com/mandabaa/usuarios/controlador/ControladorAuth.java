@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class ControladorAuth {
 
     private final ServicoAutenticacao servicoAutenticacao;
+    private final com.mandabaa.seguranca.LimitadorTentativasLogin limitador =
+            new com.mandabaa.seguranca.LimitadorTentativasLogin();
 
     public ControladorAuth(ServicoAutenticacao servicoAutenticacao) {
         this.servicoAutenticacao = servicoAutenticacao;
@@ -23,7 +25,8 @@ public class ControladorAuth {
 
     @PostMapping("/login")
     public ResponseEntity<RespostaAuthDTO> login(@RequestBody SolicitacaoLoginDTO solicitacao) {
-        RespostaAuthDTO resposta = servicoAutenticacao.autenticar(solicitacao);
+        RespostaAuthDTO resposta = limitador.proteger(solicitacao.getLogin(),
+                () -> servicoAutenticacao.autenticar(solicitacao));
         return ResponseEntity.ok(resposta);
     }
 

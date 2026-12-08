@@ -27,6 +27,10 @@ public class OrdemColetaLote {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Dona do lote. O nome é apenas informativo. */
+    @Column(name = "empresa_id")
+    private Long empresaId;
+
     @Column(name = "empresa_nome", nullable = false)
     private String empresaNome;
 
